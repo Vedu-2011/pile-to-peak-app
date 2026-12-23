@@ -12,11 +12,15 @@ const here = dirname(fileURLToPath(import.meta.url)), list = join(here, "COPIES.
 const [repo, write] = process.argv.slice(2);
 const PARTS = ["data", "results", "check", "docs", "scripts", "engine", "package.json", "package-lock.json", ".gitignore"];
 const OURS = ["README.md", "LICENSE-CODE.txt", "LICENSE-DATA.txt", "copies.mjs", "COPIES.json"];
-// The only change made on purpose. The original line was written before a licence was picked.
+// The only changes made on purpose: the licence line, written before a licence was picked, and a dated note under the test plan.
 const CHANGED = {
   "docs/DATASET.md": [
     "**Licence:** not chosen yet. The repo is private until Vedhanth decides.",
     "**Licence:** code MIT, data and results CC BY 4.0. See `README.md`.",
+  ],
+  "docs/PREREG.md": [
+    "None yet.",
+    "None yet.\n\n## Note, added Dec 23, 2026\nThis is a note about the files. The plan above is not changed.\n- `AUTOPLAN.md`, named under \"What I already knew\", is a private planning note. It is not in the public copy.\n- This plan and the results reached the public copy together, in one commit. So the public history can't show that the plan came first. Its dates come from my private benchmark repo, where the plan was saved on Dec 23, 2026 at 4:10 AM PT and the results at 4:25 AM PT.",
   ],
 };
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -27,7 +31,7 @@ function asOriginal(file) {
   const bytes = readFileSync(join(here, file)), swap = CHANGED[file];
   if (!swap) return bytes;
   const text = bytes.toString("utf8");
-  if (text.split(swap[1]).length !== 2) throw new Error(`${file}: the new licence line should be there exactly once`);
+  if (text.split(swap[1]).length !== 2) throw new Error(`${file}: the text changed on purpose should be there exactly once`);
   return Buffer.from(text.replace(swap[1], () => swap[0]));
 }
 
@@ -51,5 +55,5 @@ for (const e of readdirSync(here, { recursive: true, withFileTypes: true })) {
   const file = join(e.parentPath, e.name).slice(here.length + 1);
   if (e.isFile() && !made.test(file) && !files[file] && !OURS.includes(file)) bad.push(`not in the original: ${file}`);
 }
-console.log(bad.length ? bad.join("\n") : `${Object.keys(files).length} files are the same as benchmark commit ${commit.slice(0, 7)}${repo ? ", byte by byte" : " (by SHA-256)"}. ${Object.keys(CHANGED).length} line changed on purpose: the licence in docs/DATASET.md.`);
+console.log(bad.length ? bad.join("\n") : `${Object.keys(files).length} files are the same as benchmark commit ${commit.slice(0, 7)}${repo ? ", byte by byte" : " (by SHA-256)"}. ${Object.keys(CHANGED).length} changes made on purpose: the licence line in docs/DATASET.md and the dated note under docs/PREREG.md.`);
 process.exit(bad.length ? 1 : 0);

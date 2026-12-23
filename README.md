@@ -6,7 +6,7 @@
 A design sketch, not a permit. Joints, wind, uplift and snow drift are not checked. Take it to your plan reviewer or an engineer.
 
 ## Try it
-Open the app and tap **Build a roof from 10 old boards**. Then take out the longest board: the roof changes shape. Or empty the pile and type your own lengths.
+Open [the app](https://pile-to-peak.vercel.app) and tap **Build a roof from 10 old boards**. Then take out the longest board: the roof changes shape. Or empty the pile and type your own lengths.
 
 ## How it works
 1. Draws 288 truss shapes at the width you pick.
@@ -23,6 +23,8 @@ I ran 1,000 **computer-made** piles of each of ten kinds through three methods. 
 | Normal plan | Best fixed shape | The pile picks (this app) |
 |---|---|---|
 | 8.32 ft | 1.71 ft | 1.04 ft |
+
+Out of 100 of those piles, 26 needed no new wood with the normal plan, 75 with the best fixed shape and 82 when the pile picks.
 
 The fair saving is the last step, 0.67 ft, and it is nothing on 77% of those piles. With 16 boards or more it saves almost nothing: under 0.1 ft, which I count as zero. The piles, the results, the test plan and a second program that checks the first are in [`open-data/`](open-data/README.md).
 

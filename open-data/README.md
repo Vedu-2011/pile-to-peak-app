@@ -25,7 +25,7 @@ Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these p
 Commands to make it all again are at the bottom of [docs/DATASET.md](docs/DATASET.md). Run them from this folder. Large working files (`results/parts/`) are left out; the scripts make them again.
 
 ## Are these the original files?
-They are copied from my benchmark repo. `node open-data/copies.mjs`, run from the top of this repo, checks each file against the SHA-256 list in `COPIES.json`. One line was changed on purpose: the licence line in `docs/DATASET.md`.
+They are copied from my benchmark repo. `node open-data/copies.mjs`, run from the top of this repo, checks each file against the SHA-256 list in `COPIES.json`. Two changes were made on purpose: the licence line in `docs/DATASET.md`, and a dated note at the bottom of `docs/PREREG.md`. The plan itself is unchanged.
 
 ## Licence
 - **Code** (`check/`, `scripts/`, `engine/`, `copies.mjs`): [MIT](LICENSE-CODE.txt).
