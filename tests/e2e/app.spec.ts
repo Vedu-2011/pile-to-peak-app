@@ -274,3 +274,30 @@ test("while a slow search runs, the old answer stays whole and can't be printed"
   await expect(page.getByTestId("need")).toContainText("12 ft truss");
   await expect(list).not.toContainText(/Board [AB],/);
 });
+
+test("printing while the pieces are still flying breaks nothing", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/");
+  await go(page).click();
+  for (const wait of [30, 100, 250, 400]) {
+    await expect(truss(page)).toBeVisible();
+    await page.waitForTimeout(wait);
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByTestId("kit")).toBeVisible();
+    await page.waitForTimeout(100);
+    await page.emulateMedia({ media: "screen" });
+  }
+  await expect(truss(page)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a pile that needs no new wood says so on the printed list", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Old wood only, nothing new").check();
+  await go(page).click();
+  await page.getByRole("button", { name: /I found/ }).click();
+  await expect(page.getByTestId("need")).toContainText("No new wood");
+  await expect(page.getByTestId("kit")).toContainText("No new wood needed.");
+  await expect(page.getByTestId("kit")).not.toContainText("Dashed");
+});

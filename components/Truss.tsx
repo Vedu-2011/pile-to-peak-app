@@ -72,8 +72,10 @@ export function Truss({ shape, pieces, from, print }: {
     const start = pieces.map((p) => (p.boardId ? from.current!(p, svg.current!) : null));
     let t0 = 0, frame = 0; // the clock starts at the first frame
     const draw = (now: number) => {
+      // Printing hides the drawing, so for a moment there is no layout to fly to.
+      if (!latest.current) { frame = requestAnimationFrame(draw); return; }
       t0 ||= now;
-      const goal = latest.current!.poses;
+      const goal = latest.current.poses;
       let busy = false;
       pieces.forEach((_, i) => {
         const g = groups.current[i], s = start[i], e = goal[i]!;
