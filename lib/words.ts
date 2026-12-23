@@ -37,17 +37,39 @@ function amount(t = "0"): number {
   }, 0);
 }
 
+const tidy = (raw: string) => raw.toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ").trim();
+
+/** Inches, or null when it isn't a length at all. */
+function toInches(raw: string): { v: number; bare: boolean; extra: number } | null {
+  const t = tidy(raw);
+  if (BARE.test(t)) return { v: amount(t) * 12, bare: true, extra: 0 };
+  const m = FEET_INCHES.exec(t);
+  if (!m || (!m[1] && !m[2])) return null;
+  return { v: amount(m[1]) * 12 + amount(m[2]), bare: false, extra: m[1] ? amount(m[2]) : 0 };
+}
+
 /** Reads "8, 6.5, 6 1/2, 3 ft 4 in, 3'-4", 40 in". A bare number means feet. */
 export function readLengths(text: string): { inches: number[]; bad: string[] } {
   const inches: number[] = [], bad: string[] = [];
   for (const raw of text.split(/[,;\n]+/).map((t) => t.trim()).filter(Boolean)) {
-    const t = raw.toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ");
-    const m = FEET_INCHES.exec(t);
-    const v = BARE.test(t) ? amount(t) * 12 : m ? amount(m[1]) * 12 + amount(m[2]) : NaN;
+    const r = toInches(raw);
     // Down to the eighth: never call a board longer than it was measured.
-    if (v >= MIN_BOARD_IN && v <= MAX_BOARD_IN) inches.push(Math.floor(v * 8 + 1e-6) / 8); else bad.push(raw);
+    if (r && r.extra < 12 && r.v >= MIN_BOARD_IN && r.v <= MAX_BOARD_IN) inches.push(Math.floor(r.v * 8 + 1e-6) / 8); else bad.push(raw);
   }
   return { inches, bad };
+}
+
+/** Says what is wrong with one entry readLengths turned down, and how to write it. */
+export function whyNot(raw: string): string {
+  const r = toInches(raw), said = `“${raw.length > 24 ? `${raw.slice(0, 24)}…` : raw}”`;
+  if (r && Number.isFinite(r.v)) {
+    if (r.extra >= 12 && r.v <= MAX_BOARD_IN) return `${said} has 12 inches or more after the feet. Did you mean ${feetInches(r.v)}?`;
+    if (r.v > MAX_BOARD_IN) return r.bare && r.v / 12 <= MAX_BOARD_IN ? `${said} means ${raw.trim()} feet here. For inches, write ${raw.trim()} in.` : `${said} is too long. The longest board I take is ${MAX_BOARD_IN / 12} ft.`;
+    return `${said} is too short. The shortest board I take is ${MIN_BOARD_IN} in.`;
+  }
+  const parts = tidy(raw).split(" ");
+  if (parts.length > 1 && parts.every((p) => /^(\d+(\.\d+)?|\d+'(\d+")?|\d+")$/.test(p))) return `Put a comma between boards: ${parts.join(", ")}.`;
+  return `I can’t read ${said}. Write a length like 8, 6.5 or 3 ft 4 in.`;
 }
 
 /** Letters are written on real boards, so letters in `used` come back only when no others are left. */

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { design } from "@/lib/design";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import type { Board, Cant, DesignResult } from "@/lib/types";
-import { EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, type Piece } from "@/lib/words";
+import { EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
 import { CutTable, PrintKit } from "./PrintKit";
 import { Truss, woodColor, type Pose } from "./Truss";
@@ -31,7 +31,7 @@ export function App() {
   const [built, setBuilt] = useState(false);
   const [gone, setGone] = useState<{ board: Board; at: number } | null>(null);
   const [typed, setTyped] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const top = useRef<HTMLElement>(null);
   const bars = useRef(new Map<string, HTMLElement>());
@@ -62,6 +62,7 @@ export function App() {
     [built, pile, span, oldOnly],
   );
   const pieces = useMemo(() => (result?.kind === "roof" ? piecesOf(result) : []), [result]);
+  const heard = useMemo(() => readLengths(typed).inches, [typed]);
   const longest = Math.max(120, ...pile.map((b) => b.lengthIn));
 
   // Where a piece lies in the pile right now, in the drawing's own coordinates.
@@ -74,7 +75,7 @@ export function App() {
     return { x: r.left - s.left + p.startIn * scale + len / 2, y: r.top - s.top + r.height / 2, len, thick: r.height, turn: 0 };
   }, [pile]);
 
-  const change = (next: Board[]) => { for (const b of pile) used.current.add(b.id); setPile(next); setGone(null); setNote(""); };
+  const change = (next: Board[]) => { for (const b of pile) used.current.add(b.id); setPile(next); setGone(null); setNote([]); };
   const build = () => { setBuilt(true); requestAnimationFrame(() => top.current?.focus({ preventScroll: true })); scrollTo({ top: 0 }); };
   const remove = (b: Board) => { const at = pile.indexOf(b); change(pile.filter((o) => o !== b)); setGone({ board: b, at }); focusNext.current = "put-back"; };
   const putBack = () => { if (gone) { change([...pile.slice(0, gone.at), gone.board, ...pile.slice(gone.at)]); focusNext.current = `out-${gone.board.id}`; } };
@@ -83,12 +84,16 @@ export function App() {
   const add = (e: React.FormEvent) => {
     e.preventDefault();
     const { inches, bad } = readLengths(typed);
-    if (!inches.length && !bad.length) { setNote("Type a length first, like 8 or 3 ft 4 in."); return; }
+    if (!inches.length && !bad.length) { setNote(["Type a length first, like 8 or 3 ft 4 in."]); return; }
     const next = addBoards(pile, inches, used.current), left = inches.length - (next.length - pile.length);
     if (inches.length) change(next);
     setTyped(bad.join(", "));
-    setNote([bad.length ? `I couldn’t use “${bad.join(", ")}”. Write lengths like 8, 6.5 or 3 ft 4 1/2 in, from 6 in to 20 ft.` : "",
-      left ? `The pile holds ${MAX_BOARDS} boards, so ${left} didn’t fit.` : ""].filter(Boolean).join(" "));
+    const more = bad.length - 3;
+    setNote([
+      ...bad.slice(0, 3).map(whyNot),
+      ...(more > 0 ? [`${more} more ${more === 1 ? "entry needs" : "entries need"} fixing too.`] : []),
+      ...(left ? [`The pile holds ${MAX_BOARDS} boards, so ${left} didn’t fit.`] : []),
+    ]);
   };
 
   return (
@@ -160,12 +165,16 @@ export function App() {
           <section className="yours" aria-label="Change the pile">
             <h2>Make it your pile</h2>
             <form onSubmit={add}>
-              <label htmlFor="len">Lengths of your old 2x4s, in feet</label>
+              <label htmlFor="len">Lengths of your old 2x4s, with a comma between boards</label>
+              <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
               <div className="row">
-                <input id="len" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" aria-describedby="note" />
+                <textarea id="len" rows={2} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
+                  aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => setTyped(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />
                 <button className="plain" type="submit">Add</button>
               </div>
-              <p id="note" role="status">{note}</p>
+              <p id="read">{heard.length > 0 && `I read ${heard.length} ${heard.length === 1 ? "board" : "boards"}: ${heard.map(feetInches).join(", ")}.`}</p>
+              <div id="note" role="status">{note.map((line, i) => <p key={i}>{line}</p>)}</div>
             </form>
             <div className="row">
               <button className="plain" onClick={() => startOver([])}>Empty the pile</button>

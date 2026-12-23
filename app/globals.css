@@ -11,7 +11,7 @@ h1, h2, p, ul { margin: 0; padding: 0; }
 h1 { font: 900 clamp(46px, 12.6vw, 168px)/0.88 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
 h2 { font: 800 28px/1.1 var(--display); }
 a { color: inherit; text-underline-offset: 3px; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .result:focus { outline: none; }
@@ -68,10 +68,13 @@ li[data-idle="true"] .lane { opacity: 0.5; }
 .yours { max-width: 560px; }
 .yours h2, .list h2 { margin-bottom: 10px; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-.row input { flex: 1; min-width: 0; }
-input:not([type="checkbox"]), select { min-height: 46px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
-input::placeholder { color: #55697a; }
-#note { min-height: 26px; }
+.row textarea { flex: 1; min-width: 0; }
+textarea, select { min-height: 46px; padding: 8px 12px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+textarea::placeholder { color: #55697a; }
+textarea { resize: vertical; }
+.row:has(textarea) { align-items: start; }
+#read { min-height: 26px; margin-top: 6px; }
+#note p { font-weight: 700; padding: 8px 12px; margin-bottom: 8px; background: #fff; border-radius: 6px; }
 .pick { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
 .tick { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; }
 .tick input { width: 22px; height: 22px; accent-color: var(--mark); }

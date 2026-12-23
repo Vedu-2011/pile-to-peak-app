@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
-import { EXAMPLE_IN, addBoards, atLeast, feetInches, piecesOf, readLengths } from "../lib/words";
+import { EXAMPLE_IN, addBoards, atLeast, feetInches, piecesOf, readLengths, whyNot } from "../lib/words";
 
 describe("words", () => {
   it("lengths", () => {
@@ -17,6 +17,19 @@ describe("words", () => {
     expect(readLengths("").inches).toEqual([]);
     expect(readLengths(`8., 8 ft 3 1/4 in, 6 1/2, 3'-4", 8' 1/2", 10.5 in, 5 ft. 2 in.`)).toEqual({ inches: [96, 99.25, 78, 40, 96.5, 10.5, 62], bad: [] });
     expect(readLengths("3-4, 1/0, ft, 6 in 6 in").bad).toEqual(["3-4", "1/0", "ft", "6 in 6 in"]);
+  });
+  it("says what is wrong, and how to write it", () => {
+    expect(readLengths("5 ft 14 in, 96, 0.4, 8 6 5, plank").inches).toEqual([]);
+    expect(whyNot("5 ft 14 in")).toBe("“5 ft 14 in” has 12 inches or more after the feet. Did you mean 6 ft 2 in?");
+    expect(whyNot("96")).toBe("“96” means 96 feet here. For inches, write 96 in.");
+    expect(whyNot("25 ft")).toContain("longest board I take is 20 ft");
+    expect(whyNot("900")).toContain("too long");
+    expect(whyNot("3 in")).toContain("shortest board I take is 6 in");
+    expect(whyNot("0")).toContain("too short");
+    expect(whyNot("8 6 5")).toBe("Put a comma between boards: 8, 6, 5.");
+    for (const t of ["plank", "-4", "1/0", "ft", "2x4x8", "8' 6'"]) expect(whyNot(t).length).toBeGreaterThan(20);
+    expect(whyNot("plank")).toContain("can’t read “plank”");
+    expect(readLengths("8\n6 ft\n40 in").inches).toEqual([96, 72, 40]);
   });
   it("a board keeps its letter; a new one takes a free letter; 26 at most", () => {
     const p = addBoards([], [90, 80, 70]);

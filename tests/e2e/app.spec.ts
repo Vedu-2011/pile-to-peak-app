@@ -77,6 +77,26 @@ test("a stranger's own pile, all the way to print", async ({ page }) => {
   expect(await kit.innerText()).not.toMatch(/\bsafe/i);
 });
 
+test("typing a pile: reads it back, takes a pasted list, and explains each mistake", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Empty the pile" }).click();
+  const box = page.getByLabel(/Lengths of your old/), note = page.locator("#note");
+  await box.fill("8\n6 ft 6 in\n40 in");
+  await expect(page.locator("#read")).toHaveText("I read 3 boards: 8 ft, 6 ft 6 in, 3 ft 4 in.");
+  await box.press("Enter");
+  await expect(page.locator(".pile li")).toHaveCount(3);
+  await expect(box).toHaveValue("");
+  await expect(note).toHaveText("");
+  await box.fill("7, 96, 5 ft 14 in");
+  await box.press("Enter");
+  await expect(page.locator(".pile li")).toHaveCount(4);
+  await expect(note).toContainText("For inches, write 96 in.");
+  await expect(note).toContainText("Did you mean 6 ft 2 in?");
+  await expect(box).toHaveValue("96, 5 ft 14 in");
+  await expect(box).toHaveAttribute("aria-invalid", "true");
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+});
+
 test("the keyboard stays in place when boards go out and back", async ({ page }) => {
   await page.goto("/");
   await go(page).click();
