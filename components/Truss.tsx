@@ -26,7 +26,18 @@ function layout(shape: Shape, pieces: Piece[], width: number) {
     if (turn > 90) turn -= 180; else if (turn < -90) turn += 180;
     return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, len: Math.hypot(b.x - a.x, b.y - a.y), thick, turn };
   });
-  return { height, poses, joints: shape.joints.map((_, i) => px(i)), thick };
+  return { height, poses, joints: shape.joints.map((_, i) => px(i)), thick, tags: placeTags(poses, pieces, width < 500) };
+}
+
+/** Slides a tag along its own piece when it would cover another tag. On a phone "NEW 3" is written "3". */
+function placeTags(poses: Pose[], pieces: Piece[], small: boolean) {
+  const done: { x: number; y: number; w: number; text: string }[] = [];
+  poses.forEach((p, i) => {
+    const text = small ? pieces[i]!.tag.replace("NEW ", "") : pieces[i]!.tag, w = text.length * 7.6 + 8, a = (p.turn * Math.PI) / 180;
+    const spots = [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3].map((k) => ({ x: p.x + Math.cos(a) * p.len * k, y: p.y + Math.sin(a) * p.len * k, w, text }));
+    done.push(spots.find((s) => done.every((d) => Math.abs(d.x - s.x) >= (d.w + w) / 2 + 1 || Math.abs(d.y - s.y) >= 19)) ?? spots[0]!);
+  });
+  return done;
 }
 
 const place = (p: Pose) => `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${p.turn.toFixed(2)})`;
@@ -102,11 +113,11 @@ export function Truss({ shape, pieces, from, print }: {
           })}
           {view.joints.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r={Math.max(3, view.thick * 0.2)} fill="#17324a" />)}
           {pieces.map((p, i) => {
-            const e = view.poses[i]!, w = p.tag.length * 7.6 + 8;
+            const { x, y, w, text } = view.tags[i]!;
             return (
-              <g key={p.barId} className="tag" transform={`translate(${e.x} ${e.y})`}>
+              <g key={p.barId} className="tag" transform={`translate(${x} ${y})`}>
                 <rect x={-w / 2} y={-9} width={w} height={18} rx={3} fill="#17324a" />
-                <text textAnchor="middle" y={4.5} fill="#fff" fontSize={13} fontWeight={700}>{p.tag}</text>
+                <text textAnchor="middle" y={4.5} fill="#fff" fontSize={13} fontWeight={700}>{text}</text>
               </g>
             );
           })}

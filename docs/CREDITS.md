@@ -7,7 +7,7 @@ Pile to Peak is a solo hackathon entry. The code, tests and page text were writt
 | What | Where it comes from | How sure |
 |---|---|---|
 | Strength of Douglas Fir-Larch No. 2 (1,350 / 860 / 1,550 / 1,600,000 psi) | Oregon State lumber grading manual, Table 2.1 | Read in the manual |
-| Reduced stiffness for bowing, 580,000 psi | A Missouri S&T worked column problem | Seen in a search summary only, and that problem is for No. 1 wood. **Not confirmed for No. 2** |
+| Reduced stiffness for bowing, 580,000 psi | A Missouri S&T worked column problem | Read on the page, but the problem is about bigger No. 1 posts. **Not confirmed for No. 2 2x4s** |
 | Salvaged lumber counts as no better than DF-L No. 2 | City of Portland page on salvaged lumber | Read on the page. It does not mention trusses |
 | Test truss SSLL11 | SimScale's validation page | Sizes read on the page. Signs worked out from balance |
 | 35 lb per sq ft, 24 in apart | My assumption | Not a local code value |

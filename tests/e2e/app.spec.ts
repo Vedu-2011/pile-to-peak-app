@@ -77,6 +77,44 @@ test("a stranger's own pile, all the way to print", async ({ page }) => {
   expect(await kit.innerText()).not.toMatch(/\bsafe/i);
 });
 
+test("the keyboard stays in place when boards go out and back", async ({ page }) => {
+  await page.goto("/");
+  await go(page).click();
+  await page.getByRole("button", { name: /^Take out board B/ }).press("Enter");
+  await expect(page.getByRole("button", { name: "Put it back" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: /^Take out board B/ })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "An example pile" })).toBeVisible();
+});
+
+test("the address follows the pile, and is clean for the example", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Truss width").selectOption("240");
+  await expect(page).toHaveURL(/span=20/);
+  await page.getByLabel("Truss width").selectOption("192");
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("a pile that can't still prints its missing boards and the limits", async ({ page }) => {
+  await page.goto("/?span=16&b=A20");
+  await go(page).click();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("cant")).toBeVisible();
+  await expect(page.getByText(LIMITS)).toBeVisible();
+});
+
+test("tags never cover each other", async ({ page }) => {
+  for (const q of ["", "?span=20&b=A96", "?span=16&b=A96", "?span=20&b=A60_B60_C60_D60_E60_F60_G60_H60", "?span=8&b=A60"]) {
+    await page.goto(`/${q}`);
+    await go(page).click();
+    const hits = await page.locator(".screen .tag rect").evaluateAll((els) => {
+      const r = els.map((e) => e.getBoundingClientRect());
+      return r.flatMap((a, i) => r.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
+    });
+    expect(hits, q).toBe(0);
+  }
+});
+
 for (const path of ["/", "/maths/"]) test(`${path} is readable, has no side scroll and no axe problems`, async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

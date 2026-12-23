@@ -9,6 +9,7 @@ import { CutTable, PrintKit } from "./PrintKit";
 import { Truss, woodColor, type Pose } from "./Truss";
 
 const EXAMPLE = addBoards([], EXAMPLE_IN);
+const write = (pile: Board[]) => pile.map((b) => b.id + b.lengthIn).join("_");
 
 function fromAddress(): { pile: Board[]; span: number; oldOnly: boolean } | null {
   const q = new URLSearchParams(location.search);
@@ -28,25 +29,33 @@ export function App() {
   const [span, setSpan] = useState(EXAMPLE_SPAN_IN);
   const [oldOnly, setOldOnly] = useState(false);
   const [built, setBuilt] = useState(false);
-  const [mine, setMine] = useState(false);
   const [gone, setGone] = useState<{ board: Board; at: number } | null>(null);
   const [typed, setTyped] = useState("");
   const [note, setNote] = useState("");
   const [loaded, setLoaded] = useState(false);
   const top = useRef<HTMLElement>(null);
   const bars = useRef(new Map<string, HTMLElement>());
+  const used = useRef(new Set<string>());
+  const focusNext = useRef<string | null>(null);
+  const mine = write(pile) !== write(EXAMPLE);
 
   useEffect(() => {
     const saved = fromAddress();
-    if (saved) { setPile(saved.pile); setSpan(saved.span); setOldOnly(saved.oldOnly); setMine(true); }
+    if (saved) { setPile(saved.pile); setSpan(saved.span); setOldOnly(saved.oldOnly); }
     setLoaded(true);
   }, []);
 
   useEffect(() => {
-    if (!loaded || (!mine && span === EXAMPLE_SPAN_IN && !oldOnly)) return;
-    const q = `?span=${span / 12}&b=${pile.map((b) => b.id + b.lengthIn).join("_")}${oldOnly ? "&old=1" : ""}`;
-    history.replaceState(null, "", q);
+    if (!loaded) return;
+    const plain = !mine && span === EXAMPLE_SPAN_IN && !oldOnly;
+    history.replaceState(null, "", plain ? location.pathname : `?span=${span / 12}&b=${write(pile)}${oldOnly ? "&old=1" : ""}`);
   }, [loaded, mine, pile, span, oldOnly]);
+
+  // The button that was pressed is gone after some changes, so move the keyboard to the next useful place.
+  useEffect(() => {
+    if (focusNext.current) document.getElementById(focusNext.current)?.focus({ preventScroll: true });
+    focusNext.current = null;
+  }, [pile]);
 
   const result: DesignResult | null = useMemo(
     () => (built ? design({ boards: pile, spanIn: span, maxNewIn: oldOnly ? 0 : undefined }) : null),
@@ -65,19 +74,20 @@ export function App() {
     return { x: r.left - s.left + p.startIn * scale + len / 2, y: r.top - s.top + r.height / 2, len, thick: r.height, turn: 0 };
   }, [pile]);
 
-  const change = (next: Board[]) => { setPile(next); setMine(true); setGone(null); setNote(""); };
+  const change = (next: Board[]) => { for (const b of pile) used.current.add(b.id); setPile(next); setGone(null); setNote(""); };
   const build = () => { setBuilt(true); requestAnimationFrame(() => top.current?.focus({ preventScroll: true })); scrollTo({ top: 0 }); };
-  const remove = (b: Board) => { const at = pile.indexOf(b); change(pile.filter((o) => o !== b)); setGone({ board: b, at }); };
-  const putBack = () => { if (gone) change([...pile.slice(0, gone.at), gone.board, ...pile.slice(gone.at)]); };
+  const remove = (b: Board) => { const at = pile.indexOf(b); change(pile.filter((o) => o !== b)); setGone({ board: b, at }); focusNext.current = "put-back"; };
+  const putBack = () => { if (gone) { change([...pile.slice(0, gone.at), gone.board, ...pile.slice(gone.at)]); focusNext.current = `out-${gone.board.id}`; } };
+  const startOver = (next: Board[]) => { change(next); used.current.clear(); };
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
     const { inches, bad } = readLengths(typed);
     if (!inches.length && !bad.length) { setNote("Type a length first, like 8 or 3 ft 4 in."); return; }
-    const next = addBoards(pile, inches), left = inches.length - (next.length - pile.length);
+    const next = addBoards(pile, inches, used.current), left = inches.length - (next.length - pile.length);
     if (inches.length) change(next);
     setTyped(bad.join(", "));
-    setNote([bad.length ? `I couldn’t use “${bad.join(", ")}”. Boards can be 6 in to 20 ft long, like 8 or 3 ft 4 in.` : "",
+    setNote([bad.length ? `I couldn’t use “${bad.join(", ")}”. Write lengths like 8, 6.5 or 3 ft 4 1/2 in, from 6 in to 20 ft.` : "",
       left ? `The pile holds ${MAX_BOARDS} boards, so ${left} didn’t fit.` : ""].filter(Boolean).join(" "));
   };
 
@@ -98,14 +108,14 @@ export function App() {
           )}
 
           {result && (
-            <section className="result" ref={top} tabIndex={-1} aria-label="Result">
+            <section className="result" id="result" ref={top} tabIndex={-1} aria-label="Result">
               <div aria-live="polite">
                 {result.kind === "roof" ? (
                   <p className="need" data-testid="need">
                     {result.match.newIn < 1e-6 ? <><b>No new wood</b> needed. The pile makes the whole {span / 12} ft truss.</>
                       : <><b>{feet(result.match.newIn)} ft</b> of new wood still needed for a {span / 12} ft truss</>}
                   </p>
-                ) : <CantWords result={result} span={span} />}
+                ) : <CantWords result={result} span={span} empty={!pile.length} />}
               </div>
               {result.kind === "roof" && (
                 <>
@@ -117,7 +127,7 @@ export function App() {
                 </>
               )}
               {result.kind === "cant" && result.missing.length > 0 && pile.length + result.missing.length <= MAX_BOARDS && (
-                <div className="acts"><button className="go" onClick={() => change(addBoards(pile, result.missing.map((m) => Math.ceil(m.cutIn))))}>
+                <div className="acts"><button className="go" onClick={() => { change(addBoards(pile, result.missing.map((m) => Math.ceil(m.cutIn - 1e-6)), used.current)); focusNext.current = "result"; }}>
                   {result.missing.length === 1 ? "I found one, add it" : "I found them, add them"}</button></div>
               )}
               {result.kind === "cant" && <p className="limits">{LIMITS}</p>}
@@ -127,7 +137,7 @@ export function App() {
           <div className="side">
           <section className="pile" aria-label="The pile">
             <h2>{mine ? "Your pile" : "An example pile"}{built && pile.length > 0 && <small>Take a board out and the roof changes.</small>}</h2>
-            {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button onClick={putBack}>Put it back</button></p>}
+            {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
             {!pile.length && <p>The pile is empty. Add your boards below.</p>}
             <ul>
               {pile.map((b) => {
@@ -141,7 +151,7 @@ export function App() {
                         <span className="len">{feetInches(b.lengthIn)}</span>
                       </span>
                     </span>
-                    <button className="out" onClick={() => remove(b)} aria-label={`Take out board ${b.id}, ${feetInches(b.lengthIn)}`}>
+                    <button className="out" id={`out-${b.id}`} onClick={() => remove(b)} aria-label={`Take out board ${b.id}, ${feetInches(b.lengthIn)}`}>
                       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2.4" /></svg>
                     </button>
                   </li>
@@ -161,8 +171,8 @@ export function App() {
               <p id="note" role="status">{note}</p>
             </form>
             <div className="row">
-              <button className="plain" onClick={() => change([])}>Empty the pile</button>
-              <button className="plain" onClick={() => { change(EXAMPLE); setMine(false); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); history.replaceState(null, "", location.pathname); }}>Example pile</button>
+              <button className="plain" onClick={() => startOver([])}>Empty the pile</button>
+              <button className="plain" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
             </div>
             <label className="pick">Truss width
               <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>
@@ -186,12 +196,12 @@ export function App() {
   );
 }
 
-function CantWords({ result, span }: { result: Cant; span: number }) {
+function CantWords({ result, span, empty }: { result: Cant; span: number; empty: boolean }) {
   const [first, ...rest] = result.missing;
   return (
     <div className="need" data-testid="cant">
       <p><b>This pile can’t make a {span / 12} ft truss.</b></p>
-      {first ? <p>{result.reason === "pile-too-short" ? "No board here fits any piece of it. " : ""}
+      {first ? <p>{empty ? "There are no boards in it yet. " : result.reason === "pile-too-short" ? "The roof that needs the least wood would use none of these boards. " : ""}
         {rest.length ? "Missing boards" : "Missing board"}: {result.missing.map((m) => atLeast(m.cutIn)).join(", ")}{rest.length ? ", or longer each." : ", or longer."}</p>
         : <p>None of the {result.tried} shapes I tried holds up in 2x4s at this width.</p>}
     </div>

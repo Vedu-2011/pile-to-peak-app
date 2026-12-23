@@ -52,7 +52,7 @@ export default function Maths() {
         <ul>
           <li>Every board is a full, sound 2x4, treated as Douglas Fir-Larch No. 2: bending {W.bendPsi.toLocaleString("en-US")}, pull {W.pullPsi}, push {W.pushPsi.toLocaleString("en-US")} psi. Source: <a href={SOURCES.MANUAL}>Oregon State’s grading manual</a>, Table 2.1.</li>
           <li><a href={SOURCES.PORTLAND}>Portland</a> lets salvaged lumber in good condition into home structures if the design treats it as no better than that grade. Its page doesn’t mention trusses, so ask first.</li>
-          <li>For bowing I use a reduced stiffness of {W.bowStiffPsi.toLocaleString("en-US")} psi, the figure in a <a href={SOURCES.COLUMN}>Missouri S&amp;T column problem</a>. I haven’t confirmed it against the official No. 2 table.</li>
+          <li>For bowing I use a reduced stiffness of {W.bowStiffPsi.toLocaleString("en-US")} psi, the figure in a <a href={SOURCES.COLUMN}>Missouri S&amp;T problem</a> about bigger, No. 1 posts of the same wood. I haven’t confirmed it for No. 2 2x4s.</li>
           <li>The load is my assumption: {DEFAULT_LOAD.psf} lb per sq ft for roof and snow together, spread evenly, with trusses {DEFAULT_LOAD.spacingIn} in apart. Your area may need more.</li>
         </ul>
 
@@ -60,6 +60,7 @@ export default function Maths() {
         <ul>
           <li>The joints. They do a lot of the work, and I don’t design them.</li>
           <li>Wind, uplift, snow drift, or snow on one side only.</li>
+          <li>A ceiling, or anything stored up there. I put no load on the bottom tie.</li>
           <li>Sag, old nail holes, rot, or the bracing between trusses.</li>
         </ul>
       </main>

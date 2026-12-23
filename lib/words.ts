@@ -25,24 +25,37 @@ export const MIN_BOARD_IN = 6;
 export const MAX_BOARD_IN = 240;
 export const MAX_BOARDS = 26;
 
-/** Reads "8, 6.5, 3 ft 4 in, 40 in". A bare number means feet. */
+const NUM = String.raw`(\d+(?:\.\d*)?(?:[ -]\d+\/\d+)?|\.\d+|\d+\/\d+)`;
+const BARE = new RegExp(`^${NUM}$`);
+const FEET_INCHES = new RegExp(String.raw`^(?:${NUM}\s*(?:feet|foot|ft\.?|')\s*-?\s*)?(?:${NUM}\s*(?:inches|inch|in\.?|"|'')?)?$`);
+
+/** "6", "6.5", "6 1/2", "1/2". */
+function amount(t = "0"): number {
+  return t.split(/[ -]/).reduce((sum, part) => {
+    const [a, b] = part.split("/");
+    return sum + (b === undefined ? Number(a) : Number(a) / Number(b));
+  }, 0);
+}
+
+/** Reads "8, 6.5, 6 1/2, 3 ft 4 in, 3'-4", 40 in". A bare number means feet. */
 export function readLengths(text: string): { inches: number[]; bad: string[] } {
   const inches: number[] = [], bad: string[] = [];
   for (const raw of text.split(/[,;\n]+/).map((t) => t.trim()).filter(Boolean)) {
-    const t = raw.toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"');
-    const m = /^(?:(\d+(?:\.\d+)?)\s*(?:ft|feet|foot|'))?\s*(?:(\d+(?:\.\d+)?)\s*(?:in|inch|inches|"|'')?)?\.?$/.exec(t);
-    const plain = /^\d+(?:\.\d+)?$/.exec(t);
-    const v = plain ? Number(t) * 12 : m && (m[1] || m[2]) ? Number(m[1] ?? 0) * 12 + Number(m[2] ?? 0) : NaN;
-    if (v >= MIN_BOARD_IN && v <= MAX_BOARD_IN) inches.push(Math.round(v * 8) / 8); else bad.push(raw);
+    const t = raw.toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ");
+    const m = FEET_INCHES.exec(t);
+    const v = BARE.test(t) ? amount(t) * 12 : m ? amount(m[1]) * 12 + amount(m[2]) : NaN;
+    // Down to the eighth: never call a board longer than it was measured.
+    if (v >= MIN_BOARD_IN && v <= MAX_BOARD_IN) inches.push(Math.floor(v * 8 + 1e-6) / 8); else bad.push(raw);
   }
   return { inches, bad };
 }
 
-/** Letters are written on real boards, so a board keeps its letter for good. */
-export function addBoards(pile: Board[], inches: number[]): Board[] {
+/** Letters are written on real boards, so letters in `used` come back only when no others are left. */
+export function addBoards(pile: Board[], inches: number[], used: ReadonlySet<string> = new Set()): Board[] {
   const out = [...pile];
   for (const lengthIn of inches) {
-    const id = Array.from({ length: MAX_BOARDS }, (_, i) => String.fromCharCode(65 + i)).find((l) => !out.some((b) => b.id === l));
+    const free = Array.from({ length: MAX_BOARDS }, (_, i) => String.fromCharCode(65 + i)).filter((l) => !out.some((b) => b.id === l));
+    const id = free.find((l) => !used.has(l)) ?? free[0];
     if (!id) break;
     out.push({ id, lengthIn });
   }
