@@ -67,7 +67,7 @@ export default function Maths() {
         <p>Each side takes half the peak load, 140 lb. The roof edge rises 1 for every √5 of its length.</p>
         <p className="sum">Roof edge = 140 × √5 = {HAND.rafterLb.toFixed(1)} lb, pushed<br />Bottom tie = 140 × 2 = 280 lb, pulled<br />Post = 0, because nothing hangs from the tie</p>
         <h3>Is this one board under its limit?</h3>
-        <p>It is pushed end to end and bent by the roof on top, so both count. I round only what I print, so your last digit may differ by one.</p>
+        <p>The roof edge is pushed end to end and bent by the roof on top, so both count. I round only what I print, so your last digit may differ by one.</p>
         <p className="sum">
           Area = 1.5 × 3.5 = 5.25 sq in<br />
           Push = 313.0 ÷ 5.25 = {HAND.pushPsi.toFixed(1)} psi<br />
