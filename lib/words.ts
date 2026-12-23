@@ -33,7 +33,9 @@ const FEET_INCHES = new RegExp(String.raw`^(?:${NUM}\s*(?:feet|foot|ft\.?|')\s*-
 function amount(t = "0"): number {
   return t.split(/[ -]/).reduce((sum, part) => {
     const [a, b] = part.split("/");
-    return sum + (b === undefined ? Number(a) : Number(a) / Number(b));
+    if (b === undefined) return sum + Number(a);
+    // "8/6" is someone's 8 ft 6 in, not eight sixths of a foot, so only real fractions count.
+    return Number(a) < Number(b) ? sum + Number(a) / Number(b) : NaN;
   }, 0);
 }
 
@@ -48,10 +50,13 @@ function toInches(raw: string): { v: number; bare: boolean; extra: number } | nu
   return { v: amount(m[1]) * 12 + amount(m[2]), bare: false, extra: m[1] ? amount(m[2]) : 0 };
 }
 
+/** Commas split boards, but "1,200" stays whole so it is turned down instead of becoming a 1 ft board. */
+const BETWEEN = /(?<!\d),|,(?!\d{3}(?![\d.]))|[;\n]+/;
+
 /** Reads "8, 6.5, 6 1/2, 3 ft 4 in, 3'-4", 40 in". A bare number means feet. */
 export function readLengths(text: string): { inches: number[]; bad: string[] } {
   const inches: number[] = [], bad: string[] = [];
-  for (const raw of text.split(/[,;\n]+/).map((t) => t.trim()).filter(Boolean)) {
+  for (const raw of text.split(BETWEEN).map((t) => t.trim()).filter(Boolean)) {
     const r = toInches(raw);
     // Down to the eighth: never call a board longer than it was measured.
     if (r && r.extra < 12 && r.v >= MIN_BOARD_IN && r.v <= MAX_BOARD_IN) inches.push(Math.floor(r.v * 8 + 1e-6) / 8); else bad.push(raw);
@@ -67,6 +72,7 @@ export function whyNot(raw: string): string {
     if (r.v > MAX_BOARD_IN) return r.bare && r.v / 12 <= MAX_BOARD_IN ? `${said} means ${raw.trim()} feet here. For inches, write ${raw.trim()} in.` : `${said} is too long. The longest board I take is ${MAX_BOARD_IN / 12} ft.`;
     return `${said} is too short. The shortest board I take is ${MIN_BOARD_IN} in.`;
   }
+  if (/\d,\d{3}/.test(raw)) return `${said} could be one number or two boards. Use feet or inches, and put a space after each comma.`;
   const parts = tidy(raw).split(" ");
   if (parts.length > 1 && parts.every((p) => /^(\d+(\.\d+)?|\d+'(\d+")?|\d+")$/.test(p))) return `Put a comma between boards: ${parts.join(", ")}.`;
   return `I can’t read ${said}. Write a length like 8, 6.5 or 3 ft 4 in.`;

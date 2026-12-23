@@ -11,11 +11,12 @@ Pile to Peak is a solo hackathon entry. The code, tests and page text were writt
 | Real size of a 2x4, 1.5 x 3.5 in, and its area and section modulus | NDS 2018 Supplement, Tables 1A and 1B, pp. 13 and 14 | Read on the official pages |
 | Bowing formula, 0.822, c = 0.8, the limit of 50, and push with bending | NDS 2018, sections 3.7.1 and 3.9.2, pp. 21 and 22 | Read on the official pages. The bowing formula was also checked against a Missouri S&T worked problem |
 | Salvaged lumber counts as no better than DF-L No. 2 | City of Portland page on salvaged lumber | Read on the page. It does not mention trusses |
+| 765 buildings, 4.8 million pounds of lumber, about 2,656 board feet per house | City of Portland, "10 years of deconstruction" page, Oct 15 2026 | Read on the page Dec 23 2026. Totals for its home program to date |
 | Test truss SSLL11 | SimScale's validation page | Sizes read on the page. Signs worked out from balance |
 | 35 lb per sq ft, 24 in apart | My assumption | Not a local code value |
-| Every number on the results page | My own benchmark (repo `pile-to-peak-data`, commit 05fe723). `data/summary.json` is an exact copy; `data/two-piles.json` is two rows from its `piles.csv` and `results.csv` | A test reruns both piles in this app and gets the same answer |
+| Every number on the results page | My own benchmark (repo `pile-to-peak-data`, commit 05fe723). `data/summary.json` is an exact copy; `data/means.json` is the averages of its `results.csv` before rounding; `data/two-piles.json` is two rows from its `piles.csv` and `results.csv` | A test reruns both piles in this app and gets the same answer |
 
-The links are in `lib/lumber.ts` and `lib/ssll11.ts`.
+The links are in `lib/lumber.ts`, `lib/ssll11.ts` and `app/results/page.tsx`.
 
 The example pile is made up. It is not a survey of real salvaged wood.
 

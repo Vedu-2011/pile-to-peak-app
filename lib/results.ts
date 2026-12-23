@@ -1,7 +1,9 @@
 import summary from "../data/summary.json";
+import means from "../data/means.json";
 import two from "../data/two-piles.json";
 
-// Every number on the results page comes from these two files, copied from the benchmark repo.
+// Every number on the results page comes from these files. summary.json is copied from the benchmark repo.
+// It rounds to 3 places, so means.json holds the same averages in full (from results.csv) and nothing is rounded twice.
 
 export const METHODS = [
   { key: "normal_plan_ft", ci: "normal_plan_ci", share: "normal", name: "Normal plan", how: "The usual Fink truss. Each piece takes the first old board that fits." },
@@ -11,8 +13,12 @@ export const METHODS = [
 
 export type TypeKey = keyof typeof summary.types;
 const ORDER: TypeKey[] = ["n04", "n06", "n08", "n10", "n12", "n16", "n20", "n24", "short10", "even10"];
-export const TYPES = ORDER.map((key) => ({ key, ...summary.types[key] }));
-export const MAIN = summary.types.n10;
+function exact<K extends TypeKey>(key: K) {
+  const { fink_perfect_match_ft, ...full } = means[key], t = summary.types[key];
+  return { key, ...t, ...full, side: { ...t.side, fink_perfect_match_ft } };
+}
+export const TYPES = ORDER.map((key) => exact(key));
+export const MAIN = exact("n10");
 export const TWO_PILES = two.piles;
 
 export const ft2 = (n: number) => n.toFixed(2);

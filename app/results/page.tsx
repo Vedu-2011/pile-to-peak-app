@@ -6,6 +6,8 @@ import { LIMITS } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Results: Pile to Peak" };
 
+const PORTLAND_TEN_YEARS = "https://www.portland.gov/bps/garbage-recycling/decon/news/2026/10/15/10-years-deconstruction-how-portland-turned-old";
+
 const longest = Math.max(...TYPES.flatMap((t) => METHODS.map((m) => t[m.key])));
 const wide = (ft: number, most: number) => ({ width: `${(ft / most) * 100}%` });
 
@@ -55,7 +57,7 @@ export default function Results() {
               </li>
             ))}
           </ul>
-          <p>I call anything under 0.1 ft “no gain”. I wrote that rule down before the run. Ten boards of 4 to 8 ft only just count as no gain.</p>
+          <p>I call anything under 0.1 ft “no gain”. If the likely range crosses 0.1, I call it “too close to call”. I wrote both rules down before the run. Ten boards of 4 to 8 ft only just count as no gain.</p>
           <p>With a big pile, one good shape already fits. With boards of 6 to 9 ft, any method works.</p>
         </section>
 
@@ -86,6 +88,12 @@ export default function Results() {
             <thead><tr><th scope="col">Pile</th>{METHODS.map((m) => <th key={m.key} scope="col">{m.name}</th>)}</tr></thead>
             <tbody>{TYPES.map((t) => <tr key={t.key}><td>{t.boards} boards, {t.lengths_ft[0]} to {t.lengths_ft[1]} ft</td>{METHODS.map((m) => <td key={m.key}>{t.piles_no_new_wood_pct[m.share].toFixed(1)}%</td>)}</tr>)}</tbody>
           </table></div>
+        </section>
+
+        <section aria-labelledby="old">
+          <h2 id="old">Where old boards come from</h2>
+          <p>Portland, Oregon has had 765 old buildings taken apart piece by piece under its home program, and kept more than 4.8 million pounds of lumber for reuse. An average house gave about 2,656 board feet. (<a href={PORTLAND_TEN_YEARS}>City of Portland, October 2026</a>)</p>
+          <p>Those boards come in odd lengths. This app is for the small, awkward piles: it finds the roof shape that needs the least new wood to finish.</p>
         </section>
 
         <section aria-labelledby="careful">

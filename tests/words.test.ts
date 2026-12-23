@@ -31,6 +31,14 @@ describe("words", () => {
     expect(whyNot("plank")).toContain("can’t read “plank”");
     expect(readLengths("8\n6 ft\n40 in").inches).toEqual([96, 72, 40]);
   });
+  it("never guesses at 1,200 or 8/6", () => {
+    expect(readLengths("1,200 mm, 8")).toEqual({ inches: [96], bad: ["1,200 mm"] });
+    expect(readLengths("8,6,10.5,4").inches).toEqual([96, 72, 126, 48]);
+    expect(readLengths("8, 100 in").inches).toEqual([96, 100]);
+    expect(whyNot("1,200")).toContain("space after each comma");
+    expect(readLengths("8/6, 8/2, 8 6/1, 8 3/2")).toEqual({ inches: [], bad: ["8/6", "8/2", "8 6/1", "8 3/2"] });
+    expect(whyNot("8/6")).toContain("can’t read");
+  });
   it("a board keeps its letter; a new one takes a free letter; 26 at most", () => {
     const p = addBoards([], [90, 80, 70]);
     expect(addBoards(p.slice(1), [60]).map((b) => b.id)).toEqual(["B", "C", "A"]);

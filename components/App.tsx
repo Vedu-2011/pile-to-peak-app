@@ -101,7 +101,7 @@ export function App() {
   return (
     <>
       <div className="screen page" data-built={built}>
-        <Bar />
+        <Bar onName={(e) => { e.preventDefault(); scrollTo({ top: 0 }); }} />
         <main>
           <div className="hero">
             <h1>Old boards pick the roof.</h1>
@@ -168,7 +168,7 @@ export function App() {
               <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
               <div className="row">
                 <textarea id="len" rows={2} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
-                  aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => setTyped(e.target.value)}
+                  aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => { setTyped(e.target.value); setNote([]); }}
                   onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />
                 <button className="plain" type="submit">Add</button>
               </div>

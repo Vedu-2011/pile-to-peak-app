@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
+import means from "../data/means.json";
+import summary from "../data/summary.json";
 import { METHODS, TWO_PILES, TYPES, gainWords, pileLink } from "../lib/results";
 import { addBoards } from "../lib/words";
 
@@ -24,6 +26,13 @@ describe("results", () => {
   it("the headline is true of the numbers", () => {
     for (const t of TYPES.filter((t) => t.boards <= 8)) expect(Math.round(t.gain_vs_best_fixed_ft)).toBe(1);
     for (const t of TYPES.filter((t) => t.boards >= 16)) expect(t.gain_vs_best_fixed_ft).toBeLessThan(0.01);
+  });
+  it("the full averages are the summary's averages, before rounding", () => {
+    for (const { key } of TYPES) {
+      const { fink_perfect_match_ft, ...full } = means[key], t = summary.types[key];
+      for (const m of METHODS) expect(Math.abs(full[m.key] - t[m.key])).toBeLessThanOrEqual(0.000501);
+      expect(Math.abs(fink_perfect_match_ft - t.side.fink_perfect_match_ft)).toBeLessThanOrEqual(0.000501);
+    }
   });
   it("links carry the exact lengths", () => expect(pileLink([26.5, 113.5])).toBe("/?span=16&b=A26.5_B113.5"));
 });

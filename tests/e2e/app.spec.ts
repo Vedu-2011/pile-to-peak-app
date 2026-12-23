@@ -123,6 +123,20 @@ test("the address follows the pile, and is clean for the example", async ({ page
   await expect(page).toHaveURL(/\/$/);
 });
 
+test("an error goes away once the entry is changed, and the name keeps the pile and its address", async ({ page }) => {
+  await page.goto("/?span=16&b=A96_B80");
+  const box = page.getByLabel(/Lengths of your old/), note = page.locator("#note");
+  await box.fill("96");
+  await box.press("Enter");
+  await expect(note).toContainText("96 feet");
+  await box.fill("96 in");
+  await expect(note).toHaveText("");
+  await expect(box).toHaveAttribute("aria-invalid", "false");
+  await page.getByRole("link", { name: "Pile to Peak" }).click();
+  await expect(page.locator(".pile li")).toHaveCount(2);
+  await expect(page).toHaveURL(/b=A96_B80/);
+});
+
 test("a pile that can't still prints its missing boards and the limits", async ({ page }) => {
   await page.goto("/?span=16&b=A20");
   await go(page).click();
