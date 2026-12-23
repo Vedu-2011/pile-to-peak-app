@@ -50,7 +50,7 @@ export function PrintKit({ roof, pieces, boards }: { roof: Roof; pieces: Piece[]
         <p className="limits">{LIMITS}</p>
         <ul>
           <li>Every board, old or new, is a 2x4 treated as Douglas Fir-Larch No. 2: bending {W.bendPsi.toLocaleString("en-US")}, tension {W.pullPsi}, compression {W.pushPsi.toLocaleString("en-US")}, stiffness {W.stiffPsi.toLocaleString("en-US")} psi (Oregon State lumber grading manual, Table 2.1).</li>
-          <li>Reduced stiffness for bowing: {W.bowStiffPsi.toLocaleString("en-US")} psi, not confirmed against the official No. 2 table.</li>
+          <li>Reduced stiffness for bowing: {W.bowStiffPsi.toLocaleString("en-US")} psi (NDS 2018 Supplement, Table 4A). Bowing, slenderness and push-with-bending rules: NDS 2018, sections 3.7.1 and 3.9.2.</li>
           <li>Load, assumed: {DEFAULT_LOAD.psf} lb per sq ft on level ground, roof and snow together, even across the roof. Trusses {DEFAULT_LOAD.spacingIn} in apart. No ceiling or stored load on the bottom tie.</li>
           <li>Joints are treated as hinges on the centre lines. The roof deck is assumed to hold the top boards sideways.</li>
           <li>Sag, old nail holes and the condition of each board are not checked.</li>

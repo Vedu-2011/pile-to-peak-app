@@ -90,6 +90,9 @@ input::placeholder { color: #55697a; }
 .prose h2 { margin: 40px 0 10px; }
 .prose p, .prose li { margin-bottom: 12px; }
 .prose ul, .prose ol { padding-left: 22px; }
+.prose h3 { margin: 24px 0 8px; }
+.prose .cuts { margin-bottom: 14px; }
+.sketch { display: block; width: 100%; max-width: 620px; height: auto; margin: 8px 0; }
 .scroll { overflow-x: auto; }
 .sum { font: 700 19px/1.5 var(--text); padding: 14px 16px; background: #fff; border-radius: 4px; font-variant-numeric: tabular-nums; }
 

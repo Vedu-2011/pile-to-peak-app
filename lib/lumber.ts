@@ -4,7 +4,12 @@ const MANUAL = "https://owic.oregonstate.edu/sites/default/files/OR%20Lumber-gra
 const COLUMN = "https://web.mst.edu/jthomas/classes/5260/problem/07/020/index.html";
 const PORTLAND = "https://www.portland.gov/ppd/residential-permitting/news/2026/6/16/learn-more-about-using-salvaged-lumber-residential";
 
-export const SOURCES = { MANUAL, COLUMN, PORTLAND } as const;
+// The American Wood Council's own books, free to read. Cite the numbers, never copy the tables.
+const WOOD_VALUES = "https://awc.org/wp-content/uploads/2026/08/AWC_NDS2018-Supplement_20240204_AWCWebsite-Chapter-4-Reference-Design-Values.pdf";
+const WOOD_SIZES = "https://web-media.awc.org/wp-content/uploads/2021/10/17210839/AWC_NDS2018-Supplement_20200827_AWCWebsite_Chapter03.pdf";
+const WOOD_RULES = "https://web-media.awc.org/wp-content/uploads/2021/10/17210834/AWC_NDS2018-withCommentary_20200827_AWCWebsite_Chapter03.pdf";
+
+export const SOURCES = { MANUAL, COLUMN, PORTLAND, WOOD_VALUES, WOOD_SIZES, WOOD_RULES } as const;
 
 /**
  * A 2x4 treated as Douglas Fir-Larch No. 2, the most Portland lets a plan claim for salvaged boards.
@@ -21,14 +26,11 @@ export const DF_L_NO2_2X4 = {
   pullPsi: 860,
   pushPsi: 1550,
   stiffPsi: 1_600_000,
-  /**
-   * Reduced stiffness for boards that bow. The official table for No. 2 was not reachable, so this is the
-   * figure used in a Missouri S&T worked column problem for Douglas Fir-Larch.
-   */
+  /** Reduced stiffness (Emin) for boards that bow: NDS 2018 Supplement, Table 4A, Douglas Fir-Larch No. 2. */
   bowStiffPsi: 580_000,
-  /** Longest length-to-thickness ratio allowed for a pushed board. */
+  /** Longest length-to-thickness ratio allowed for a pushed board: NDS 2018, 3.7.1.4. */
   maxSlender: 50,
-  /** Column constant for sawn lumber. */
+  /** Column constant for sawn lumber: NDS 2018, 3.7.1.5. */
   c: 0.8,
 } as const;
 
