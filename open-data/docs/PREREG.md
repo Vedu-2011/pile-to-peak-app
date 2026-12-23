@@ -63,4 +63,4 @@ None yet.
 ## Note, added Dec 23, 2026
 This is a note about the files. The plan above is not changed.
 - `AUTOPLAN.md`, named under "What I already knew", is a private planning note. It is not in the public copy.
-- This plan and the results reached the public copy together, in one commit. So the public history can't show that the plan came first. Its dates come from my private benchmark repo, where the plan was saved on Dec 23, 2026 at 4:10 AM PT and the results at 4:25 AM PT.
+- This plan and the full results reached the public copy together, in one commit. The averages were already on the results page by then. So the public history can't show that the plan came first. Its dates come from my private benchmark repo, where the plan was saved on Dec 23, 2026 at 4:10 AM PT and the results at 4:25 AM PT.
