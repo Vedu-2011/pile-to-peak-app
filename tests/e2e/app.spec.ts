@@ -149,6 +149,8 @@ test("tags never cover each other", async ({ page }) => {
   for (const q of ["", "?span=20&b=A96", "?span=16&b=A96", "?span=20&b=A60_B60_C60_D60_E60_F60_G60_H60", "?span=8&b=A60"]) {
     await page.goto(`/${q}`);
     await go(page).click();
+    await expect(truss(page)).toBeVisible();
+    expect(await page.locator(".screen .tag rect").count(), q).toBeGreaterThan(0);
     const hits = await page.locator(".screen .tag rect").evaluateAll((els) => {
       const r = els.map((e) => e.getBoundingClientRect());
       return r.flatMap((a, i) => r.slice(i + 1).filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)).length;
@@ -176,7 +178,7 @@ for (const path of ["/", "/maths/", "/results/"]) test(`${path} is readable, has
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(path);
-  if (path === "/") await go(page).click();
+  if (path === "/") { await go(page).click(); await expect(truss(page)).toBeVisible(); }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
   expect(await page.locator("body").innerText()).not.toMatch(/\bsafe/i);
@@ -187,6 +189,7 @@ test("with reduced motion the pieces are simply in place", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await go(page).click();
+  await expect(truss(page)).toBeVisible();
   const spots = () => truss(page).locator("g").evaluateAll((all) => all.map((g) => g.getAttribute("transform")).join());
   const first = await spots();
   await page.waitForTimeout(400);
@@ -210,25 +213,52 @@ test("without a worker the answer is the same", async ({ page, context }) => {
   await page.goto("/");
   await go(page).click();
   const want = [await truss(page).getAttribute("data-shape"), await page.getByTestId("need").innerText()];
-  for (const broken of ["throws", "fails"]) {
+  for (const broken of ["throws", "fails", "says nothing"]) {
     const other = await context.newPage();
     await other.addInitScript((how) => {
       const Real = window.Worker;
-      window.Worker = (how === "throws" ? function () { throw new Error("no worker"); } : function () { return new Real("/not-there.js"); }) as unknown as typeof Worker;
+      window.Worker = (how === "throws" ? function () { throw new Error("no worker"); } : how === "says nothing" ? function () { return { postMessage() {}, terminate() {} }; } : function () { return new Real("/not-there.js"); }) as unknown as typeof Worker;
     }, broken);
     await other.goto("/");
     await go(other).click();
-    await expect(truss(other)).toHaveAttribute("data-shape", want[0]!);
+    await expect(truss(other)).toHaveAttribute("data-shape", want[0]!, { timeout: 15_000 });
     expect(await other.getByTestId("need").innerText()).toBe(want[1]);
   }
 });
 
+// Every answer comes 1.5 seconds late.
+const slow = (page: Page) => page.addInitScript(() => {
+  const Real = window.Worker;
+  window.Worker = class extends Real { postMessage(m: unknown) { setTimeout(() => super.postMessage(m), 1500); } } as typeof Worker;
+});
+
+test("a late first answer doesn't take the keyboard away", async ({ page }) => {
+  await slow(page);
+  await page.goto("/");
+  await go(page).press("Enter");
+  const box = page.getByLabel(/Lengths of your old/);
+  await box.focus();
+  await expect(truss(page)).toBeVisible();
+  await expect(box).toBeFocused();
+  await page.reload();
+  await go(page).press("Enter");
+  await expect(page.locator("#result")).toBeFocused();
+});
+
+test("a new pile never shows the old pile's cuts", async ({ page }) => {
+  await slow(page);
+  await page.goto("/?span=16&b=A240_B200");
+  await go(page).click();
+  await expect(page.locator(".pile .piece").first()).toBeVisible();
+  await page.getByRole("button", { name: "Example pile" }).click();
+  await expect(page.getByRole("heading", { name: "An example pile" })).toBeVisible();
+  await expect(page.locator("#result")).toHaveAttribute("aria-busy", "true");
+  expect(await page.locator(".pile .piece").count()).toBe(0);
+  await expect(page.locator(".pile .piece").first()).toBeVisible();
+});
+
 test("while a slow search runs, the old answer stays whole and can't be printed", async ({ page }) => {
-  // Every answer comes 600 ms late.
-  await page.addInitScript(() => {
-    const Real = window.Worker;
-    window.Worker = class extends Real { postMessage(m: unknown) { setTimeout(() => super.postMessage(m), 600); } } as typeof Worker;
-  });
+  await slow(page);
   await page.goto("/");
   await go(page).click();
   await expect(truss(page)).toBeVisible();

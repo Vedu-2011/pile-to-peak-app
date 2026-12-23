@@ -160,7 +160,7 @@ h3 { margin: 0; font: 800 24px/1.1 var(--display); }
   [data-built="true"] .side { grid-column: 2; grid-row: 2 / span 2; }
   [data-built="true"] .list { grid-column: 1; grid-row: 3; margin-top: 8px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .result[aria-busy="true"] > * { opacity: 1; } }
 
 @media (max-width: 350px) { .bar .name { font-size: 20px; } .bar nav { gap: 10px; font-size: 15px; } .go { font-size: 17px; padding: 12px; } }
 

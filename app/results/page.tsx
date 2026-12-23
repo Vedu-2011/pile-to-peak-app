@@ -23,7 +23,7 @@ export default function Results() {
     <div className="page">
       <Bar here="/results/" />
       <main className="results">
-        <h1>Small piles save about a foot of new wood. <span>Big piles save nothing.</span></h1>
+        <h1>Small piles save about a foot of new wood. <span>Big piles save almost nothing.</span></h1>
         <p className="lead">That is against the toughest rival I could set: the best fixed shape, used on every pile. I ran {MAIN.piles.toLocaleString("en-US")} computer-made piles of each kind through three methods.</p>
 
         <section aria-labelledby="three">

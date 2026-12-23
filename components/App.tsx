@@ -70,7 +70,8 @@ export function App() {
   const result = answer?.result ?? null, busy = !!input && answer?.input !== input;
   const solvedPile = answer?.input.boards ?? pile, solvedSpan = answer?.input.spanIn ?? span;
   const answered = !!result;
-  useEffect(() => { if (answered) top.current?.focus({ preventScroll: true }); }, [answered]);
+  // The pressed button is gone once the first answer is in. Move the keyboard there, unless it has already moved on.
+  useEffect(() => { if (answered && document.activeElement === document.body) top.current?.focus({ preventScroll: true }); }, [answered]);
 
   const pieces = useMemo(() => (result?.kind === "roof" ? piecesOf(result) : []), [result]);
   const heard = useMemo(() => readLengths(typed).inches, [typed]);
@@ -151,9 +152,10 @@ export function App() {
             {!pile.length && <p>The pile is empty. Add your boards below.</p>}
             <ul>
               {pile.map((b) => {
-                const cuts = pieces.filter((p) => p.boardId === b.id);
+                // A new pile can reuse the letters, so only mark boards the answer was worked out for.
+                const known = solvedPile.includes(b), cuts = known ? pieces.filter((p) => p.boardId === b.id) : [];
                 return (
-                  <li key={b.id} data-idle={result?.kind === "roof" && !cuts.length}>
+                  <li key={b.id} data-idle={result?.kind === "roof" && known && !cuts.length}>
                     <span className="letter">{b.id}</span>
                     <span className="lane">
                       <span className="board" ref={(n) => { if (n) bars.current.set(b.id, n); else bars.current.delete(b.id); }} style={{ width: `${(b.lengthIn / longest) * 100}%` }}>

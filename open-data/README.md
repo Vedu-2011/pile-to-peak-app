@@ -7,7 +7,7 @@ Ten old boards, 2 to 10 ft long, 1,000 piles, average new 2x4 for one truss:
 |---|---|---|
 | 8.32 ft | 1.71 ft | 1.04 ft |
 
-Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these piles it saves nothing. From 16 boards up, it saves nothing. All ten pile types are in [docs/RESULTS.md](docs/RESULTS.md).
+Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these piles it saves nothing. From 16 boards up, it saves almost nothing: under 0.1 ft, which I count as zero. All ten pile types are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## What is here
 | Folder or file | What it is |
@@ -29,6 +29,6 @@ They are copied from my benchmark repo. `node open-data/copies.mjs`, run from th
 
 ## Licence
 - **Code** (`check/`, `scripts/`, `engine/`, `copies.mjs`): [MIT](LICENSE-CODE.txt).
-- **Data** (`data/`, `results/`): [CC BY 4.0](LICENSE-DATA.txt). Please say that the piles are computer-made.
+- **Data and its pages** (`data/`, `results/`, `docs/`): [CC BY 4.0](LICENSE-DATA.txt). Please say that the piles are computer-made.
 
 These shapes are design sketches, not permits. Joints, wind, uplift and snow drift are not checked.

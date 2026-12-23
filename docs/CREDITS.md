@@ -14,7 +14,7 @@ Pile to Peak is a solo hackathon entry. The code, tests and page text were writt
 | 765 buildings, 4.8 million pounds of lumber, about 2,656 board feet per house | City of Portland, "10 years of deconstruction" page, Oct 15 2026 | Read on the page Dec 23 2026. Totals for its home program to date |
 | Test truss SSLL11 | SimScale's validation page | Sizes read on the page. Signs worked out from balance |
 | 35 lb per sq ft, 24 in apart | My assumption | Not a local code value |
-| Every number on the results page | My own benchmark (repo `pile-to-peak-data`, commit 05fe723). `data/summary.json` is an exact copy; `data/means.json` is the averages of its `results.csv` before rounding; `data/two-piles.json` is two rows from its `piles.csv` and `results.csv` | A test reruns both piles in this app and gets the same answer |
+| Every number on the results page | My own benchmark, in `open-data/`. `data/summary.json` is an exact copy; `data/means.json` is the averages of its `results.csv` before rounding; `data/two-piles.json` is two rows from its `piles.csv` and `results.csv` | A test reruns both piles in this app and gets the same answer |
 
 The links are in `lib/lumber.ts`, `lib/ssll11.ts` and `app/results/page.tsx`.
 

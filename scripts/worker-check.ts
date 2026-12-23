@@ -23,6 +23,7 @@ for (const c of JSON.parse(readFileSync("open-data/results/agree-cases.json", "u
   jobs.push({ input: { boards, spanIn: c.spanIn, maxNewIn: 0 } });
 }
 const mine = jobs.filter((_, i) => i % parts === part);
+if (!mine.length) throw new Error("Nothing to check. Parts count from 0: 0 2 and 1 2 are the two halves.");
 
 const browser = await chromium.launch(), page = await browser.newPage();
 await page.addInitScript(() => {
