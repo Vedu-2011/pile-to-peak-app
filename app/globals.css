@@ -34,7 +34,7 @@ button { cursor: pointer; }
 .pile li { display: grid; grid-template-columns: 22px 1fr 36px; align-items: center; gap: 4px; min-height: 38px; }
 .letter { font: 800 21px/1 var(--display); }
 .lane { display: block; }
-.board { position: relative; display: flex; align-items: center; height: 30px; padding-left: 9px; border-radius: 2px; color: #3a1a08; overflow: hidden;
+.board { position: relative; display: flex; align-items: center; height: 30px; padding-left: 9px; border-radius: 2px; color: #3a1a08;
   background: repeating-linear-gradient(178.6deg, #0000 0 5px, #7a3f1424 5px 6px, #0000 6px 11px, #7a3f1418 11px 13px), linear-gradient(#edc58c, #dba868);
   box-shadow: inset -5px 0 0 #b67a3f, 0 3px 0 #17324a26; }
 .piece { position: absolute; inset: 0 auto 0 0; box-shadow: inset -2px 0 0 #3a1a08; }

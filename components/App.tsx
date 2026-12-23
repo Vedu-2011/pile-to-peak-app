@@ -136,7 +136,7 @@ export function App() {
 
           <div className="side">
           <section className="pile" aria-label="The pile">
-            <h2>{mine ? "Your pile" : "An example pile"}{built && pile.length > 0 && <small>Take a board out and the roof changes.</small>}</h2>
+            <h2>{mine ? "Your pile" : "An example pile"}{result?.kind === "roof" && <small>Take a board out and the roof changes.</small>}</h2>
             {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
             {!pile.length && <p>The pile is empty. Add your boards below.</p>}
             <ul>
