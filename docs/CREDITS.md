@@ -1,0 +1,27 @@
+# Credits
+
+## Who made it
+Pile to Peak is a solo hackathon entry. The code, tests and page text were written by an AI coding tool (Claude Code) working from my plan. The running app has no AI model in it: every result comes from the fixed maths in `lib/`.
+
+## Numbers and rules from other people
+| What | Where it comes from | How sure |
+|---|---|---|
+| Strength of Douglas Fir-Larch No. 2 (1,350 / 860 / 1,550 / 1,600,000 psi) | Oregon State lumber grading manual, Table 2.1 | Read in the manual |
+| Reduced stiffness for bowing, 580,000 psi | A Missouri S&T worked column problem | Seen in a search summary only, and that problem is for No. 1 wood. **Not confirmed for No. 2** |
+| Salvaged lumber counts as no better than DF-L No. 2 | City of Portland page on salvaged lumber | Read on the page. It does not mention trusses |
+| Test truss SSLL11 | SimScale's validation page | Sizes read on the page. Signs worked out from balance |
+| 35 lb per sq ft, 24 in apart | My assumption | Not a local code value |
+
+The links are in `lib/lumber.ts` and `lib/ssll11.ts`.
+
+The example pile is made up. It is not a survey of real salvaged wood.
+
+## Outside code and fonts
+| Thing | Licence |
+|---|---|
+| Next.js, React, serve, vitest, tsx | MIT |
+| TypeScript, Playwright | Apache 2.0 |
+| axe-core for Playwright | MPL 2.0 |
+| Big Shoulders, Familjen Grotesk (through Fontsource) | SIL Open Font License |
+
+No outside code was copied into `lib/`, and there are no stock pictures or icons.

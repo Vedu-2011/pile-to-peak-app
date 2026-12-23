@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { allShapes, kingPost, fink } from "../lib/shapes";
-import { imbalance, roofLoads, solveFrame, solveShape } from "../lib/solve";
+import { imbalance, roofLoads, solveShape } from "../lib/solve";
+import { SSLL11_BARS, SSLL11_MOVES_MM, solveSsll11 } from "../lib/ssll11";
 
 const load = { psf: 35, spacingIn: 24 };
 
@@ -28,25 +29,12 @@ describe("test 1: king post worked by hand", () => {
 });
 
 describe("test 2: published pin-jointed truss SSLL11, as given by SimScale", () => {
-  const E = 196.2e9;
-  const bars = [
-    { name: "AC", a: 0, b: 2, area: 2e-4, mpa: 69.365 },
-    { name: "BC", a: 1, b: 2, area: 2e-4, mpa: -34.685 },
-    { name: "CD", a: 2, b: 3, area: 1e-4, mpa: 155.11 },
-    { name: "BD", a: 1, b: 3, area: 1e-4, mpa: -208.1 },
-  ];
-  const r = solveFrame({
-    joints: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 0.5, y: 0.5 }, { x: 2, y: 1 }],
-    bars: bars.map((b) => ({ a: b.a, b: b.b, ea: E * b.area })),
-    held: [{ joint: 0, x: true, y: true }, { joint: 1, x: true, y: true }],
-  }, [{ joint: 3, fx: 0, fy: -9810 }])!;
-  // The page prints stress sizes without signs; the signs here are from balancing joints D and C.
-  it.each(bars.map((b, i) => [b.name, i, b] as const))("bar %s stress", (_n, i, b) => {
-    expect(Math.abs(r.forces[i]! / b.area / 1e6 / b.mpa - 1)).toBeLessThan(0.001);
+  const r = solveSsll11();
+  it.each(SSLL11_BARS.map((b, i) => [b.name, i, b.mpa] as const))("bar %s stress", (_n, i, mpa) => {
+    expect(Math.abs(r.mpa[i]! / mpa - 1)).toBeLessThan(0.001);
   });
   it("joint movements, mm", () => {
-    const want = [[2, "x", 0.26517], [2, "y", 0.08839], [3, "x", 3.47902], [3, "y", -5.60084]] as const;
-    for (const [j, d, mm] of want) expect(Math.abs((r.moves[j]![d] * 1000) / mm - 1)).toBeLessThan(0.001);
+    for (const [j, d, mm] of SSLL11_MOVES_MM) expect(Math.abs((r.moves[j]![d] * 1000) / mm - 1)).toBeLessThan(0.001);
   });
 });
 
