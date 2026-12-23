@@ -1,0 +1,34 @@
+# Open data: how much new wood does a 16 ft roof truss need?
+**The piles are computer-made.** They are 10,000 random piles of old 2x4s, made to test a method. They are not a survey of real salvaged wood.
+
+Ten old boards, 2 to 10 ft long, 1,000 piles, average new 2x4 for one truss:
+
+| Normal plan | Best fixed shape | The pile picks the shape |
+|---|---|---|
+| 8.32 ft | 1.71 ft | 1.04 ft |
+
+Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these piles it saves nothing. From 16 boards up, it saves nothing. All ten pile types are in [docs/RESULTS.md](docs/RESULTS.md).
+
+## What is here
+| Folder or file | What it is |
+|---|---|
+| [docs/PREREG.md](docs/PREREG.md) | The test plan, written before the main run |
+| [docs/RESULTS.md](docs/RESULTS.md) | Every result, and what not to claim from it |
+| [docs/DATASET.md](docs/DATASET.md) | One page on every file and column |
+| [docs/AGREEMENT.md](docs/AGREEMENT.md) | The app's engine against a second, separately written program: 200 cases, 0 disagreements |
+| [docs/CREDITS.md](docs/CREDITS.md) | Credits and AI use |
+| `data/` | The piles, the 288 shapes, the force in every piece, one result per pile |
+| `results/` | Averages, 95% intervals and the agreement check |
+| `check/` | The second program (Python and C) |
+| `scripts/`, `engine/` | What made the numbers, and the copy of the app's engine it used |
+
+Commands to make it all again are at the bottom of [docs/DATASET.md](docs/DATASET.md). Run them from this folder. Large working files (`results/parts/`) are left out; the scripts make them again.
+
+## Are these the original files?
+They are copied from my benchmark repo. `node open-data/copies.mjs`, run from the top of this repo, checks each file against the SHA-256 list in `COPIES.json`. One line was changed on purpose: the licence line in `docs/DATASET.md`.
+
+## Licence
+- **Code** (`check/`, `scripts/`, `engine/`, `copies.mjs`): [MIT](LICENSE-CODE.txt).
+- **Data** (`data/`, `results/`): [CC BY 4.0](LICENSE-DATA.txt). Please say that the piles are computer-made.
+
+These shapes are design sketches, not permits. Joints, wind, uplift and snow drift are not checked.

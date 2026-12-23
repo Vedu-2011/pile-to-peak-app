@@ -1,0 +1,36 @@
+{
+ "cases": 200,
+ "compared": {
+  "force, lb": 70848,
+  "how hard a board works (share of limit)": 70499,
+  "board pass/fail": 70848,
+  "shape pass/fail": 6912,
+  "too-slender boards: length / side / 50": 216,
+  "use skipped: engine shows the plain push share": 133,
+  "engine's quick lower bound is never too high, in": 57600,
+  "new wood for one shape, in": 14400,
+  "matchBoards total, in": 200,
+  "matchBoards cut plan possible": 200,
+  "number of passing shapes": 200,
+  "best roof, in": 193,
+  "best roof cut plan possible": 193,
+  "cant: no shape passes": 7
+ },
+ "worst_gap": {
+  "force, lb": 1.2187229003757238e-10,
+  "how hard a board works (share of limit)": 4.938272013532696e-13,
+  "board pass/fail": 0.0,
+  "shape pass/fail": 0.0,
+  "too-slender boards: length / side / 50": 0.0,
+  "engine's quick lower bound is never too high, in": 3.410605131648481e-13,
+  "new wood for one shape, in": 3.268496584496461e-13,
+  "matchBoards total, in": 1.7053025658242404e-13,
+  "matchBoards cut plan possible": 0.0,
+  "number of passing shapes": 0.0,
+  "best roof, in": 2.0605739337042905e-13,
+  "best roof cut plan possible": 0.0,
+  "cant: no shape passes": 0.0
+ },
+ "disagreements": 0,
+ "list": []
+}

@@ -1,0 +1,5 @@
+400000 psi: 276 shapes pass, new to the set: 0 | best fixed 1.71, pile picks 1.05, gain 0.66 ft
+470000 psi: 277 shapes pass, new to the set: 0 | best fixed 1.71, pile picks 1.05, gain 0.66 ft
+510000 psi: 279 shapes pass, new to the set: 0 | best fixed 1.71, pile picks 1.05, gain 0.66 ft
+580000 psi: 281 shapes pass, new to the set: 0 | best fixed 1.71, pile picks 1.04, gain 0.67 ft
+640000 psi: 281 shapes pass, new to the set: 0 | best fixed 1.71, pile picks 1.04, gain 0.67 ft

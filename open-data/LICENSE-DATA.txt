@@ -1,0 +1,8 @@
+Everything in data/ and results/ is licensed under
+Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+Full text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Credit it like this:
+"Pile to Peak benchmark, Vedhanth Mellamputi, 2026, CC BY 4.0"
+and say that the piles are computer-made.

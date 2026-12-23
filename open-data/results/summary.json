@@ -1,0 +1,584 @@
+{
+ "seed": "20261226",
+ "resamples": 10000,
+ "engine_commit": "d8b4044",
+ "unit": "feet of new 2x4 per 16 ft truss, trim included",
+ "programs_compared": {
+  "values": 40000,
+  "worst_gap_in": 1.9895196601282805e-13
+ },
+ "types": {
+  "n04": {
+   "boards": 4,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "fink-p4-t60-b36",
+   "normal_plan_ft": 30.307,
+   "normal_plan_ci": [
+    30.019,
+    30.598
+   ],
+   "best_fixed_ft": 24.525,
+   "best_fixed_ci": [
+    24.213,
+    24.829
+   ],
+   "pile_picks_ft": 23.598,
+   "pile_picks_ci": [
+    23.29,
+    23.899
+   ],
+   "gain_vs_best_fixed_ft": 0.927,
+   "gain_vs_best_fixed_ci": [
+    0.874,
+    0.979
+   ],
+   "gain_vs_normal_ft": 6.709,
+   "gain_vs_normal_ci": [
+    6.581,
+    6.842
+   ],
+   "piles_tied_with_best_fixed_pct": 18.4,
+   "piles_no_new_wood_pct": {
+    "normal": 0.0,
+    "best_fixed": 0.0,
+    "pile_picks": 0.0
+   },
+   "verdict": "gain",
+   "side": {
+    "fink_perfect_match_ft": 28.993,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "fink-p4-t60-b36",
+     "ft": 24.525
+    },
+    "pick_family_pct": {
+     "fink": 52.2,
+     "king-struts": 39.5,
+     "queen": 8.3
+    },
+    "different_shapes_picked": 21
+   }
+  },
+  "n06": {
+   "boards": 6,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "fink-p4-t60-b36",
+   "normal_plan_ft": 22.524,
+   "normal_plan_ci": [
+    22.135,
+    22.907
+   ],
+   "best_fixed_ft": 14.068,
+   "best_fixed_ci": [
+    13.676,
+    14.463
+   ],
+   "pile_picks_ft": 12.952,
+   "pile_picks_ci": [
+    12.576,
+    13.331
+   ],
+   "gain_vs_best_fixed_ft": 1.116,
+   "gain_vs_best_fixed_ci": [
+    1.045,
+    1.188
+   ],
+   "gain_vs_normal_ft": 9.572,
+   "gain_vs_normal_ci": [
+    9.381,
+    9.763
+   ],
+   "piles_tied_with_best_fixed_pct": 23.3,
+   "piles_no_new_wood_pct": {
+    "normal": 0.0,
+    "best_fixed": 1.5,
+    "pile_picks": 2.5
+   },
+   "verdict": "gain",
+   "side": {
+    "fink_perfect_match_ft": 20.503,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "fink-p4-t60-b36",
+     "ft": 14.068
+    },
+    "pick_family_pct": {
+     "fink": 65.8,
+     "king-struts": 20.6,
+     "queen": 13.6
+    },
+    "different_shapes_picked": 37
+   }
+  },
+  "n08": {
+   "boards": 8,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "fink-p4-t60-b36",
+   "normal_plan_ft": 14.379,
+   "normal_plan_ci": [
+    13.937,
+    14.822
+   ],
+   "best_fixed_ft": 5.199,
+   "best_fixed_ci": [
+    4.849,
+    5.56
+   ],
+   "pile_picks_ft": 4.096,
+   "pile_picks_ci": [
+    3.782,
+    4.417
+   ],
+   "gain_vs_best_fixed_ft": 1.103,
+   "gain_vs_best_fixed_ci": [
+    1.007,
+    1.2
+   ],
+   "gain_vs_normal_ft": 10.283,
+   "gain_vs_normal_ci": [
+    10.013,
+    10.544
+   ],
+   "piles_tied_with_best_fixed_pct": 48.7,
+   "piles_no_new_wood_pct": {
+    "normal": 3.8,
+    "best_fixed": 37.8,
+    "pile_picks": 44.3
+   },
+   "verdict": "gain",
+   "side": {
+    "fink_perfect_match_ft": 11.87,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "fink-p4-t60-b36",
+     "ft": 5.199
+    },
+    "pick_family_pct": {
+     "fink": 53.6,
+     "king-struts": 37.1,
+     "queen": 9.3
+    },
+    "different_shapes_picked": 56
+   }
+  },
+  "n10": {
+   "boards": 10,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "fink-p4-t60-b36",
+   "normal_plan_ft": 8.323,
+   "normal_plan_ci": [
+    7.893,
+    8.771
+   ],
+   "best_fixed_ft": 1.713,
+   "best_fixed_ci": [
+    1.493,
+    1.908
+   ],
+   "pile_picks_ft": 1.045,
+   "pile_picks_ci": [
+    0.888,
+    1.209
+   ],
+   "gain_vs_best_fixed_ft": 0.668,
+   "gain_vs_best_fixed_ci": [
+    0.568,
+    0.738
+   ],
+   "gain_vs_normal_ft": 7.279,
+   "gain_vs_normal_ci": [
+    6.923,
+    7.637
+   ],
+   "piles_tied_with_best_fixed_pct": 77.0,
+   "piles_no_new_wood_pct": {
+    "normal": 26.1,
+    "best_fixed": 74.9,
+    "pile_picks": 81.9
+   },
+   "verdict": "gain",
+   "side": {
+    "fink_perfect_match_ft": 6.525,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "fink-p4-t60-b40",
+     "ft": 1.731
+    },
+    "pick_family_pct": {
+     "fink": 37.3,
+     "king-struts": 52.9,
+     "queen": 9.8
+    },
+    "different_shapes_picked": 75,
+    "no_cutting": {
+     "best_fixed_shape": "queen-p4-t65",
+     "normal_plan_ft": 10.544,
+     "normal_plan_ci": [
+      10.181,
+      10.917
+     ],
+     "best_fixed_ft": 4.728,
+     "best_fixed_ci": [
+      4.491,
+      4.981
+     ],
+     "pile_picks_ft": 2.688,
+     "pile_picks_ci": [
+      2.49,
+      2.895
+     ],
+     "gain_vs_best_fixed_ft": 2.04,
+     "gain_vs_best_fixed_ci": [
+      1.913,
+      2.174
+     ],
+     "gain_vs_normal_ft": 7.856,
+     "gain_vs_normal_ci": [
+      7.602,
+      8.112
+     ],
+     "piles_tied_with_best_fixed_pct": 16.4,
+     "piles_no_new_wood_pct": {
+      "normal": 0.0,
+      "best_fixed": 0.0,
+      "pile_picks": 40.8
+     }
+    }
+   }
+  },
+  "n12": {
+   "boards": 12,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "fink-p4-t55-b40",
+   "normal_plan_ft": 3.545,
+   "normal_plan_ci": [
+    3.207,
+    3.893
+   ],
+   "best_fixed_ft": 0.26,
+   "best_fixed_ci": [
+    0.174,
+    0.354
+   ],
+   "pile_picks_ft": 0.163,
+   "pile_picks_ci": [
+    0.098,
+    0.238
+   ],
+   "gain_vs_best_fixed_ft": 0.097,
+   "gain_vs_best_fixed_ci": [
+    0.061,
+    0.134
+   ],
+   "gain_vs_normal_ft": 3.382,
+   "gain_vs_normal_ci": [
+    3.067,
+    3.704
+   ],
+   "piles_tied_with_best_fixed_pct": 96.7,
+   "piles_no_new_wood_pct": {
+    "normal": 61.2,
+    "best_fixed": 95.8,
+    "pile_picks": 97.3
+   },
+   "verdict": "about zero, not settled",
+   "side": {
+    "fink_perfect_match_ft": 2.568,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "fink-p4-t55-b40",
+     "ft": 0.26
+    },
+    "pick_family_pct": {
+     "fink": 29.8,
+     "king-struts": 40.8,
+     "queen": 29.4
+    },
+    "different_shapes_picked": 57
+   }
+  },
+  "n16": {
+   "boards": 16,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "fink-p4-t55-b40",
+   "normal_plan_ft": 0.412,
+   "normal_plan_ci": [
+    0.303,
+    0.529
+   ],
+   "best_fixed_ft": 0.01,
+   "best_fixed_ci": [
+    0.0,
+    0.024
+   ],
+   "pile_picks_ft": 0.003,
+   "pile_picks_ci": [
+    0.0,
+    0.01
+   ],
+   "gain_vs_best_fixed_ft": 0.007,
+   "gain_vs_best_fixed_ci": [
+    0.0,
+    0.02
+   ],
+   "gain_vs_normal_ft": 0.408,
+   "gain_vs_normal_ci": [
+    0.3,
+    0.525
+   ],
+   "piles_tied_with_best_fixed_pct": 99.9,
+   "piles_no_new_wood_pct": {
+    "normal": 94.2,
+    "best_fixed": 99.8,
+    "pile_picks": 99.9
+   },
+   "verdict": "zero gain",
+   "side": {
+    "fink_perfect_match_ft": 0.247,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "fink-p4-t60-b36",
+     "ft": 0.019
+    },
+    "pick_family_pct": {
+     "fink": 11.1,
+     "king-struts": 67.4,
+     "queen": 21.5
+    },
+    "different_shapes_picked": 24
+   }
+  },
+  "n20": {
+   "boards": 20,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "queen-p4-t55",
+   "normal_plan_ft": 0.023,
+   "normal_plan_ci": [
+    0.005,
+    0.05
+   ],
+   "best_fixed_ft": 0.0,
+   "best_fixed_ci": [
+    0.0,
+    0.0
+   ],
+   "pile_picks_ft": 0.0,
+   "pile_picks_ci": [
+    0.0,
+    0.0
+   ],
+   "gain_vs_best_fixed_ft": 0.0,
+   "gain_vs_best_fixed_ci": [
+    0.0,
+    0.0
+   ],
+   "gain_vs_normal_ft": 0.023,
+   "gain_vs_normal_ci": [
+    0.005,
+    0.05
+   ],
+   "piles_tied_with_best_fixed_pct": 100.0,
+   "piles_no_new_wood_pct": {
+    "normal": 99.6,
+    "best_fixed": 100.0,
+    "pile_picks": 100.0
+   },
+   "verdict": "zero gain",
+   "side": {
+    "fink_perfect_match_ft": 0.009,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "queen-p4-t60",
+     "ft": 0.0
+    },
+    "pick_family_pct": {
+     "fink": 1.9,
+     "king-struts": 90.5,
+     "queen": 7.6
+    },
+    "different_shapes_picked": 9
+   }
+  },
+  "n24": {
+   "boards": 24,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "queen-p4-t50",
+   "normal_plan_ft": 0.0,
+   "normal_plan_ci": [
+    0.0,
+    0.0
+   ],
+   "best_fixed_ft": 0.0,
+   "best_fixed_ci": [
+    0.0,
+    0.0
+   ],
+   "pile_picks_ft": 0.0,
+   "pile_picks_ci": [
+    0.0,
+    0.0
+   ],
+   "gain_vs_best_fixed_ft": 0.0,
+   "gain_vs_best_fixed_ci": [
+    0.0,
+    0.0
+   ],
+   "gain_vs_normal_ft": 0.0,
+   "gain_vs_normal_ci": [
+    0.0,
+    0.0
+   ],
+   "piles_tied_with_best_fixed_pct": 100.0,
+   "piles_no_new_wood_pct": {
+    "normal": 100.0,
+    "best_fixed": 100.0,
+    "pile_picks": 100.0
+   },
+   "verdict": "zero gain",
+   "side": {
+    "fink_perfect_match_ft": 0.0,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "queen-p4-t55",
+     "ft": 0.0
+    },
+    "pick_family_pct": {
+     "fink": 0.4,
+     "king-struts": 97.2,
+     "queen": 2.4
+    },
+    "different_shapes_picked": 5
+   }
+  },
+  "short10": {
+   "boards": 10,
+   "lengths_ft": [
+    4,
+    8
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "fink-p4-t55-b36",
+   "normal_plan_ft": 2.718,
+   "normal_plan_ci": [
+    2.495,
+    2.955
+   ],
+   "best_fixed_ft": 0.107,
+   "best_fixed_ci": [
+    0.061,
+    0.159
+   ],
+   "pile_picks_ft": 0.044,
+   "pile_picks_ci": [
+    0.018,
+    0.074
+   ],
+   "gain_vs_best_fixed_ft": 0.063,
+   "gain_vs_best_fixed_ci": [
+    0.032,
+    0.099
+   ],
+   "gain_vs_normal_ft": 2.674,
+   "gain_vs_normal_ci": [
+    2.457,
+    2.905
+   ],
+   "piles_tied_with_best_fixed_pct": 98.3,
+   "piles_no_new_wood_pct": {
+    "normal": 53.0,
+    "best_fixed": 98.1,
+    "pile_picks": 99.0
+   },
+   "verdict": "zero gain",
+   "side": {
+    "fink_perfect_match_ft": 2.584,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "fink-p4-t55-b36",
+     "ft": 0.107
+    },
+    "pick_family_pct": {
+     "fink": 100.0
+    },
+    "different_shapes_picked": 34
+   }
+  },
+  "even10": {
+   "boards": 10,
+   "lengths_ft": [
+    6,
+    9
+   ],
+   "piles": 1000,
+   "best_fixed_shape": "queen-p4-t60",
+   "normal_plan_ft": 0.0,
+   "normal_plan_ci": [
+    0.0,
+    0.0
+   ],
+   "best_fixed_ft": 0.0,
+   "best_fixed_ci": [
+    0.0,
+    0.0
+   ],
+   "pile_picks_ft": 0.0,
+   "pile_picks_ci": [
+    0.0,
+    0.0
+   ],
+   "gain_vs_best_fixed_ft": 0.0,
+   "gain_vs_best_fixed_ci": [
+    0.0,
+    0.0
+   ],
+   "gain_vs_normal_ft": 0.0,
+   "gain_vs_normal_ci": [
+    0.0,
+    0.0
+   ],
+   "piles_tied_with_best_fixed_pct": 100.0,
+   "piles_no_new_wood_pct": {
+    "normal": 100.0,
+    "best_fixed": 100.0,
+    "pile_picks": 100.0
+   },
+   "verdict": "zero gain",
+   "side": {
+    "fink_perfect_match_ft": 0.0,
+    "best_fixed_chosen_on_other_piles": {
+     "shape": "queen-p4-t55",
+     "ft": 0.007
+    },
+    "pick_family_pct": {
+     "fink": 7.5,
+     "king-struts": 78.2,
+     "queen": 14.3
+    },
+    "different_shapes_picked": 5
+   }
+  }
+ }
+}
