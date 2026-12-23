@@ -15,7 +15,7 @@ const PAD = 14;
 const MOVE_MS = 900, LAG_MS = 55;
 const ease = (t: number) => 1 - (1 - t) ** 4;
 
-function layout(shape: Shape, pieces: Piece[], width: number) {
+export function layout(shape: Shape, pieces: Piece[], width: number) {
   const scale = (width - PAD * 2) / shape.spanIn;
   const thick = Math.max(10, 3.5 * scale);
   const height = shape.riseIn * scale + thick * 2 + 8;

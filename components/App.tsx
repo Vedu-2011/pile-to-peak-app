@@ -5,6 +5,7 @@ import { search, warmUp } from "@/lib/search";
 import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
 import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
+import { HeroTruss, type Example } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
 import { Truss, woodColor, type Pose } from "./Truss";
 
@@ -24,7 +25,7 @@ function fromAddress(): { pile: Board[]; span: number; oldOnly: boolean } | null
   return { pile, span, oldOnly: q.get("old") === "1" };
 }
 
-export function App() {
+export function App({ example }: { example: Example }) {
   const [pile, setPile] = useState<Board[]>(EXAMPLE);
   const [span, setSpan] = useState(EXAMPLE_SPAN_IN);
   const [oldOnly, setOldOnly] = useState(false);
@@ -115,7 +116,10 @@ export function App() {
         <main>
           <div className="hero">
             <h1>Old boards pick the roof.</h1>
+            {!result && <p className="what">Got old 2x4s? Type their lengths and get a roof truss that needs the least new wood.</p>}
             {!result && <button className="go" onClick={build} aria-disabled={busy}>{busy ? "Trying the shapes…" : pile.length ? `Build a roof from ${pile.length} old ${pile.length === 1 ? "board" : "boards"}` : "Build a roof"}</button>}
+            {/* Only the example's own answer is known before the tap, so another pile or width shows no picture. */}
+            {!result && !mine && span === EXAMPLE_SPAN_IN && !oldOnly && <HeroTruss {...example} />}
           </div>
 
           {result && (
