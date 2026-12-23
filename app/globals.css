@@ -47,6 +47,8 @@ button { cursor: pointer; }
 li[data-idle="true"] .lane { opacity: 0.5; }
 .out { width: 40px; height: 38px; display: grid; place-items: center; border: 0; background: none; border-radius: 8px; }
 @media (hover: hover) { .out:hover { background: #ffffff80; color: var(--mark); } }
+/* Only shows when a search takes long enough to notice. */
+.result[aria-busy="true"] > * { opacity: 0.45; transition: opacity 150ms 200ms; }
 .undo { padding-bottom: 6px; }
 .undo button { min-height: 32px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 0 4px; }
 

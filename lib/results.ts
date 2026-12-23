@@ -7,7 +7,7 @@ import two from "../data/two-piles.json";
 
 export const METHODS = [
   { key: "normal_plan_ft", ci: "normal_plan_ci", share: "normal", name: "Normal plan", how: "The usual Fink truss. Each piece takes the first old board that fits." },
-  { key: "best_fixed_ft", ci: "best_fixed_ci", share: "best_fixed", name: "Best single shape", how: "The one shape that does best over all the piles, with every board matched as well as it can be." },
+  { key: "best_fixed_ft", ci: "best_fixed_ci", share: "best_fixed", name: "Best fixed shape", how: "The one shape that does best over all the piles, with every board matched as well as it can be." },
   { key: "pile_picks_ft", ci: "pile_picks_ci", share: "pile_picks", name: "The pile picks", how: "This app. Every pile gets its own shape." },
 ] as const;
 

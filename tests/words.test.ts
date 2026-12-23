@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
-import { EXAMPLE_IN, addBoards, atLeast, feetInches, piecesOf, readLengths, whyNot } from "../lib/words";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards, atLeast, feetInches, piecesOf, readLengths, whyNot } from "../lib/words";
 
 describe("words", () => {
   it("lengths", () => {
@@ -57,4 +57,14 @@ describe("words", () => {
     for (const dir of ["app", "app/maths", "app/results", "components", "lib"])
       for (const f of readdirSync(dir).filter((n) => /\.tsx?$/.test(n))) expect(readFileSync(`${dir}/${f}`, "utf8"), `${dir}/${f}`).not.toMatch(/\b(un)?saf(e|er|ely|ety)\b/i);
   });
+});
+
+it("the example's hint is true: only the longest board is promised to change the shape", () => {
+  const pile = addBoards([], EXAMPLE_IN), longest = pile.reduce((a, b) => (b.lengthIn > a.lengthIn ? b : a));
+  const shape = (boards: typeof pile) => { const r = design({ boards, spanIn: EXAMPLE_SPAN_IN }); return r.kind === "roof" ? r.shape.id : r.reason; };
+  expect(EXAMPLE_HINT).toContain("the longest board");
+  expect(pile.filter((b) => b.lengthIn === longest.lengthIn)).toHaveLength(1);
+  expect(shape(pile.filter((b) => b !== longest))).not.toBe(shape(pile));
+  // Why it can't say "any board": these four change nothing.
+  for (const id of ["G", "H", "I", "J"]) expect(shape(pile.filter((b) => b.id !== id))).toBe(shape(pile));
 });

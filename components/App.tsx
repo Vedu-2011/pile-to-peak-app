@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { design } from "@/lib/design";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
-import type { Board, Cant, DesignResult } from "@/lib/types";
-import { EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
+import { search, warmUp } from "@/lib/search";
+import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
 import { CutTable, PrintKit } from "./PrintKit";
 import { Truss, woodColor, type Pose } from "./Truss";
@@ -31,6 +31,7 @@ export function App() {
   const [built, setBuilt] = useState(false);
   const [gone, setGone] = useState<{ board: Board; at: number } | null>(null);
   const [typed, setTyped] = useState("");
+  const [answer, setAnswer] = useState<{ input: DesignInput; result: DesignResult } | null>(null);
   const [note, setNote] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const top = useRef<HTMLElement>(null);
@@ -45,6 +46,7 @@ export function App() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) { setPile(saved.pile); setSpan(saved.span); setOldOnly(saved.oldOnly); }
     setLoaded(true);
+    warmUp();
   }, []);
 
   useEffect(() => {
@@ -59,10 +61,17 @@ export function App() {
     focusNext.current = null;
   }, [pile]);
 
-  const result: DesignResult | null = useMemo(
-    () => (built ? design({ boards: pile, spanIn: span, maxNewIn: oldOnly ? 0 : undefined }) : null),
+  const input = useMemo<DesignInput | null>(
+    () => (built ? { boards: pile, spanIn: span, maxNewIn: oldOnly ? 0 : undefined } : null),
     [built, pile, span, oldOnly],
   );
+  useEffect(() => (input ? search(input, (result) => setAnswer({ input, result })) : undefined), [input]);
+  // While a new search runs, the last answer stays up, together with the pile and width it was worked out for.
+  const result = answer?.result ?? null, busy = !!input && answer?.input !== input;
+  const solvedPile = answer?.input.boards ?? pile, solvedSpan = answer?.input.spanIn ?? span;
+  const answered = !!result;
+  useEffect(() => { if (answered) top.current?.focus({ preventScroll: true }); }, [answered]);
+
   const pieces = useMemo(() => (result?.kind === "roof" ? piecesOf(result) : []), [result]);
   const heard = useMemo(() => readLengths(typed).inches, [typed]);
   const longest = Math.max(120, ...pile.map((b) => b.lengthIn));
@@ -78,7 +87,7 @@ export function App() {
   }; }, [pile]);
 
   const change = (next: Board[]) => { for (const b of pile) used.current.add(b.id); setPile(next); setGone(null); setNote([]); };
-  const build = () => { setBuilt(true); requestAnimationFrame(() => top.current?.focus({ preventScroll: true })); scrollTo({ top: 0 }); };
+  const build = () => { setBuilt(true); scrollTo({ top: 0 }); };
   const remove = (b: Board) => { const at = pile.indexOf(b); change(pile.filter((o) => o !== b)); setGone({ board: b, at }); focusNext.current = "put-back"; };
   const putBack = () => { if (gone) { change([...pile.slice(0, gone.at), gone.board, ...pile.slice(gone.at)]); focusNext.current = `out-${gone.board.id}`; } };
   const startOver = (next: Board[]) => { change(next); used.current.clear(); };
@@ -105,30 +114,30 @@ export function App() {
         <main>
           <div className="hero">
             <h1>Old boards pick the roof.</h1>
-            {!result && <button className="go" onClick={build}>{pile.length ? `Build a roof from ${pile.length} old ${pile.length === 1 ? "board" : "boards"}` : "Build a roof"}</button>}
+            {!result && <button className="go" onClick={build} aria-disabled={busy}>{busy ? "Trying the shapes…" : pile.length ? `Build a roof from ${pile.length} old ${pile.length === 1 ? "board" : "boards"}` : "Build a roof"}</button>}
           </div>
 
           {result && (
-            <section className="result" id="result" ref={top} tabIndex={-1} aria-label="Result">
+            <section className="result" id="result" aria-busy={busy} ref={top} tabIndex={-1} aria-label="Result">
               <div aria-live="polite">
                 {result.kind === "roof" ? (
                   <p className="need" data-testid="need">
-                    {result.match.newIn < 1e-6 ? <><b>No new wood</b> needed. The pile makes the whole {span / 12} ft truss.</>
-                      : <><b>{feet(result.match.newIn)} ft</b> of new wood still needed for a {span / 12} ft truss</>}
+                    {result.match.newIn < 1e-6 ? <><b>No new wood</b> needed. The pile makes the whole {solvedSpan / 12} ft truss.</>
+                      : <><b>{feet(result.match.newIn)} ft</b> of new wood still needed for a {solvedSpan / 12} ft truss</>}
                   </p>
-                ) : <CantWords result={result} span={span} empty={!pile.length} />}
+                ) : <CantWords result={result} span={solvedSpan} empty={!solvedPile.length} />}
               </div>
               {result.kind === "roof" && (
                 <>
                   <Truss shape={result.shape} pieces={pieces} from={from} />
                   <p className="limits" data-testid="limits">{LIMITS}</p>
-                  <div className="acts"><button className="go" onClick={() => print()}>Print the cut list</button></div>
+                  <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button></div>
                   <p className="key"><span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} />
                     Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}% of its limit. This is a {FAMILY_NAME[result.shape.family]} shape, picked from {result.tried} I tried.</p>
                 </>
               )}
               {result.kind === "cant" && result.missing.length > 0 && pile.length + result.missing.length <= MAX_BOARDS && (
-                <div className="acts"><button className="go" onClick={() => { change(addBoards(pile, result.missing.map((m) => Math.ceil(m.cutIn - 1e-6)), used.current)); focusNext.current = "result"; }}>
+                <div className="acts"><button className="go" disabled={busy} onClick={() => { change(addBoards(pile, result.missing.map((m) => Math.ceil(m.cutIn - 1e-6)), used.current)); focusNext.current = "result"; }}>
                   {result.missing.length === 1 ? "I found one, add it" : "I found them, add them"}</button></div>
               )}
               {result.kind === "cant" && <p className="limits">{LIMITS}</p>}
@@ -137,7 +146,7 @@ export function App() {
 
           <div className="side">
           <section className="pile" aria-label="The pile">
-            <h2>{mine ? "Your pile" : "An example pile"}{result?.kind === "roof" && <small>Take a board out and the roof changes.</small>}</h2>
+            <h2>{mine ? "Your pile" : "An example pile"}{result?.kind === "roof" && <small>{!mine && span === EXAMPLE_SPAN_IN ? EXAMPLE_HINT : "Take a board out and I’ll pick again."}</small>}</h2>
             {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
             {!pile.length && <p>The pile is empty. Add your boards below.</p>}
             <ul>
@@ -185,19 +194,19 @@ export function App() {
               </select>
             </label>
             <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
-            {!result && <button className="go again" onClick={build}>Show me the roof</button>}
+            {!result && <button className="go again" onClick={build} aria-disabled={busy}>Show me the roof</button>}
           </section>
           </div>
 
           {result?.kind === "roof" && (
             <section className="list" aria-label="Cut list">
               <h2>Cut list</h2>
-              <CutTable roof={result} pieces={pieces} boards={pile} />
+              <CutTable roof={result} pieces={pieces} boards={solvedPile} />
             </section>
           )}
         </main>
       </div>
-      {result?.kind === "roof" && <PrintKit roof={result} pieces={pieces} boards={pile} />}
+      {result?.kind === "roof" && <PrintKit roof={result} pieces={pieces} boards={solvedPile} />}
     </>
   );
 }

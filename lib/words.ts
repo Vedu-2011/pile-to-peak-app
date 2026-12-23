@@ -135,3 +135,5 @@ export const percent = (use: number) => `${Math.max(use > 0.0001 ? 1 : 0, Math.r
 
 export const EXAMPLE_IN = [107, 105, 98, 61, 56, 49, 37, 36, 36, 30];
 export const EXAMPLE_SPAN_IN = 192;
+/** True of the example pile at 16 ft, and tested. Not true of every pile. */
+export const EXAMPLE_HINT = "Take out the longest board and the roof changes shape.";

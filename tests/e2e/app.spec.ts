@@ -193,3 +193,54 @@ test("with reduced motion the pieces are simply in place", async ({ page }) => {
   expect(await spots()).toBe(first);
   expect(await truss(page).locator("g.tag").first().evaluate((g) => getComputedStyle(g).animationName)).toBe("none");
 });
+
+test("the hint is true: without the longest board the example gets another shape", async ({ page }) => {
+  await page.goto("/");
+  await go(page).click();
+  const hint = page.getByText("Take out the longest board and the roof changes shape.");
+  await expect(hint).toBeVisible();
+  const first = await truss(page).getAttribute("data-shape");
+  await page.getByRole("button", { name: /^Take out board A, 8 ft 11 in/ }).click();
+  await expect(truss(page)).not.toHaveAttribute("data-shape", first!);
+  // It is only promised for the example at 16 ft.
+  await expect(hint).toHaveCount(0);
+});
+
+test("without a worker the answer is the same", async ({ page, context }) => {
+  await page.goto("/");
+  await go(page).click();
+  const want = [await truss(page).getAttribute("data-shape"), await page.getByTestId("need").innerText()];
+  for (const broken of ["throws", "fails"]) {
+    const other = await context.newPage();
+    await other.addInitScript((how) => {
+      const Real = window.Worker;
+      window.Worker = (how === "throws" ? function () { throw new Error("no worker"); } : function () { return new Real("/not-there.js"); }) as unknown as typeof Worker;
+    }, broken);
+    await other.goto("/");
+    await go(other).click();
+    await expect(truss(other)).toHaveAttribute("data-shape", want[0]!);
+    expect(await other.getByTestId("need").innerText()).toBe(want[1]);
+  }
+});
+
+test("while a slow search runs, the old answer stays whole and can't be printed", async ({ page }) => {
+  // Every answer comes 600 ms late.
+  await page.addInitScript(() => {
+    const Real = window.Worker;
+    window.Worker = class extends Real { postMessage(m: unknown) { setTimeout(() => super.postMessage(m), 600); } } as typeof Worker;
+  });
+  await page.goto("/");
+  await go(page).click();
+  await expect(truss(page)).toBeVisible();
+  const list = page.getByRole("region", { name: "Cut list" }), print = page.getByRole("button", { name: "Print the cut list" });
+  const before = await list.innerText();
+  await page.getByRole("button", { name: /^Take out board A/ }).click();
+  await expect(print).toBeDisabled();
+  expect(await list.innerText()).toBe(before);
+  // Two quick changes: only the last one counts.
+  await page.getByRole("button", { name: /^Take out board B/ }).click();
+  await page.getByLabel("Truss width").selectOption("144");
+  await expect(print).toBeEnabled();
+  await expect(page.getByTestId("need")).toContainText("12 ft truss");
+  await expect(list).not.toContainText(/Board [AB],/);
+});

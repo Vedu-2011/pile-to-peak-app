@@ -15,7 +15,7 @@ export default function Results() {
   const steps = [
     ["Normal plan", MAIN.normal_plan_ft],
     ["Same Fink, boards matched as well as they can be", MAIN.side.fink_perfect_match_ft],
-    ["Switch to the best single shape", MAIN.best_fixed_ft],
+    ["Switch to the best fixed shape", MAIN.best_fixed_ft],
     ["Let each pile pick its own shape", MAIN.pile_picks_ft],
   ] as const;
   const uncut = MAIN.side.no_cutting;
@@ -24,7 +24,7 @@ export default function Results() {
       <Bar here="/results/" />
       <main className="results">
         <h1>Small piles save about a foot of new wood. <span>Big piles save nothing.</span></h1>
-        <p className="lead">That is against the toughest rival I could set: one best shape, used on every pile. I ran {MAIN.piles.toLocaleString("en-US")} computer-made piles of each kind through three methods.</p>
+        <p className="lead">That is against the toughest rival I could set: the best fixed shape, used on every pile. I ran {MAIN.piles.toLocaleString("en-US")} computer-made piles of each kind through three methods.</p>
 
         <section aria-labelledby="three">
           <h2 id="three">Ten old boards, one 16 ft truss</h2>
@@ -38,7 +38,7 @@ export default function Results() {
               </li>
             ))}
           </ul>
-          <p className="lead"><b>Letting the pile pick saves {ft2(MAIN.gain_vs_best_fixed_ft)} ft</b> over the best single shape (likely {range(MAIN.gain_vs_best_fixed_ci)}). On {Math.round(MAIN.piles_tied_with_best_fixed_pct)}% of piles it saves nothing at all.</p>
+          <p className="lead"><b>Letting the pile pick saves {ft2(MAIN.gain_vs_best_fixed_ft)} ft</b> over the best fixed shape (likely {range(MAIN.gain_vs_best_fixed_ci)}). On {Math.round(MAIN.piles_tied_with_best_fixed_pct)}% of piles it saves nothing at all.</p>
         </section>
 
         <section aria-labelledby="kinds">
@@ -100,7 +100,7 @@ export default function Results() {
           <h2 id="careful">Read this before you quote me</h2>
           <ul className="notes">
             <li>The piles are computer-made. I don’t know of a public list of real ones, so a real yard could save more or less.</li>
-            <li>The pile can never lose to the best single shape, because it is allowed to pick that same shape. Only the size of the saving is news.</li>
+            <li>The pile can never lose to the best fixed shape, because it is allowed to pick that same shape. Only the size of the saving is news.</li>
             <li>I count new wood by the piece. Shops sell whole boards, so a real shopping trip is lumpier.</li>
             <li>One old board may be cut into two pieces. With no cutting at all, the three methods need {ft2(uncut.normal_plan_ft)}, {ft2(uncut.best_fixed_ft)} and {ft2(uncut.pile_picks_ft)} ft.</li>
             <li>“Likely” is a 95% interval from redrawing the piles 10,000 times.</li>
