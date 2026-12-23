@@ -31,11 +31,10 @@ test("the first screen is the headline and one button, with the pile below it", 
 });
 
 test("the first screen picture is the example's real answer, and fits small screens", async ({ page }) => {
-  const small = page.viewportSize()!.width < 960;
-  await page.setViewportSize(small ? { width: 375, height: 667 } : { width: 1440, height: 900 });
+  if (page.viewportSize()!.width < 960) await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/");
   const picture = page.getByRole("img", { name: /^The example’s roof truss/ });
-  for (const part of [page.getByRole("heading", { level: 1 }), page.locator(".what"), go(page), picture]) await expect(part).toBeInViewport({ ratio: 1 });
+  for (const part of [page.getByRole("heading", { level: 1 }), page.locator(".what"), go(page), picture, page.getByText("Example truss. A sketch, not a permit.")]) await expect(part).toBeInViewport({ ratio: 1 });
   const shape = await picture.getAttribute("data-shape"), old = /from (\d+) of/.exec((await picture.getAttribute("aria-label"))!)![1];
   const boards = await picture.locator("svg.wide rect[fill^=rgb]").evaluateAll((all) => all.map((r) => r.getAttribute("fill")));
   // Another pile has another answer, so the picture goes away.
@@ -46,6 +45,8 @@ test("the first screen picture is the example's real answer, and fits small scre
   await go(page).click();
   await expect(truss(page)).toHaveAttribute("data-shape", shape!);
   await expect(picture).toHaveCount(0);
+  // The headline makes room for the answer.
+  expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.height).toBeLessThan(40);
   await expect(page.locator(".pile li:has(.piece)")).toHaveCount(Number(old));
   expect(await truss(page).locator("rect[fill^=rgb]").evaluateAll((all) => all.map((r) => r.getAttribute("fill")))).toEqual(boards);
 });

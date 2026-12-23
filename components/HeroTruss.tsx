@@ -6,14 +6,17 @@ export interface Example { shape: Shape; pieces: Piece[] }
 
 const SMALL = 343, WIDE = 1360;
 
-/** The example's finished truss, for the first screen. Same shape, pieces, colours and letters as after the tap. */
+/** The example's finished truss, for the first screen. Same shape, pieces and colours as after the tap. */
 export function HeroTruss({ shape, pieces }: Example) {
   const old = new Set(pieces.flatMap((p) => p.boardId ?? [])).size, fresh = pieces.filter((p) => !p.boardId).length;
   return (
-    <div className="ready" role="img" data-shape={shape.id}
-      aria-label={`The example’s roof truss, ${shape.spanIn / 12} ft wide, made from ${old} of the old boards and ${fresh} new ${fresh === 1 ? "piece" : "pieces"}.`}>
-      <Drawing shape={shape} pieces={pieces.map((p) => (p.boardId ? p : { ...p, tag: fresh === 1 ? "NEW" : p.tag }))} width={SMALL} />
-      <Drawing shape={shape} pieces={pieces} width={WIDE} />
+    <div className="ready">
+      <div role="img" data-shape={shape.id}
+        aria-label={`The example’s roof truss, ${shape.spanIn / 12} ft wide, made from ${old} of the old boards and ${fresh} new ${fresh === 1 ? "piece" : "pieces"}.`}>
+        <Drawing shape={shape} pieces={pieces.map((p) => (p.boardId ? p : { ...p, tag: fresh === 1 ? "NEW" : p.tag }))} width={SMALL} />
+        <Drawing shape={shape} pieces={pieces} width={WIDE} />
+      </div>
+      <p className="sketchy">Example truss. A sketch, not a permit.</p>
     </div>
   );
 }
