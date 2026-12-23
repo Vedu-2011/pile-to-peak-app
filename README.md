@@ -17,6 +17,7 @@ Everything runs in your browser. No account, no server, no AI model.
 npm install
 npm run build && npm start   # http://localhost:3170
 npm test                     # the maths
-npm run e2e                  # the screens, phone and laptop
+npm run lint                 # code style
+npm run e2e                  # the screens: phone, laptop, projector
 ```
 The engine is described in `docs/ENGINE.md`. Sources, licences and AI use are in `docs/CREDITS.md`.

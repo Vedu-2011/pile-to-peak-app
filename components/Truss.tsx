@@ -64,15 +64,15 @@ export function Truss({ shape, pieces, from, print }: {
 
   const view = width ? layout(shape, pieces, width) : null;
   const latest = useRef(view);
-  latest.current = view;
+  useLayoutEffect(() => { latest.current = view; });
   const ready = !!view;
 
   useEffect(() => {
     if (print || !ready || !svg.current || !from?.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const start = pieces.map((p) => (p.boardId ? from.current!(p, svg.current!) : null));
-    const t0 = performance.now();
-    let frame = 0;
+    let t0 = 0, frame = 0; // the clock starts at the first frame
     const draw = (now: number) => {
+      t0 ||= now;
       const goal = latest.current!.poses;
       let busy = false;
       pieces.forEach((_, i) => {
@@ -90,7 +90,7 @@ export function Truss({ shape, pieces, from, print }: {
       });
       if (busy) frame = requestAnimationFrame(draw);
     };
-    draw(t0);
+    draw(0);
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
   }, [shape, pieces, from, ready, print]);

@@ -34,7 +34,7 @@ export function PrintKit({ roof, pieces, boards }: { roof: Roof; pieces: Piece[]
         <h2>Cut list for one {span} ft truss</h2>
         <p className="limits">{LIMITS}</p>
         <Truss shape={roof.shape} pieces={pieces} print />
-        <p>{FAMILY_NAME[roof.shape.family]} shape, {feetInches(roof.shape.riseIn)} tall. Dashed pieces are new wood: {feet(roof.match.newIn)} ft in all{fresh.length ? ` (${fresh.map((p) => atLeast(p.cutIn)).join(", ")})` : ""}.</p>
+        <p>Shape: {FAMILY_NAME[roof.shape.family]}, {feetInches(roof.shape.riseIn)} tall. Dashed pieces are new wood: {feet(roof.match.newIn)} ft in all{fresh.length ? ` (${fresh.map((p) => atLeast(p.cutIn)).join(", ")})` : ""}.</p>
         <CutTable roof={roof} pieces={pieces} boards={boards} />
         <p>Every length has {DEFAULT_TRIM_IN} in added to the line between its joints, so the ends can be trimmed to fit.</p>
       </section>

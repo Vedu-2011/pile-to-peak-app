@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const LIMITS = "A design sketch, not a permit. Joints, wind, uplift and snow drift are not checked. Take it to your plan reviewer or an engineer.";
-const go = (p: Page) => p.getByRole("button", { name: "Build a roof from this pile" });
+const go = (p: Page) => p.getByRole("button", { name: /^Build a roof/ });
 const truss = (p: Page) => p.locator(".screen").getByTestId("truss");
 
 test("page load to a finished truss in under 10 seconds, one tap", async ({ page }) => {
@@ -20,6 +20,14 @@ test("page load to a finished truss in under 10 seconds, one tap", async ({ page
   test.info().annotations.push({ type: "ms", description: String(ms) });
   console.log(`${test.info().project.name}: ${ms} ms`);
   expect(ms).toBeLessThan(10_000);
+});
+
+test("the first screen is the headline and one button, with the pile below it", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(go(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(2);
+  for (const h of await page.getByRole("heading", { level: 2 }).all()) await expect(h).not.toBeInViewport();
 });
 
 test("taking a board out changes the roof, and it can go back", async ({ page }) => {
@@ -159,4 +167,15 @@ for (const path of ["/", "/maths/", "/results/"]) test(`${path} is readable, has
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
   expect(await page.locator("body").innerText()).not.toMatch(/\bsafe/i);
   expect(errors).toEqual([]);
+});
+
+test("with reduced motion the pieces are simply in place", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await go(page).click();
+  const spots = () => truss(page).locator("g").evaluateAll((all) => all.map((g) => g.getAttribute("transform")).join());
+  const first = await spots();
+  await page.waitForTimeout(400);
+  expect(await spots()).toBe(first);
+  expect(await truss(page).locator("g.tag").first().evaluate((g) => getComputedStyle(g).animationName)).toBe("none");
 });

@@ -9,7 +9,8 @@
     "start": "serve out -l 3170",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
     "@fontsource-variable/big-shoulders": "^5.3.1",
@@ -24,6 +25,8 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.3",
     "playwright-core": "^1.62.1",
     "serve": "^14.2.8",
     "tsx": "^4.23.16",

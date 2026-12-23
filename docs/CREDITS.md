@@ -22,7 +22,7 @@ The example pile is made up. It is not a survey of real salvaged wood.
 ## Outside code and fonts
 | Thing | Licence |
 |---|---|
-| Next.js, React, serve, vitest, tsx | MIT |
+| Next.js, React, serve, vitest, tsx, ESLint, eslint-config-next | MIT |
 | TypeScript, Playwright | Apache 2.0 |
 | axe-core for Playwright | MPL 2.0 |
 | Big Shoulders, Familjen Grotesk (through Fontsource) | SIL Open Font License |

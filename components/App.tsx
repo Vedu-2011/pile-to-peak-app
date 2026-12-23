@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { design } from "@/lib/design";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import type { Board, Cant, DesignResult } from "@/lib/types";
@@ -41,6 +41,8 @@ export function App() {
 
   useEffect(() => {
     const saved = fromAddress();
+    // The page is built ahead of time, so the address can only be read once it is open.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) { setPile(saved.pile); setSpan(saved.span); setOldOnly(saved.oldOnly); }
     setLoaded(true);
   }, []);
@@ -67,13 +69,13 @@ export function App() {
 
   // Where a piece lies in the pile right now, in the drawing's own coordinates.
   const from = useRef<((p: Piece, svg: SVGSVGElement) => Pose | null) | null>(null);
-  from.current = useCallback((p: Piece, svg: SVGSVGElement) => {
+  useLayoutEffect(() => { from.current = (p, svg) => {
     const el = bars.current.get(p.boardId!), board = pile.find((b) => b.id === p.boardId);
     if (!el || !board) return null;
     const r = el.getBoundingClientRect(), s = svg.getBoundingClientRect(), scale = r.width / board.lengthIn;
     const len = p.cutIn * scale;
     return { x: r.left - s.left + p.startIn * scale + len / 2, y: r.top - s.top + r.height / 2, len, thick: r.height, turn: 0 };
-  }, [pile]);
+  }; }, [pile]);
 
   const change = (next: Board[]) => { for (const b of pile) used.current.add(b.id); setPile(next); setGone(null); setNote([]); };
   const build = () => { setBuilt(true); requestAnimationFrame(() => top.current?.focus({ preventScroll: true })); scrollTo({ top: 0 }); };
@@ -101,13 +103,10 @@ export function App() {
       <div className="screen page" data-built={built}>
         <Bar />
         <main>
-          <h1>Old boards pick the roof.</h1>
-
-          {!result && (
-            <div className="start">
-              <button className="go" onClick={build}>Build a roof from this pile</button>
-            </div>
-          )}
+          <div className="hero">
+            <h1>Old boards pick the roof.</h1>
+            {!result && <button className="go" onClick={build}>{pile.length ? `Build a roof from ${pile.length} old ${pile.length === 1 ? "board" : "boards"}` : "Build a roof"}</button>}
+          </div>
 
           {result && (
             <section className="result" id="result" ref={top} tabIndex={-1} aria-label="Result">
@@ -186,6 +185,7 @@ export function App() {
               </select>
             </label>
             <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
+            {!result && <button className="go again" onClick={build}>Show me the roof</button>}
           </section>
           </div>
 

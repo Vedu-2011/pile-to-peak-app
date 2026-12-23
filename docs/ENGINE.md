@@ -3,7 +3,7 @@ Types in `lib/types.ts` are frozen as of the commit that added this file. Import
 
 - Units: inches, pounds, psi. Pulled = positive.
 - Load: 35 lb/sq ft on level ground (assumption), trusses 24 in apart, all on the top boards. Each top board gives half its load to each end joint.
-- Board: 2x4 as DF-L No. 2. Pull 860, push 1550, bend 1350, E 1,600,000, reduced E for bowing 580,000 psi. No short-load or shared-load bonus.
+- Board: 2x4 as DF-L No. 2. Pull 860, push 1550, bend 1350, E 1,600,000, reduced E for bowing 580,000 psi (read in the NDS 2018 Supplement, Table 4A, p. 34). No short-load or shared-load bonus.
 - Pushed boards: limit from the column formula with c = 0.8. Top boards bow the 3.5 in way (the deck holds them sideways); all others bow the 1.5 in way, joint to joint. Slenderness over 50 fails.
 - Top boards: bending = load x run² / 8 between joints. Pushed and bent: (push share)² + bend share / (1 - push stress / bowing stress) ≤ 1.
 - Cut length = joint-to-joint length + 3 in trim. New wood = sum of cut lengths no old board covers.
