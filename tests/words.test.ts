@@ -33,7 +33,7 @@ describe("words", () => {
     for (const p of pieces) if (p.boardId) expect(p.startIn + p.cutIn).toBeLessThanOrEqual(boards.find((b) => b.id === p.boardId)!.lengthIn + 1e-6);
   });
   it("the app never uses the banned word", () => {
-    for (const dir of ["app", "app/maths", "components", "lib"])
+    for (const dir of ["app", "app/maths", "app/results", "components", "lib"])
       for (const f of readdirSync(dir).filter((n) => /\.tsx?$/.test(n))) expect(readFileSync(`${dir}/${f}`, "utf8"), `${dir}/${f}`).not.toMatch(/\b(un)?saf(e|er|ely|ety)\b/i);
   });
 });

@@ -1,10 +1,10 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { design } from "@/lib/design";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import type { Board, Cant, DesignResult } from "@/lib/types";
 import { EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, type Piece } from "@/lib/words";
+import { Bar } from "./Bar";
 import { CutTable, PrintKit } from "./PrintKit";
 import { Truss, woodColor, type Pose } from "./Truss";
 
@@ -94,10 +94,7 @@ export function App() {
   return (
     <>
       <div className="screen page" data-built={built}>
-        <header className="bar">
-          <Link href="/" className="name">Pile to Peak</Link>
-          <Link href="/maths/">Check my maths</Link>
-        </header>
+        <Bar />
         <main>
           <h1>Old boards pick the roof.</h1>
 

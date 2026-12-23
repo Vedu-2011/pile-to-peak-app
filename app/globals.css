@@ -19,6 +19,8 @@ button { cursor: pointer; }
 .page { max-width: 1320px; margin: 0 auto; padding: 0 16px 64px; }
 .bar { display: flex; justify-content: space-between; align-items: center; min-height: 52px; }
 .bar a { display: inline-flex; align-items: center; min-height: 44px; }
+.bar nav { display: flex; gap: 4px 20px; }
+.bar [aria-current] { font-weight: 700; text-decoration: none; }
 .name { font: 900 24px/1 var(--display); text-decoration: none; }
 
 .go { min-height: 56px; padding: 12px 22px; border: 0; border-radius: 8px; background: var(--mark); color: #fff; font-weight: 700; font-size: 19px; transition: background-color 150ms, transform 120ms var(--out); }
@@ -77,6 +79,7 @@ input::placeholder { color: #55697a; }
 .cuts { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .cuts th, .cuts td { text-align: left; padding: 8px 8px 8px 0; vertical-align: top; }
 .cuts thead th { font-weight: 600; }
+.cuts td:first-child { padding-left: 8px; }
 .cuts thead th:first-child { padding-left: 8px; }
 .cuts tbody tr:nth-child(odd) { background: #ffffff80; }
 .cuts tbody th { font: 800 20px/1.2 var(--display); padding-left: 8px; white-space: nowrap; }
@@ -90,7 +93,38 @@ input::placeholder { color: #55697a; }
 .scroll { overflow-x: auto; }
 .sum { font: 700 19px/1.5 var(--text); padding: 14px 16px; background: #fff; border-radius: 4px; font-variant-numeric: tabular-nums; }
 
+h3 { margin: 0; font: 800 24px/1.1 var(--display); }
+.lead { font-size: 20px; line-height: 1.4; max-width: 58ch; }
+.results h1 { font-size: clamp(46px, 9.4vw, 132px); margin: 12px 0 32px; }
+.results h1 span { display: block; }
+.results section { margin-top: 56px; }
+.results section > h2 { font-size: clamp(32px, 4vw, 48px); margin-bottom: 8px; }
+.results section > p { max-width: 62ch; margin-top: 10px; }
+.results section > .lead { font-size: 20px; margin-top: 24px; }
+.planks, .kinds, .open { list-style: none; }
+.planks { display: grid; gap: 26px; margin-top: 20px; }
+.amount b { font: 900 clamp(44px, 7vw, 84px)/1 var(--display); margin-right: 8px; }
+.amount span { white-space: nowrap; }
+.fresh { display: block; height: 34px; margin: 4px 0 8px; background: #fff; outline: 2px dashed var(--ink); outline-offset: -2px; border-radius: 2px; }
+.planks div p { max-width: 52ch; }
+.kinds { margin-top: 18px; }
+.kinds li { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; padding: 16px 0; }
+.kinds dl { margin: 0; grid-column: 1 / -1; grid-row: 2; }
+.kinds dl > div { display: grid; grid-template-columns: 132px 1fr; align-items: center; min-height: 26px; }
+.kinds dd { margin: 0; display: flex; align-items: center; gap: 8px; padding-right: 48px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mark { flex: none; height: 16px; background: #56748c; border-radius: 0 3px 3px 0; }
+[data-method="pile_picks"] .mark { background: #7a2e10; }
+.verdict { text-align: right; }
+.verdict b, .verdict span { display: block; }
+.verdict b { font: 800 24px/1.1 var(--display); }
+.open { display: grid; gap: 18px; margin-top: 12px; }
+.open a { display: inline-flex; align-items: center; min-height: 44px; }
+.results .cuts { max-width: 760px; }
+.notes { padding-left: 22px; max-width: 66ch; }
+.notes li { margin-bottom: 10px; }
+
 @media (max-width: 560px) {
+  .bar nav { gap: 14px; font-size: 16px; }
   .list .cuts, .list .cuts tbody { display: block; }
   .list thead { position: absolute; clip-path: inset(50%); }
   .list .cuts tr { display: grid; grid-template-columns: 74px 1fr auto; padding: 8px; }
@@ -101,6 +135,12 @@ input::placeholder { color: #55697a; }
 }
 @media (min-width: 960px) {
   .page { padding: 0 40px 96px; }
+  .planks li { display: grid; grid-template-columns: 300px 1fr; gap: 0 40px; align-items: center; }
+  .planks div { grid-row: span 2; }
+  .amount b { font-size: 60px; }
+  .kinds li { grid-template-columns: 170px 1fr 190px; align-items: center; padding: 14px 0; }
+  .kinds dl { grid-column: 2; grid-row: 1; }
+  .open { grid-template-columns: 1fr 1fr; gap: 40px; max-width: 980px; }
   .start .go, .acts .go { width: auto; font-size: 22px; padding: 14px 30px; }
   .start { margin: 44px 0 26px; }
   .pile li { grid-template-columns: 30px 1fr 40px; min-height: 40px; }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Bar } from "@/components/Bar";
 import { DEFAULT_LOAD, DF_L_NO2_2X4 as W, SOURCES } from "@/lib/lumber";
 import { allShapes, kingPost } from "@/lib/shapes";
 import { roofLoads, solveShape } from "@/lib/solve";
@@ -16,7 +16,7 @@ export default function Maths() {
   const say = (v: number) => (Math.abs(v) < 0.05 ? "0 lb" : `${Math.abs(v).toFixed(1)} lb ${v > 0 ? "pulled" : "pushed"}`);
   return (
     <div className="page">
-      <header className="bar"><Link href="/" className="name">Pile to Peak</Link><Link href="/">Back to the pile</Link></header>
+      <Bar here="/maths/" />
       <main className="prose">
         <h1>Check my maths.</h1>
         <p className="limits">{LIMITS}</p>

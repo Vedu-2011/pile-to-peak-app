@@ -115,7 +115,20 @@ test("tags never cover each other", async ({ page }) => {
   }
 });
 
-for (const path of ["/", "/maths/"]) test(`${path} is readable, has no side scroll and no axe problems`, async ({ page }) => {
+test("results: three methods together, no-gain piles in plain sight, and a test pile opens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Results" }).click();
+  const three = page.getByTestId("three");
+  for (const v of ["8.32 ft", "1.71 ft", "1.04 ft"]) await expect(three).toContainText(v);
+  await expect(page.getByTestId("kinds").getByText("No gain", { exact: true })).toHaveCount(5);
+  // The easy comparison (7.28 ft) is never printed on its own.
+  expect(await page.locator("main").innerText()).not.toContain("7.28");
+  await page.getByRole("link", { name: "A pile where picking helps" }).click();
+  await go(page).click();
+  await expect(page.getByTestId("need")).toContainText("No new wood");
+});
+
+for (const path of ["/", "/maths/", "/results/"]) test(`${path} is readable, has no side scroll and no axe problems`, async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));

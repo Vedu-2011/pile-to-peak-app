@@ -11,6 +11,7 @@ Pile to Peak is a solo hackathon entry. The code, tests and page text were writt
 | Salvaged lumber counts as no better than DF-L No. 2 | City of Portland page on salvaged lumber | Read on the page. It does not mention trusses |
 | Test truss SSLL11 | SimScale's validation page | Sizes read on the page. Signs worked out from balance |
 | 35 lb per sq ft, 24 in apart | My assumption | Not a local code value |
+| Every number on the results page | My own benchmark (repo `pile-to-peak-data`, commit 05fe723). `data/summary.json` is an exact copy; `data/two-piles.json` is two rows from its `piles.csv` and `results.csv` | A test reruns both piles in this app and gets the same answer |
 
 The links are in `lib/lumber.ts` and `lib/ssll11.ts`.
 
