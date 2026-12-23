@@ -7,6 +7,8 @@ Ten old boards, 2 to 10 ft long, 1,000 piles, average new 2x4 for one truss:
 |---|---|---|
 | 8.32 ft | 1.71 ft | 1.04 ft |
 
+Out of 100 of those piles, 26 needed no new wood with the normal plan, 75 with the best fixed shape and 82 when the pile picks.
+
 Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these piles it saves nothing. From 16 boards up, it saves almost nothing: under 0.1 ft, which I count as zero. All ten pile types are in [docs/RESULTS.md](docs/RESULTS.md).
 
 ## What is here
