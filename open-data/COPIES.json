@@ -1,5 +1,5 @@
 {
- "commit": "6d175930afa8915c9e07d6ff2fc5289d43d063b8",
+ "commit": "6d9e36b26ec51c6e9448ba8ae012b6e66fee3a67",
  "files": {
   ".gitignore": "1224d478caf1538572cbf2e3e1268b6eeea0d55311db8aeafa38bbe6f4154192",
   "check/compare.py": "0a63b2c9e593027c452438704ace5e6c8b680c33a3d7cb7d8637f0b8ecf08784",
@@ -17,9 +17,9 @@
   "data/shapes.csv": "0baff0954e444dbfc60ea41fc64b106133450b8070567d22660b46e003bf4f3f",
   "docs/AGREEMENT.md": "06a183d253b69563a48de07d68d508d5db789d8f39bb7e1ee5d02e5199d2469f",
   "docs/CREDITS.md": "97492471311973ed10390e3f3d1ac92f871bb71841f6ed52f4c99bc38a244fc0",
-  "docs/DATASET.md": "e5f63ded94504b4eafe4d1a6e19f8f41fa61b200ee8e23dccb40b6a1a9994f1e",
-  "docs/PREREG.md": "8db33538951bf907d95d13a2f8ccc98005227bb8dfd8698e3eff1abd50973261",
-  "docs/RESULTS.md": "9aeffbb60e3606c8494779072f7f8585c5b0866b33211aeaed164746c51caafc",
+  "docs/DATASET.md": "bcb866df195235f79e4d194de0ffa91c0b9d54c1ae60803ad576e033bea6f057",
+  "docs/PREREG.md": "a3c6afbc7c62131125df88377e6ff6b98ccc39450463e2e35634d6cdd855d161",
+  "docs/RESULTS.md": "8302d591f3895c088b198c2520f1106ac6a323c16778eb49468c48da1656e0dc",
   "engine/engine.mjs": "ea64f59382b20b6b1e4135ad5635f217a9ff128fc249e36da3b255407a1f57d0",
   "engine/lib/check.ts": "14e7b2c385e0022776570896893775c504da2b7aae9128add0bfb4a83bf0641c",
   "engine/lib/design.ts": "e5560aa215de72ccb7e12163f76d5ed30eb83000f7afa6f4d4ed99b2e693851c",
@@ -33,15 +33,17 @@
   "package.json": "110bd759320848a5c0cc47708f24a8b4a24e215ab200f2af8a32de6622469724",
   "results/agree-cases.json": "b6cece77d6e18a8775b6493a91b7a66063ed4783e300a6f073ab8bf36bca2168",
   "results/agreement.json": "d043747d77db3c4474d38172a2ef10fd5d8a617a364a1d02f5730e8935a7225a",
+  "results/slope.json": "ff9d25afdb5bad21dec030c4eb3c22ee28b6bdd0ec01d383f4dd39ff4509e112",
   "results/stiffness.txt": "17a0f78f946e01a62cd1d8e14dc47dcc596b8bb4499c047d069772d07e1131e0",
   "results/summary.json": "76be98dd82e7ae1d84474adb2ae10f312b0119fb44ef83edba1debecb1235a11",
   "scripts/1_piles.py": "79908ba916da94b5dc30bec5d51534abe5c4596af2952597fbd6ed1081504a22",
   "scripts/2_mine.py": "3a6a24ae6dbd32b68e10a35802180fb0f3eb046de004eb504e43b0ce8f3a908c",
   "scripts/3_engine.mjs": "945febb32071af8f232d46bae3c283d158c0017c9bf36d2c75464a3bfd1791c3",
   "scripts/4_analyse.py": "a34051263b2eb2b8c096e4ca6b94d8fe58b637267193b010816b9f68b6399be9",
-  "scripts/5_results_page.py": "927b882ca816b944e5d077f16c701c63a00f0eda11dcf5ce47ab9fbd9a888db4",
+  "scripts/5_results_page.py": "7e4fd2d1c0c6214a1b0924d4f1df5a989aeafa2031a8d37a638713b8d92c010c",
   "scripts/best_fixed.py": "d192924fcb229a3e58084068fb4472564d40e2ffb33b1b7339eea42b86da8451",
   "scripts/common.py": "f827e9ac6bde5db428e99914660bae265228482c80c9f7bdafff1037dc2596a3",
-  "scripts/export_shapes.ts": "69b853d39c2229bfc1abae6c5ab7d3aa19f557813ba5c1bb86d2b9b7e889bf84"
+  "scripts/export_shapes.ts": "69b853d39c2229bfc1abae6c5ab7d3aa19f557813ba5c1bb86d2b9b7e889bf84",
+  "scripts/slope.py": "df70454b29c1cf258d31a94f05fb56fdc859c417a3b1648a5f5c99741bdd1fb9"
  }
 }

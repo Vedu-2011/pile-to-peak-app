@@ -12,6 +12,7 @@
 | `data/forces.csv` | one piece of one shape | length, cut length, force in lb (minus = pushed), share of its limit, passes or not |
 | `data/results.csv` | one pile | new wood in ft for: normal plan, best fixed shape, the pile picks, and the Fink with perfect matching; the shape picked; tied or not |
 | `results/summary.json` | one pile type | averages, 95% intervals, ties, side checks |
+| `results/slope.json` | one set of slopes (all, or only 5-in-12) | ten-board piles: best fixed shape, piles with no new wood, averages. Added after the main run |
 | `results/agreement.json` | the 200-case check | what was compared, worst gaps, disagreements |
 
 Pile types: `n04` to `n24` = that many boards, 2 to 10 ft. `short10` = ten boards, 4 to 8 ft. `even10` = ten boards, 6 to 9 ft. `n10` is the main type. Pile numbers start again at 0 in each type.
@@ -22,7 +23,7 @@ Pile types: `n04` to `n24` = that many boards, 2 to 10 ft. `short10` = ten board
 
 **Not in here:** joints, wind, uplift, snow drift, nails, rot, cracks, or the cost of anything. These shapes are design sketches, not permits.
 
-**Make it again:** `npm i`, then `python3 scripts/1_piles.py`, `python3 scripts/2_mine.py`, `python3 scripts/best_fixed.py`, `node scripts/3_engine.mjs 0 1`, `python3 scripts/4_analyse.py`, `python3 scripts/5_results_page.py`. Needs Python 3 with NumPy, Node.js and a C compiler. Same seed, same files.
+**Make it again:** `npm i`, then `python3 scripts/1_piles.py`, `python3 scripts/2_mine.py`, `python3 scripts/best_fixed.py`, `node scripts/3_engine.mjs 0 1`, `python3 scripts/4_analyse.py`, `python3 scripts/slope.py`, `python3 scripts/5_results_page.py`. Needs Python 3 with NumPy, Node.js and a C compiler. Same seed, same files.
 
 **Repeat the 200-case check:** `python3 check/selftest.py` (also needs SciPy), `python3 check/make_cases.py`, `node check/engine_side.mjs 0 1`, `python3 check/compare.py results/parts/agree-0.json`.
 

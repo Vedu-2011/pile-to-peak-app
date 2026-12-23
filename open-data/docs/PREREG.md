@@ -58,7 +58,7 @@ c. No cutting at all (one board, one piece) for all three methods, on n10.
 Real piles, real savings, or a roof that may be built. Joints, wind, uplift and snow drift are not checked.
 
 ## Changes
-None yet.
+- Dec 23, 2026, after the main run: one side check added, `scripts/slope.py`. It counts the ten-board piles again with every roof at the normal plan's 5-in-12 slope. The plan, the methods and the main numbers did not change.
 
 ## Note, added Dec 23, 2026
 This is a note about the files. The plan above is not changed.

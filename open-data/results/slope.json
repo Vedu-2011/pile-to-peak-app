@@ -1,0 +1,31 @@
+{
+ "piles": "n10, 1,000 computer-made piles of ten boards",
+ "all_slopes": {
+  "shapes": 281,
+  "best_fixed_shape": "fink-p4-t60-b36",
+  "piles_no_new_wood": {
+   "normal": 261,
+   "best_fixed": 749,
+   "pile_picks": 819
+  },
+  "average_new_ft": {
+   "normal": 8.3231,
+   "best_fixed": 1.7129,
+   "pile_picks": 1.0446
+  }
+ },
+ "only_5_in_12": {
+  "shapes": 47,
+  "best_fixed_shape": "fink-p5-t60-b40",
+  "piles_no_new_wood": {
+   "normal": 261,
+   "best_fixed": 645,
+   "pile_picks": 738
+  },
+  "average_new_ft": {
+   "normal": 8.3231,
+   "best_fixed": 2.4906,
+   "pile_picks": 1.6619
+  }
+ }
+}

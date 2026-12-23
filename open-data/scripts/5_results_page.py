@@ -1,11 +1,20 @@
 """Writes docs/RESULTS.md from results/summary.json, so no number is typed by hand."""
-import json
+import csv, json
 from common import ROOT
 J = json.load(open(ROOT / "results/summary.json")); T = J["types"]; m = T["n10"]; nc = m["side"]["no_cutting"]
+# Averages come from the pile-by-pile file. summary.json keeps 3 decimals, and rounding those again turned 6.5246 into 6.53.
+rows = list(csv.DictReader(open(ROOT / "data/results.csv")))
+for t, s in T.items():
+    a = lambda k: sum(float(r[k]) for r in rows if r["type"] == t) / s["piles"]
+    n, b, p, k = map(a, ("normal_plan_ft", "best_fixed_ft", "pile_picks_ft", "fink_perfect_match_ft"))
+    new = dict(normal_plan_ft=n, best_fixed_ft=b, pile_picks_ft=p, gain_vs_best_fixed_ft=b - p, gain_vs_normal_ft=n - p)
+    assert all(abs(s[q] - v) < 0.001 for q, v in new.items()) and abs(s["side"]["fink_perfect_match_ft"] - k) < 0.001
+    s.update(new); s["side"]["fink_perfect_match_ft"] = k
+slope = json.load(open(ROOT / "results/slope.json"))["only_5_in_12"]; z, w = slope["piles_no_new_wood"], slope["average_new_ft"]
 f = lambda x: f"{x:.2f}"
 c = lambda x: f"{x[0]:.2f} to {x[1]:.2f}"
 L = [f"""# Results: how much new wood does a 16 ft truss need?
-Made by `scripts/5_results_page.py` from `results/summary.json`. **The piles are computer-made.** Plan written first: `docs/PREREG.md`.
+Made by `scripts/5_results_page.py` from `results/summary.json`, `results/slope.json` and `data/results.csv`. **The piles are computer-made.** Plan written first: `docs/PREREG.md`.
 
 ## The main number
 Ten old boards, 2 to 10 ft long, 1,000 piles. Average new 2x4 per truss:
@@ -31,6 +40,7 @@ With 2 to 10 ft boards, the gain is largest around 6 to 8 boards, about zero at 
 
 ## Side checks (not headlines)
 """ + f"""- **Best fixed shape chosen on other piles** (no hindsight), n10: {f(m['side']['best_fixed_chosen_on_other_piles']['ft'])} ft instead of {f(m['best_fixed_ft'])}. Hindsight barely matters.
+- **Every roof at the normal plan's slope** (added after the main run, `scripts/slope.py`), n10. The normal plan rises 5 in per foot and the best fixed shape rises 4. If all three must rise 5, the piles with no new wood are {z['normal'] / 10}% / {z['best_fixed'] / 10}% / {z['pile_picks'] / 10}%, and the averages are {f(w['normal'])} / {f(w['best_fixed'])} / {f(w['pile_picks'])} ft.
 - **No cutting at all**, n10: {f(nc['normal_plan_ft'])} / {f(nc['best_fixed_ft'])} / {f(nc['pile_picks_ft'])} ft. The gain over the best fixed shape is then {f(nc['gain_vs_best_fixed_ft'])} ft ({c(nc['gain_vs_best_fixed_ci'])}). Being allowed to cut a board in two removes much of the benefit. These are not the Dec 22 rough numbers (15.4 / 3.7 / 2.6): that throwaway run had 113 passing shapes, this engine has 281. I did not trace the rest of the difference.
 
 ## Read this before quoting anything

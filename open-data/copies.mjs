@@ -19,8 +19,8 @@ const CHANGED = {
     "**Licence:** code MIT, data and results CC BY 4.0. See `README.md`.",
   ],
   "docs/PREREG.md": [
-    "None yet.",
-    "None yet.\n\n## Note, added Dec 23, 2026\nThis is a note about the files. The plan above is not changed.\n- `AUTOPLAN.md`, named under \"What I already knew\", is a private planning note. It is not in the public copy.\n- This plan and the full results reached the public copy together, in one commit. The averages were already on the results page by then. So the public history can't show that the plan came first. Its dates come from my private benchmark repo, where the plan was saved on Dec 23, 2026 at 4:10 AM PT and the results at 4:25 AM PT.",
+    "- Dec 23, 2026, after the main run: one side check added, `scripts/slope.py`. It counts the ten-board piles again with every roof at the normal plan's 5-in-12 slope. The plan, the methods and the main numbers did not change.",
+    "- Dec 23, 2026, after the main run: one side check added, `scripts/slope.py`. It counts the ten-board piles again with every roof at the normal plan's 5-in-12 slope. The plan, the methods and the main numbers did not change.\n\n## Note, added Dec 23, 2026\nThis is a note about the files. The plan above is not changed.\n- `AUTOPLAN.md`, named under \"What I already knew\", is a private planning note. It is not in the public copy.\n- This plan and the full results reached the public copy together, in one commit. The averages were already on the results page by then. So the public history can't show that the plan came first. Its dates come from my private benchmark repo, where the plan was saved on Dec 23, 2026 at 4:10 AM PT and the results at 4:25 AM PT.",
   ],
 };
 const sha = (b) => createHash("sha256").update(b).digest("hex");
