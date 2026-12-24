@@ -41,6 +41,8 @@ export function App({ example }: { example: Example }) {
   const focusNext = useRef<string | null>(null);
   const mine = write(pile) !== write(EXAMPLE);
 
+  const build = () => { (window as { earlyTap?: boolean }).earlyTap = false; setBuilt(true); scrollTo({ top: 0 }); };
+
   useEffect(() => {
     const saved = fromAddress();
     // The page is built ahead of time, so the address can only be read once it is open.
@@ -48,6 +50,7 @@ export function App({ example }: { example: Example }) {
     if (saved) { setPile(saved.pile); setSpan(saved.span); setOldOnly(saved.oldOnly); }
     setLoaded(true);
     warmUp();
+    if ((window as { earlyTap?: boolean }).earlyTap) build();
   }, []);
 
   useEffect(() => {
@@ -89,7 +92,6 @@ export function App({ example }: { example: Example }) {
   }; }, [pile]);
 
   const change = (next: Board[]) => { for (const b of pile) used.current.add(b.id); setPile(next); setGone(null); setNote([]); };
-  const build = () => { setBuilt(true); scrollTo({ top: 0 }); };
   const remove = (b: Board) => { const at = pile.indexOf(b); change(pile.filter((o) => o !== b)); setGone({ board: b, at }); focusNext.current = "put-back"; };
   const putBack = () => { if (gone) { change([...pile.slice(0, gone.at), gone.board, ...pile.slice(gone.at)]); focusNext.current = `out-${gone.board.id}`; } };
   const startOver = (next: Board[]) => { change(next); used.current.clear(); };
@@ -118,6 +120,8 @@ export function App({ example }: { example: Example }) {
             <h1>Old boards pick the roof.</h1>
             {!result && <p className="what">Got old 2x4s? Type their lengths and get a roof truss that needs the least new wood.</p>}
             {!result && <button className="go" onClick={build} aria-disabled={busy}>{busy ? "Trying the shapes…" : pile.length ? `Build a roof from ${pile.length} old ${pile.length === 1 ? "board" : "boards"}` : "Build a roof"}</button>}
+            {/* A tap that lands before the page's code has loaded is remembered, not lost. */}
+            {!result && <script dangerouslySetInnerHTML={{ __html: "document.currentScript.previousElementSibling.addEventListener('click',function(){window.earlyTap=true},{once:true})" }} />}
             {/* Only the example's own answer is known before the tap, so another pile or width shows no picture. */}
             {!result && !mine && span === EXAMPLE_SPAN_IN && !oldOnly && <HeroTruss {...example} />}
           </div>

@@ -1,6 +1,6 @@
 import { DF_L_NO2_2X4 as W, DEFAULT_LOAD, DEFAULT_TRIM_IN } from "@/lib/lumber";
 import type { Board, Roof } from "@/lib/types";
-import { FAMILY_NAME, LIMITS, ROLE_NAME, atLeast, feet, feetInches, jobInWords, percent, type Piece } from "@/lib/words";
+import { FAMILY_NAME, LIMITS, ROLE_NAME, atLeast, feet, feetInches, jobInWords, limitInWords, percent, type Piece } from "@/lib/words";
 import { Truss } from "./Truss";
 
 export function CutTable({ roof, pieces, boards }: { roof: Roof; pieces: Piece[]; boards: Board[] }) {
@@ -60,7 +60,7 @@ export function PrintKit({ roof, pieces, boards }: { roof: Roof; pieces: Piece[]
           <tbody>
             {pieces.map((p) => (
               <tr key={p.barId}><th scope="row">{p.tag}</th><td>{feetInches(p.check.lengthIn)}</td><td>{jobInWords(p.check)}</td>
-                <td>{{ pull: "pulling", push: "pushing or bowing", bend: "bending", slender: "too thin for its length" }[p.check.governs]}</td><td>{percent(p.check.use)}</td></tr>
+                <td>{limitInWords(p.check)}</td><td>{percent(p.check.use)}</td></tr>
             ))}
           </tbody>
         </table>

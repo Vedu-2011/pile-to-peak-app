@@ -25,7 +25,8 @@ export const MIN_BOARD_IN = 6;
 export const MAX_BOARD_IN = 240;
 export const MAX_BOARDS = 26;
 
-const NUM = String.raw`(\d+(?:\.\d*)?(?:[ -]\d+\/\d+)?|\.\d+|\d+\/\d+)`;
+// A decimal and a fraction together, like 8.5 1/2, is a typing slip, not 9.
+const NUM = String.raw`(\d+[ -]\d+\/\d+|\d+(?:\.\d*)?|\.\d+|\d+\/\d+)`;
 const BARE = new RegExp(`^${NUM}$`);
 const FEET_INCHES = new RegExp(String.raw`^(?:${NUM}\s*(?:feet|foot|ft\.?|')\s*-?\s*)?(?:${NUM}\s*(?:inches|inch|in\.?|"|'')?)?$`);
 
@@ -39,7 +40,10 @@ function amount(t = "0"): number {
   }, 0);
 }
 
-const tidy = (raw: string) => raw.toLowerCase().replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ").trim();
+const SIGNS: Record<string, string> = { "½": "1/2", "¼": "1/4", "¾": "3/4", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8" };
+
+/** Phones turn 1/2 into ½. The spaces keep it apart from the digits beside it. */
+const tidy = (raw: string) => raw.toLowerCase().replace(/(?:(?<=\d)-)?([½¼¾⅛⅜⅝⅞])/g, (_, c: string) => ` ${SIGNS[c]} `).replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ").trim();
 
 /** Inches, or null when it isn't a length at all. */
 function toInches(raw: string): { v: number; bare: boolean; extra: number } | null {
@@ -126,9 +130,18 @@ export function piecesOf(roof: Roof, kerfIn = 0.125): Piece[] {
 
 export const ROLE_NAME = { top: "roof edge", bottom: "bottom tie", web: "inside brace" } as const;
 
+/** Under 1 lb is rounding dust, not a job. */
+const tiny = (c: BarCheck) => Math.abs(c.forceLb) < 1;
+
 export function jobInWords(c: BarCheck): string {
-  if (Math.abs(c.forceLb) < 1) return "Idle under an even load";
+  if (tiny(c)) return "Idle under an even load";
   return `${c.forceLb > 0 ? "Pulled" : "Pushed"} with ${Math.round(Math.abs(c.forceLb)).toLocaleString("en-US")} lb`;
+}
+
+/** The limit a piece is closest to. A piece that carries nothing isn't close to any. */
+export function limitInWords(c: BarCheck): string {
+  if (tiny(c) && !c.momentInLb && c.governs !== "slender") return "none";
+  return { pull: "pulling", push: "pushing or bowing", bend: "bending", slender: "too thin for its length" }[c.governs];
 }
 
 export const percent = (use: number) => `${Math.max(use > 0.0001 ? 1 : 0, Math.round(use * 100))}%`;

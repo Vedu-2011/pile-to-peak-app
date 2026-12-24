@@ -22,6 +22,57 @@ test("page load to a finished truss in under 10 seconds, one tap", async ({ page
   expect(ms).toBeLessThan(10_000);
 });
 
+// Holds back all the page's code until the returned function is called.
+async function holdCode(page: Page) {
+  let open = () => {};
+  const gate = new Promise<void>((r) => { open = r; });
+  await page.route("**/*.js", async (route) => { await gate; await route.continue(); });
+  return () => open();
+}
+
+test("a tap before the page's code has loaded still builds the roof, and only that once", async ({ page }) => {
+  const open = await holdCode(page);
+  await page.goto("/", { waitUntil: "commit" });
+  await go(page).click();
+  await page.waitForTimeout(500);
+  await expect(truss(page)).toHaveCount(0);
+  open();
+  await expect(truss(page)).toBeVisible();
+  await expect(page.getByTestId("need")).toContainText("5.3 ft of new wood");
+  // Coming back later shows the first screen again: the old tap is used up.
+  await page.getByRole("link", { name: "Results" }).click();
+  await expect(page.getByTestId("three")).toBeVisible();
+  await page.getByRole("link", { name: "Pile to Peak" }).click();
+  await expect(go(page)).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(truss(page)).toHaveCount(0);
+});
+
+test("an early tap on a shared pile builds that pile", async ({ page }) => {
+  const open = await holdCode(page);
+  await page.goto("/?span=12&b=A96_B80", { waitUntil: "commit" });
+  await go(page).click();
+  open();
+  await expect(page.getByTestId("need")).toContainText("12 ft truss");
+  await expect(page.locator(".pile li")).toHaveCount(2);
+});
+
+test("the printed sheet says none for a piece that carries nothing, and a typed 8½ is read", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Empty the pile" }).click();
+  await page.getByLabel(/Lengths of your old/).fill("8½, 7 ft 6¾ in");
+  await expect(page.locator("#read")).toHaveText("I read 2 boards: 8 ft 6 in, 7 ft 6 3/4 in.");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByLabel("Truss width").selectOption("96");
+  await go(page).click();
+  await expect(truss(page)).toHaveAttribute("data-shape", /^king-p/);
+  await page.emulateMedia({ media: "print" });
+  const idle = page.getByTestId("kit").getByRole("row").filter({ hasText: "Idle under an even load" });
+  await expect(idle).toHaveCount(1);
+  await expect(idle.getByRole("cell").nth(2)).toHaveText("none");
+  await expect(page.getByTestId("kit").getByRole("cell", { name: "none", exact: true })).toHaveCount(1);
+});
+
 test("the first screen is the headline and one button, with the pile below it", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
