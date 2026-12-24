@@ -566,3 +566,10 @@ test("an answer that changes off the screen still shows", async ({ page }) => {
   await page.getByLabel(/Old wood only/).check();
   await expect(now).toContainText("Can’t build it yet");
 });
+
+test("the line under the roof names every board that works hardest", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".key")).toContainText("NEW 1 works hardest, at 74%.");
+  await page.getByLabel("Truss width").selectOption("144");
+  await expect(page.locator(".key")).toContainText("D and E work hardest, at 35%.", { timeout: 20000 });
+});

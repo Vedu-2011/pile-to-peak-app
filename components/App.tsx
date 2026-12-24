@@ -100,6 +100,8 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   const result = answer?.result ?? null, busy = answer?.input !== input;
   const solvedPile = answer?.input.boards ?? pile, solvedSpan = answer?.input.spanIn ?? span;
   const pieces = useMemo(() => (result?.kind === "roof" ? piecesOf(result) : []), [result]);
+  // Mirror-image roofs have twins that work equally hard, so name them all.
+  const hardest = result?.kind === "roof" ? pieces.filter((p) => Math.round(p.check.use * 100) === Math.round(result.check.maxUse * 100)).map((p) => p.tag) : [];
   const shop = useMemo(() => (answer?.result.kind === "roof" ? shopping(answer.result, answer.input.boards) : null), [answer]);
   const oldIn = pieces.reduce((sum, p) => sum + (p.boardId ? p.cutIn : 0), 0);
   const heroPieces = useMemo(() => piecesOf(example), [example]);
@@ -204,7 +206,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                   <>
                     <Truss shape={result.shape} pieces={pieces} from={from} play={play} onUp={onUp} />
                     <p className="key"><span className="scale">Idle <span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} /> At its limit</span>
-                      The darker an old board, the harder it works. {pieces.reduce((top, p) => (p.check.use > top.check.use ? p : top)).tag} works hardest, at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
+                      The darker an old board, the harder it works. {hardest.length > 1 ? `${hardest.slice(0, -1).join(", ")} and ${hardest.at(-1)} work` : `${hardest[0]} works`} hardest, at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
                     <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button>
                       <button className="plain quiet" onClick={() => document.getElementById("len")?.focus()}>Use my own boards</button></div>
                     <p className="limits" data-testid="limits">{LIMITS}</p>
