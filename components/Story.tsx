@@ -88,7 +88,7 @@ export function Proof() {
         </div>
         <Seen className="ways">
           <ul>{WAYS.map((w) => (
-            <li key={w.key} data-way={w.key}><span>{w.name}</span><i style={{ width: `${(BOUGHT_10.ways[w.key].bought_ft / most) * 100}%` }} /><p><b>{ft1(BOUGHT_10.ways[w.key].bought_ft)} ft</b></li>
+            <li key={w.key} data-way={w.key}><span>{w.name}</span><i style={{ width: `${(BOUGHT_10.ways[w.key].bought_ft / most) * 100}%` }} /><b>{ft1(BOUGHT_10.ways[w.key].bought_ft)} ft</b></li>
           ))}</ul>
         </Seen>
         <p className="more"><Link href="/results/">See every kind of pile I tried</Link></p>
