@@ -16,9 +16,9 @@ Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these p
 |---|---|
 | [docs/PREREG.md](docs/PREREG.md) | The test plan, written before the main run |
 | [docs/RESULTS.md](docs/RESULTS.md) | Every result, and what not to claim from it |
-| [docs/DATASET.md](docs/DATASET.md) | One page on every file and column |
+| [docs/DATASET.md](docs/DATASET.md) | One page on the main data files and their columns |
 | [docs/AGREEMENT.md](docs/AGREEMENT.md) | The app's engine against a second, separately written program: 200 cases, 0 disagreements |
-| [second-solver/](second-solver/README.md) | Done after the main test: all 288 shapes run through two open-source programs, PyNite and anaStruct. Forces match to within a thousandth of a pound. It is not an engineer's review |
+| [second-solver/](second-solver/README.md) | Done after the main test: all 288 shapes run through two open-source programs other people wrote, PyNite and anaStruct. Forces match to within a thousandth of a pound. It is not an engineer's review |
 | [docs/CREDITS.md](docs/CREDITS.md) | Credits and AI use |
 | `data/` | The piles, the 288 shapes, the force in every piece, one result per pile |
 | `results/` | Averages, 95% intervals and the agreement check |
@@ -26,6 +26,8 @@ Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these p
 | `scripts/`, `engine/` | What made the numbers, and the copy of the app's engine it used |
 
 Commands to make it all again are at the bottom of [docs/DATASET.md](docs/DATASET.md). Run them from this folder. Large working files (`results/parts/`) are left out; the scripts make them again.
+
+The PyNite and anaStruct check has its own commands, at the bottom of [its page](second-solver/README.md). Run those from inside `second-solver/`, with `APP=../..`. They write over the result files there. `edges.json` will always differ a little, because it holds the run time, and because the app now reads `8½`.
 
 ## Are these the original files?
 They are copied from my benchmark repo. `node open-data/copies.mjs`, run from the top of this repo, checks each file against the SHA-256 list in `COPIES.json`. Three changes were made on purpose: the licence line in `docs/DATASET.md`, a dated note at the bottom of `docs/PREREG.md`, and a dated note in `second-solver/README.md`. The plan itself is unchanged.
