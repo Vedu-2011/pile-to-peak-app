@@ -289,6 +289,7 @@ function Width({ span }: { span: number }) {
   return (
     <div className="wide-as" aria-hidden="true">
       <svg className="most" viewBox="0 -8 600 120"><path d="M2 110L300 0L598 110Z" /></svg>
+      {span < MAX_SPAN_IN && <small>up to {MAX_SPAN_IN / 12} ft</small>}
       <div style={{ width: `${(span / MAX_SPAN_IN) * 100}%` }}>
         <svg viewBox="0 -8 600 120">
           <path d="M30 98L300 8L570 98Z" fill="#fffaf2" />

@@ -91,16 +91,16 @@ export function Proof() {
       <div className="wrap">
         <h2>New wood you still have to buy</h2>
         <p className="big"><b>{IMPACT.app} ft</b> <span>on average, for one 16 ft truss from ten old boards. The usual truss, cut longest boards first, takes {IMPACT.longest} ft.</span></p>
+        <Seen className="ways">
+          <ul>{WAYS.map((w, n) => (
+            <li key={w.key} data-way={w.key}><span>{w.name}</span><i style={{ width: `calc((100% - 96px) * ${(BOUGHT_10.ways[w.key].bought_ft / most).toFixed(4)})`, "--grain": `url(${grain(n)})` } as React.CSSProperties} /><b>{ft1(BOUGHT_10.ways[w.key].bought_ft)} ft</b></li>
+          ))}</ul>
+        </Seen>
         <div className="half">
           <h3>The honest half</h3>
           <p>One good fixed shape already gets to {IMPACT.fixed} ft. Letting each pile pick saves the last {ft1(fixed.saves_ft)} ft, and on {fixed.piles_same} of 1,000 piles it saves nothing more.</p>
           <p>From 20 boards up, it saves almost nothing. These are averages over 1,000 computer-made piles.</p>
         </div>
-        <Seen className="ways">
-          <ul>{WAYS.map((w) => (
-            <li key={w.key} data-way={w.key}><span>{w.name}</span><i style={{ width: `calc((100% - 96px) * ${(BOUGHT_10.ways[w.key].bought_ft / most).toFixed(4)})` }} /><b>{ft1(BOUGHT_10.ways[w.key].bought_ft)} ft</b></li>
-          ))}</ul>
-        </Seen>
         <p className="more"><Link href="/results/">See every kind of pile I tried</Link></p>
       </div>
     </section>
