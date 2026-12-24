@@ -60,10 +60,11 @@ function toInches(raw: string): { v: number; bare: boolean; extra: number } | nu
 /** Commas split boards, but "1,200" stays whole so it is turned down instead of becoming a 1 ft board. */
 const BETWEEN = /((?<!\d),|,(?!\d{3}(?![\d.]))|[;\n]+)/;
 
-/** "8 ft, 6 in": one board written with a comma, or two boards? Only the person knows. */
+/** "8 ft, 6 in": one board written with a comma, or two boards? Only the person knows. "20 ft, 6 in" is too long to be one. */
 function oneOrTwo(a: string, b: string): boolean {
   const ft = FEET_INCHES.exec(tidy(a)), t = tidy(b), inch = FEET_INCHES.exec(t);
-  return !!ft?.[1] && !ft[2] && !!inch?.[2] && !inch[1] && !BARE.test(t) && amount(inch[2]) < 12;
+  if (!ft?.[1] || ft[2] || !inch?.[2] || inch[1] || BARE.test(t)) return false;
+  return amount(inch[2]) < 12 && amount(ft[1]) * 12 + amount(inch[2]) <= MAX_BOARD_IN;
 }
 
 /** The entries as typed. A pair that could be one board or two stays together, so it is asked about. */
@@ -88,12 +89,6 @@ export function readLengths(text: string): { inches: number[]; bad: string[] } {
   return { inches, bad };
 }
 
-/** Entries to fix go back in the box. A comma could turn two of them into one question, so then they get a semicolon. */
-export function backInBox(bad: string[]): string {
-  const list = bad.join(", ");
-  return entries(list).length === bad.length ? list : bad.join("; ");
-}
-
 /** Says what is wrong with one entry readLengths turned down, and how to write it. */
 export function whyNot(raw: string): string {
   const r = toInches(raw), said = `“${raw.length > 24 ? `${raw.slice(0, 24)}…` : raw}”`;
@@ -104,6 +99,7 @@ export function whyNot(raw: string): string {
   }
   if (/\d,\d{3}/.test(raw)) return `${said} could be one number or two boards. Use feet or inches, and put a space after each comma.`;
   const [a = "", b = ""] = raw.split(",").map((t) => t.trim().replace(/(in)\.$/i, "$1"));
+  if (oneOrTwo(a, b) && toInches(b)!.v < MIN_BOARD_IN) return `${said} could be one board. If so, write ${a} ${b}. On its own, ${b} is too short. The shortest board I take is ${MIN_BOARD_IN} in.`;
   if (oneOrTwo(a, b)) return `${said} could be one board or two. For one board, write ${a} ${b}. For two, write ${a}; ${b}.`;
   const parts = tidy(raw).split(" ");
   if (parts.length > 1 && parts.every((p) => /^(\d+(\.\d+)?|\d+'(\d+")?|\d+")$/.test(p))) return `Put a comma between boards: ${parts.join(", ")}.`;
