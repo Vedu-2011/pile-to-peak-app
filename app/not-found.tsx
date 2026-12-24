@@ -7,6 +7,7 @@ export default function NotFound() {
       <Bar />
       <main className="lost">
         <h1>No board here.</h1>
+        <span className="board" aria-hidden="true"><span className="len">not in the pile</span></span>
         <p className="what">This page doesn’t exist. The pile does.</p>
         <Link className="go" href="/">Go to the pile</Link>
       </main>

@@ -12,7 +12,8 @@ export function Now({ result, pieces, busy }: { result: DesignResult; pieces: Pi
   useEffect(() => {
     const big = document.querySelector("#result .truss") ?? document.querySelector("#result .need");
     if (!big) return;
-    const seen = new IntersectionObserver(([e]) => setOn(!e!.isIntersecting && e!.boundingClientRect.top < 0));
+    // Everything below the top edge counts as in view, so a long jump down the page is noticed too.
+    const seen = new IntersectionObserver(([e]) => setOn(!e!.isIntersecting), { rootMargin: "0px 0px 100000px 0px" });
     seen.observe(big);
     return () => seen.disconnect();
   }, [result.kind]);

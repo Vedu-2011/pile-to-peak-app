@@ -114,7 +114,6 @@ export function Truss({ shape, pieces, from, print, onUp }: {
       if (landed.includes(false)) frame = requestAnimationFrame(draw); else onUp?.();
     };
     draw(0);
-    frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
   }, [shape, pieces, from, ready, print, onUp]);
 

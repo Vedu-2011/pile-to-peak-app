@@ -140,8 +140,8 @@ export function App({ example }: { example: Example }) {
             <section className="result" id="result" aria-busy={busy} data-up={up || result.kind === "cant"} ref={top} tabIndex={-1} aria-label="Result">
               <div aria-live="polite">
                 {result.kind === "roof" ? (
-                  <p className="need" data-testid="need">
-                    {result.match.newIn < 1e-6 ? <><b>No new wood</b> <span>needed. The pile makes the whole {solvedSpan / 12} ft truss.</span></>
+                  <p className={result.match.newIn < 1e-6 ? "need none" : "need"} data-testid="need">
+                    {result.match.newIn < 1e-6 ? <><b>No new wood</b> <span>needed. The pile makes the whole {solvedSpan / 12}{"\u00a0"}ft truss.</span></>
                       : <><b>{feet(result.match.newIn)} ft</b> <span>of new wood still needed for {aFt(solvedSpan / 12)} truss.{" "}
                         {oldIn ? <strong>Old boards make the other {feet(oldIn)} ft.</strong> : "None of these boards fit it."}</span></>}
                   </p>
@@ -149,10 +149,13 @@ export function App({ example }: { example: Example }) {
               </div>
               {result.kind === "roof" && (
                 <>
+                  {/* While the boards fly, the shapes it chose between. The answer takes this spot when the last one lands. */}
+                  {!up && <p className="trying" aria-hidden="true"><b>{result.tried}</b> <span>roof shapes tried. This one needs the least new wood.</span></p>}
                   <Truss shape={result.shape} pieces={pieces} from={from} onUp={onUp} />
                   <div className="under">
                   <p className="limits" data-testid="limits">{LIMITS}</p>
-                  <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button></div>
+                  <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button>
+                    <button className="plain quiet own" onClick={() => document.getElementById("len")?.focus()}>Use my own boards</button></div>
                   <p className="key"><span className="scale">Idle <span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} /> At its limit</span>
                     Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
                   </div>

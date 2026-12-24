@@ -436,7 +436,7 @@ test("on a small phone nothing scrolls sideways, new pieces keep clear of their 
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
   await go(page).click();
-  const now = page.locator(".now");
+  const now = page.locator(".now > div");
   await expect(now).toBeHidden();
   await page.getByRole("button", { name: /^Take out board A/ }).click();
   await expect(page.getByTestId("need")).toContainText("13.3 ft");
@@ -450,4 +450,17 @@ test("on a small phone nothing scrolls sideways, new pieces keep clear of their 
   await page.mouse.wheel(0, 300);
   await expect(now).toBeVisible();
   await expect(now).toContainText("13.3 ft");
+});
+
+test("no new wood fits the screen at every width", async ({ page }) => {
+  await page.goto("/?span=8&b=A120_B120_C120_D120_E120_F120_G120_H120");
+  await go(page).click();
+  await expect(page.getByTestId("need")).toContainText("No new wood");
+  await expect(page.locator("#result")).toHaveAttribute("data-up", "true");
+  for (const width of [320, 375, 600, 960, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    // The drawing is measured again one frame after a resize.
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${width} px`).toBe(width);
+    expect((await page.getByTestId("need").locator("span").boundingBox())!.width, `${width} px`).toBeGreaterThan(250);
+  }
 });
