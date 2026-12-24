@@ -277,6 +277,26 @@ test("tags never cover each other", async ({ page }) => {
   }
 });
 
+test("the result names the shop boards to buy, and the usual truss next to them", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByLabel("What it saves")).toContainText("11.2 ft or 1.6 ft");
+  await expect(page.getByLabel("What it saves")).toContainText("gets to 2.4 ft");
+  await go(page).click();
+  await expect(page.getByTestId("need")).toContainText(/At the shop, that is one \d+ ft 2x4\./);
+  const shop = page.getByTestId("shop"), tags = await page.locator(".list tr[data-new] th").allInnerTexts();
+  expect(tags.length).toBeGreaterThan(0);
+  for (const tag of tags) await expect(shop.getByRole("listitem").filter({ hasText: tag })).toHaveCount(1);
+  await expect(shop).toContainText(/The usual truss from this pile, cut longest boards first, would take \d+ ft/);
+  await expect(page.getByTestId("kit")).toContainText("At the shop, that is one");
+});
+
+test("results: feet bought, with the best fixed shape beside it and the piles it doesn't help", async ({ page }) => {
+  await page.goto("/results/");
+  const bought = page.getByTestId("bought");
+  for (const v of ["11.2 ft", "8.1 ft", "2.4 ft", "1.6 ft"]) await expect(bought).toContainText(v);
+  await expect(page.getByTestId("bought-kinds").getByText("No real help")).toHaveCount(3);
+});
+
 test("results: three methods together, no-gain piles in plain sight, and a test pile opens", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Results" }).click();

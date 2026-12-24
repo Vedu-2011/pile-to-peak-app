@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_TRIM_IN, MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import { search, warmUp } from "@/lib/search";
+import { shopping } from "@/lib/shopping";
 import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
 import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, PORTLAND_TEN_YEARS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, aSlope, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, roofSlope, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
@@ -9,6 +11,8 @@ import { Foot } from "./Foot";
 import { Now } from "./Now";
 import { HeroTruss, type Example } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
+import { Shop, shopLine } from "./Shop";
+import { IMPACT } from "@/lib/impact";
 import { Truss, type Pose } from "./Truss";
 import { woodColor } from "./wood";
 
@@ -87,6 +91,7 @@ export function App({ example }: { example: Example }) {
   useEffect(() => { if (answered && document.activeElement === document.body) top.current?.focus({ preventScroll: true }); }, [answered]);
 
   const pieces = useMemo(() => (result?.kind === "roof" ? piecesOf(result) : []), [result]);
+  const shop = useMemo(() => (answer?.result.kind === "roof" ? shopping(answer.result, answer.input.boards) : null), [answer]);
   const oldIn = pieces.reduce((sum, p) => sum + (p.boardId ? p.cutIn : 0), 0);
   const heard = useMemo(() => readLengths(typed).inches, [typed]);
   const longest = Math.max(120, ...pile.map((b) => b.lengthIn));
@@ -143,7 +148,7 @@ export function App({ example }: { example: Example }) {
                   <p className={result.match.newIn < 1e-6 ? "need none" : "need"} data-testid="need">
                     {result.match.newIn < 1e-6 ? <><b>No new wood</b> <span>needed. The pile makes the whole {solvedSpan / 12}{"\u00a0"}ft truss.</span></>
                       : <><b>{feet(result.match.newIn)} ft</b> <span>of new wood still needed for {aFt(solvedSpan / 12)} truss.{" "}
-                        {oldIn ? <strong>Old boards make the other {feet(oldIn)} ft.</strong> : "None of these boards fit it."}</span></>}
+                        {oldIn ? <strong>Old boards make the other {feet(oldIn)} ft.</strong> : "None of these boards fit it."}{shop && <> {shopLine(shop)}</>}</span></>}
                   </p>
                 ) : <CantWords result={result} span={solvedSpan} empty={!solvedPile.length} />}
               </div>
@@ -231,8 +236,13 @@ export function App({ example }: { example: Example }) {
               <h2>Cut list for {aSlope(result.shape)} roof ({roofSlope(result.shape).degrees})</h2>
               <CutTable roof={result} pieces={pieces} boards={solvedPile} />
               <p className="trim">Every length has {DEFAULT_TRIM_IN} in added, so you can trim the ends to fit.</p>
+              {shop && <Shop shop={shop} pieces={pieces} />}
             </section>
           )}
+
+          <section className="why" aria-label="What it saves">
+            <p><b>{IMPACT.longest} ft or {IMPACT.app} ft</b> <span>of new 2x4 to buy for one 16 ft truss, starting from ten old boards. The first is the usual truss, cut longest boards first. The second is this app. One good fixed shape, matched well, gets to {IMPACT.fixed} ft. These are averages over 1,000 computer-made piles. <Link href="/results/">From 20 boards up, it saves almost nothing.</Link></span></p>
+          </section>
 
           <section className="why" aria-label="Where old boards come from">
             <p><b>765 old buildings</b> <span>taken apart piece by piece in Portland, Oregon, and more than 4.8 million pounds of lumber kept for reuse. (<a href={PORTLAND_TEN_YEARS}>City of Portland, October 2026</a>) Those boards come in odd lengths. This app is for the small, awkward piles.</span></p>
@@ -240,7 +250,7 @@ export function App({ example }: { example: Example }) {
         </main>
       </div>
       <Foot links={[["/results/", "How 1,000 piles did"], ["/maths/", "One truss by hand"]]} />
-      {result?.kind === "roof" && <PrintKit roof={result} pieces={pieces} boards={solvedPile} />}
+      {result?.kind === "roof" && <PrintKit roof={result} pieces={pieces} boards={solvedPile} shop={shop} />}
     </>
   );
 }

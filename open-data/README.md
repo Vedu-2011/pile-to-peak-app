@@ -19,6 +19,7 @@ Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these p
 | [docs/DATASET.md](docs/DATASET.md) | One page on the main data files and their columns |
 | [docs/AGREEMENT.md](docs/AGREEMENT.md) | The app's engine against a second, separately written program: 200 cases, 0 disagreements |
 | [second-solver/](second-solver/README.md) | Done after the main test: all 288 shapes run through two open-source programs other people wrote, PyNite and anaStruct. Forces match to within a thousandth of a pound. It is not an engineer's review |
+| [impact/](impact/README.md) | Done after the main test: how many feet of whole new boards you would buy, against cutting the usual truss longest boards first |
 | [docs/CREDITS.md](docs/CREDITS.md) | Credits and AI use |
 | `data/` | The piles, the 288 shapes, the force in every piece, one result per pile |
 | `results/` | Averages, 95% intervals and the agreement check |

@@ -1,6 +1,8 @@
 import { DF_L_NO2_2X4 as W, DEFAULT_LOAD, DEFAULT_TRIM_IN } from "@/lib/lumber";
 import type { Board, Roof, Shape } from "@/lib/types";
 import { FAMILY_NAME, LIMITS, ROLE_NAME, atLeast, feet, feetInches, jobInWords, limitInWords, percent, roofSlope, type Piece } from "@/lib/words";
+import type { Shopping } from "@/lib/shopping";
+import { shopLine, ShopCuts } from "./Shop";
 import { Truss } from "./Truss";
 import { woodColor } from "./wood";
 
@@ -39,7 +41,7 @@ function Spot({ shape, barId }: { shape: Shape; barId: string }) {
 }
 
 /** Three printed parts: the cut list, tags for the boards, and a page for the reviewer. */
-export function PrintKit({ roof, pieces, boards }: { roof: Roof; pieces: Piece[]; boards: Board[] }) {
+export function PrintKit({ roof, pieces, boards, shop }: { roof: Roof; pieces: Piece[]; boards: Board[]; shop: Shopping | null }) {
   const old = pieces.filter((p) => p.boardId), fresh = pieces.filter((p) => !p.boardId);
   const span = roof.shape.spanIn / 12, slope = roofSlope(roof.shape);
   return (
@@ -49,6 +51,7 @@ export function PrintKit({ roof, pieces, boards }: { roof: Roof; pieces: Piece[]
         <p className="limits">{LIMITS}</p>
         <Truss shape={roof.shape} pieces={pieces} print />
         <p>Shape: {FAMILY_NAME[roof.shape.family]}, {feetInches(roof.shape.riseIn)} tall. Roof slope: {slope.rise}, so it rises {roof.shape.pitch} in for every 12 in across, {slope.degrees} from level. {fresh.length ? `Dashed pieces are new wood: ${feet(roof.match.newIn)} ft in all (${fresh.map((p) => atLeast(p.cutIn)).join(", ")}).` : "No new wood needed."}</p>
+        {shop && shop.buy.length > 0 && <><p>{shopLine(shop)}</p><ShopCuts shop={shop} pieces={pieces} /></>}
         <CutTable roof={roof} pieces={pieces} boards={boards} tick />
         <p>Every length has {DEFAULT_TRIM_IN} in added to the line between its joints, so the ends can be trimmed to fit.</p>
       </section>

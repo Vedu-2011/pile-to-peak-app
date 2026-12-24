@@ -17,6 +17,7 @@ export interface Shopping {
 
 /** What to buy for this roof, and what the plain way of working would buy for the same pile. */
 export function shopping(roof: Roof, boards: Board[], load: Load = DEFAULT_LOAD, cut: CutRule = DEFAULT_CUT): Shopping | null {
+  // Saw cuts and board lengths as in the study in open-data/impact.
   const buyFor = (fills: Fill[]) => toBuy(fills.filter((f) => f.boardId === null).map((f) => f.cutIn), cut.kerfIn);
   const buy = buyFor(roof.match.fills);
   if (!buy) return null;

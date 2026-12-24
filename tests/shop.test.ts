@@ -57,7 +57,6 @@ describe("what to buy at the shop", () => {
     if (roof.kind !== "roof") throw new Error("must be a roof");
     const s = shopping(roof, boards)!, fresh = piecesOf(roof).filter((p) => !p.boardId);
     expect(shopNames(s.buy, fresh).flatMap((b) => b.tags).sort()).toEqual(fresh.map((p) => p.tag).sort());
-    console.log(JSON.stringify(s), shopWords(s.buy));
     expect(s.buyFt * 12).toBeGreaterThanOrEqual(roof.match.newIn);
   });
 });

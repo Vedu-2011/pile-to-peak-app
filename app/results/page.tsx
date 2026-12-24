@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bar } from "@/components/Bar";
 import { Foot } from "@/components/Foot";
 import { MAIN, METHODS, TWO_PILES, TYPES, ft2, gainWords, pileLink, range } from "@/lib/results";
+import { BOUGHT, BOUGHT_10, CARBON, IMPACT, WAYS, ft1 } from "@/lib/impact";
 import { LIMITS, PORTLAND_TEN_YEARS } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Results: Pile to Peak" };
@@ -51,12 +52,35 @@ export default function Results() {
     <div className="page">
       <Bar here="/results/" />
       <main className="results">
-        <h1>Small piles save about a foot of new wood. <span>Big piles save almost nothing.</span></h1>
-        <p className="lead">That is against the toughest rival I could set: the best fixed shape, used on every pile. I ran {MAIN.piles.toLocaleString("en-US")} computer-made piles of each kind through three methods.</p>
+        <h1>Ten old boards: buy {IMPACT.app}{"\u00a0"}ft of new wood, not {IMPACT.longest}. <span>Big piles save almost nothing.</span></h1>
+        <p className="lead">I ran {MAIN.piles.toLocaleString("en-US")} computer-made piles of each kind. The {IMPACT.longest} ft is the usual truss, cut longest boards first. One good fixed shape, the toughest rival I could set, gets to {IMPACT.fixed} ft. Against that, the app saves about a foot at most.</p>
+
+        <section aria-labelledby="shop">
+          <h2 id="shop">What you would buy at the shop</h2>
+          <p>Average feet of whole new 2x4s for one 16 ft truss, from ten old boards of 2 to 10 ft. Made all from new boards, it takes {BOUGHT_10.ways.allNew.bought_ft} ft.</p>
+          <ul className="planks" data-testid="bought">
+            {WAYS.map((w) => (
+              <li key={w.key}>
+                <div><h3>{w.name}</h3><p>{w.how}</p></div>
+                <p className="amount"><b>{ft1(BOUGHT_10.ways[w.key].bought_ft)} ft</b> <span>likely {BOUGHT_10.ways[w.key].bought_ci.map(ft1).join(" to ")}</span></p>
+                <span className="fresh" style={wide(BOUGHT_10.ways[w.key].bought_ft, BOUGHT_10.ways.longest.bought_ft)} />
+              </li>
+            ))}
+          </ul>
+          <p className="lead"><b>That is {Math.round(BOUGHT_10.app_against.longest.saves_share * 100)}% less than longest boards first.</b> Most of it comes from a better shape and better matching. Letting each pile pick adds the last {ft1(BOUGHT_10.app_against.fixed.saves_ft)} ft, and on {BOUGHT_10.app_against.fixed.piles_same} of the 1,000 piles it adds nothing.</p>
+          <div className="scroll bykind" tabIndex={0} role="region" aria-label="Feet bought for every kind of pile"><table className="cuts" data-testid="bought-kinds">
+            <thead><tr><th scope="col">Old boards</th><th scope="col">Longest first</th><th scope="col">Best fixed shape</th><th scope="col">This app</th><th scope="col">Saved on the middle 8 of 10 piles</th></tr></thead>
+            <tbody>{BOUGHT.map((t) => { const [lo, hi] = t.app_against.longest.saves_middle_80; return (
+              <tr key={t.key}><td>{t.boards} of {t.lengths_ft[0]} to {t.lengths_ft[1]} ft</td><td>{ft1(t.ways.longest.bought_ft)}</td><td>{ft1(t.ways.fixed.bought_ft)}</td><td>{ft1(t.ways.app.bought_ft)}</td>
+                <td>{t.real_help_against_longest_first ? hi ? `${lo} to ${hi} ft` : "0 ft" : "No real help"}</td></tr>); })}</tbody>
+          </table></div>
+          <p>The last column is against longest first. I call a saving under half a foot “no real help”. With 20 boards or more, or boards of 6 to 9 ft, the plain way already buys next to nothing. With 4 boards you still buy {ft1(BOUGHT[0]!.ways.app.bought_ft)} ft, because the pile is too small.</p>
+          <p>In carbon it is small. Making the {ft1(BOUGHT_10.app_against.longest.saves_ft)} ft saved on one truss gives off about {CARBON.n10_saved_kg.toFixed(1)} kg of CO2e, using the <a href={CARBON.source}>2020 average for North American softwood lumber</a> ({CARBON.kg_co2e_per_m3} kg per cubic metre). That leaves out hauling, metal plates and taking the old building apart.</p>
+        </section>
 
         <section aria-labelledby="three">
-          <h2 id="three">Ten old boards, one 16 ft truss</h2>
-          <p>Average new 2x4 you would still need. Shorter is better.</p>
+          <h2 id="three">The same ten boards, counted by the piece</h2>
+          <p>This was my first test. It counts only the new pieces, not the offcuts of the boards they come from. The normal plan here takes the first old board that fits.</p>
           <ul className="planks" data-testid="three">
             {METHODS.map((m) => (
               <li key={m.key} data-method={m.share}>
@@ -123,6 +147,18 @@ export default function Results() {
           </table></div>
         </section>
 
+        <section aria-labelledby="others">
+          <h2 id="others">Next to other people’s work</h2>
+          <p>Designing from old parts is an active field, and these studies go further than this app.</p>
+          <ul className="notes">
+            <li><a href="https://infoscience.epfl.ch/record/255199">Brütting and others, 2019</a>, designed a train station roof from the steel of old power-line pylons, moving the joints to suit the parts. They found up to 63% less environmental impact than a new design.</li>
+            <li><a href="https://doi.org/10.3389/fbuil.2020.00057">Brütting and others, 2020</a>, choose which old steel parts to use and how to cut them, with a proof that the answer is the best one. They found up to 35% less greenhouse gas.</li>
+            <li><a href="https://doi.org/10.1088/2634-4505/ae7f4a">Mutale, Hingorani and Köhler, 2026</a>, design whole timber roofs from old stock under the European code. As the stock shrinks, their roofs get heavier. Their runs took one to six hours.</li>
+            <li><a href="https://research.fs.usda.gov/treesearch/37173">Bergman and others, 2010</a>, measured that making new framing lumber takes about 11 times the energy of recovering old lumber.</li>
+          </ul>
+          <p>Mine is much smaller: one 2x4 truss, 288 shapes, lengths only. What it adds is that anyone can type in a pile and get a cut list in the browser.</p>
+        </section>
+
         <section aria-labelledby="old">
           <h2 id="old">Where old boards come from</h2>
           <p>Portland, Oregon has had 765 old buildings taken apart piece by piece under its home program, and kept more than 4.8 million pounds of lumber for reuse. An average house gave about 2,656 board feet. (<a href={PORTLAND_TEN_YEARS}>City of Portland, October 2026</a>)</p>
@@ -134,10 +170,10 @@ export default function Results() {
           <ul className="notes">
             <li>The piles are computer-made. I don’t know of a public list of real ones, so a real yard could save more or less.</li>
             <li>The pile can never lose to the best fixed shape, because it is allowed to pick that same shape. Only the size of the saving is news.</li>
-            <li>I count new wood by the piece. Shops sell whole boards, so a real shopping trip is lumpier.</li>
+            <li>Feet bought are for one truss, with shop boards of 8, 10, 12, 14 and 16 ft. A whole roof would use up the offcuts, so the gap would shrink. The fixed shape and the app may also pick a flatter roof than the usual truss.</li>
             <li>One old board may be cut into two pieces. With no cutting at all, the three methods need {ft2(uncut.normal_plan_ft)}, {ft2(uncut.best_fixed_ft)} and {ft2(uncut.pile_picks_ft)} ft.</li>
             <li>“Likely” is a 95% interval from redrawing the piles 10,000 times.</li>
-            <li>Two separately written programs worked out these three methods for every pile and agreed. They share the same rules, so a wrong rule would not show.</li>
+            <li>Two separately written programs worked out every method for every pile and agreed. They share the same rules, so a wrong rule would not show.</li>
           </ul>
           <p className="limits">{LIMITS}</p>
         </section>
