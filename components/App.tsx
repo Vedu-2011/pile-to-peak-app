@@ -204,7 +204,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                   <>
                     <Truss shape={result.shape} pieces={pieces} from={from} play={play} onUp={onUp} />
                     <p className="key"><span className="scale">Idle <span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} /> At its limit</span>
-                      Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
+                      The darker an old board, the harder it works. {pieces.reduce((top, p) => (p.check.use > top.check.use ? p : top)).tag} works hardest, at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
                     <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button>
                       <button className="plain quiet" onClick={() => document.getElementById("len")?.focus()}>Use my own boards</button></div>
                     <p className="limits" data-testid="limits">{LIMITS}</p>
