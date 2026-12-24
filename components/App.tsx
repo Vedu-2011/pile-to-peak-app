@@ -101,7 +101,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   const solvedPile = answer?.input.boards ?? pile, solvedSpan = answer?.input.spanIn ?? span;
   const pieces = useMemo(() => (result?.kind === "roof" ? piecesOf(result) : []), [result]);
   // Mirror-image roofs have twins that work equally hard, so name them all.
-  const hardest = result?.kind === "roof" ? pieces.filter((p) => Math.round(p.check.use * 100) === Math.round(result.check.maxUse * 100)).map((p) => p.tag) : [];
+  const hardest = result?.kind === "roof" ? pieces.filter((p) => Math.round(p.check.use * 100) === Math.round(result.check.maxUse * 100)).map((p) => p.tag).sort() : [];
   const shop = useMemo(() => (answer?.result.kind === "roof" ? shopping(answer.result, answer.input.boards) : null), [answer]);
   const oldIn = pieces.reduce((sum, p) => sum + (p.boardId ? p.cutIn : 0), 0);
   const heroPieces = useMemo(() => piecesOf(example), [example]);
