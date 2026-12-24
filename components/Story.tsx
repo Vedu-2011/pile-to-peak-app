@@ -35,7 +35,7 @@ function Tape() {
       <rect x="14" y="216" width="360" height="12" fill="#5b2a10" opacity=".85" />
       <path d="M14 118h372v30H14z" fill="#ffd23f" /><path d="M10 114h6v50h-6z" fill="#8fa3b3" />
       <path d={Array.from({ length: 31 }, (_, i) => `M${14 + i * inch} 148v${i % 6 === 0 ? -14 : -7}`).join("")} stroke="#17324a" strokeWidth="1.6" />
-      <g fontWeight="800" fontSize="17" fill="#17324a" textAnchor="middle"><text x="86" y="133">6</text><text x="158" y="133" fill="#c2330c">1 ft</text><text x="230" y="133">6</text><text x="302" y="133" fill="#c2330c">2 ft</text></g>
+      <g fontWeight="800" fontSize="17" fill="#17324a" textAnchor="middle"><text x="86" y="133">6</text><text x="158" y="133" fill="#c2330c">1 ft</text><text x="230" y="133">6</text><text x="281" y="133" fill="#c2330c">2 ft</text></g>
       <g transform="translate(300 26)"><rect width="96" height="96" rx="14" fill="#c2330c" /><rect y="86" width="96" height="36" rx="6" fill="#9d2707" /><circle cx="48" cy="46" r="29" fill="#fff" /><text x="48" y="54" textAnchor="middle" fontSize="23" fontWeight="800" fill="#17324a">2’ 6”</text></g>
     </svg>
   );
@@ -63,8 +63,8 @@ function Cut({ roof }: { roof: Roof }) {
 
 export function Steps({ roof }: { roof: Roof }) {
   return (
-    <section className="wrap steps" aria-labelledby="how">
-      <h2 id="how">How a pile becomes a roof</h2>
+    <section className="wrap steps" aria-labelledby="steps">
+      <h2 id="steps">How a pile becomes a roof</h2>
       <ol>
         <li><Tape /><h3>Measure your boards</h3><p>Any lengths from 6 in to 20 ft. Type them in, or start with the example.</p></li>
         <li><Shapes picked={roof.shape} /><h3>It tries {roof.tried} roof shapes</h3><p>Each one has to hold its load on paper. The one that needs the least new wood wins.</p></li>
