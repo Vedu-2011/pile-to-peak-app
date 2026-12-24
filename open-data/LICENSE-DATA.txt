@@ -1,4 +1,5 @@
-Everything in data/, results/ and docs/ is licensed under
+Everything in data/, results/ and docs/, and the results and page in
+second-solver/ (not its scripts), is licensed under
 Creative Commons Attribution 4.0 International (CC BY 4.0).
 
 Full text: https://creativecommons.org/licenses/by/4.0/legalcode

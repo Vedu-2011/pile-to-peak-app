@@ -25,7 +25,7 @@ const CHANGED = {
   ],
   "second-solver/README.md": [
     "2. **A piece that carries nothing gets a random \"Closest limit\" on the printed page.** To repeat: print a plain king post. The middle post says \"pulling\" or \"pushing or bowing\" at 0%, from rounding dust. \"Pushing\" shows in 17 of the 78 cases.",
-    "2. **A piece that carries nothing gets a random \"Closest limit\" on the printed page.** To repeat: print a plain king post. The middle post says \"pulling\" or \"pushing or bowing\" at 0%, from rounding dust. \"Pushing\" shows in 17 of the 78 cases.\n\n**Note, added later on Dec 23, 2026:** both gaps are fixed in the app code in this repo. `8½` is read as 8 1/2 ft, and a piece that carries nothing says \"none\". The files here were made before that, from commit 852708e, so `edges.json` still shows the old answers for `8½`.",
+    "2. **A piece that carries nothing gets a random \"Closest limit\" on the printed page.** To repeat: print a plain king post. The middle post says \"pulling\" or \"pushing or bowing\" at 0%, from rounding dust. \"Pushing\" shows in 17 of the 78 cases.\n\n**Note, added later on Dec 23, 2026:** both gaps are fixed in the app code in this repo. `8½` is read as 8 1/2 ft, and a piece that carries nothing says \"none\". The files here were made before that, from commit 852708e, so `edges.json` still shows the old answers for `8½` and for `8 ft, 3 in`, which the app now asks about: one board or two?",
   ],
 };
 const sha = (b) => createHash("sha256").update(b).digest("hex");

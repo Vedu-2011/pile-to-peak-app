@@ -27,7 +27,7 @@ Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these p
 
 Commands to make it all again are at the bottom of [docs/DATASET.md](docs/DATASET.md). Run them from this folder. Large working files (`results/parts/`) are left out; the scripts make them again.
 
-The PyNite and anaStruct check has its own commands, at the bottom of [its page](second-solver/README.md). Run those from inside `second-solver/`, with `APP=../..`. They write over the result files there. `edges.json` will always differ a little, because it holds the run time, and because the app now reads `8½`.
+The PyNite and anaStruct check has its own commands, at the bottom of [its page](second-solver/README.md). Run those from inside `second-solver/`, with `APP=../..`. They write over the result files there. `edges.json` will always differ a little, because it holds the run time, and because the app now reads `8½` and asks about `8 ft, 3 in`.
 
 ## Are these the original files?
 They are copied from my benchmark repo. `node open-data/copies.mjs`, run from the top of this repo, checks each file against the SHA-256 list in `COPIES.json`. Three changes were made on purpose: the licence line in `docs/DATASET.md`, a dated note at the bottom of `docs/PREREG.md`, and a dated note in `second-solver/README.md`. The plan itself is unchanged.

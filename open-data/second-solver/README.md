@@ -70,7 +70,7 @@ In 19 of these piles the app's inside reason is `pile-too-short` though some pas
 1. **`8½`, `8 ½ in` and `7 ft 6¾ in` are refused.** To repeat: type `8½` as a board. The app says it can't read it. `8 1/2` works.
 2. **A piece that carries nothing gets a random "Closest limit" on the printed page.** To repeat: print a plain king post. The middle post says "pulling" or "pushing or bowing" at 0%, from rounding dust. "Pushing" shows in 17 of the 78 cases.
 
-**Note, added later on Dec 23, 2026:** both gaps are fixed in the app code in this repo. `8½` is read as 8 1/2 ft, and a piece that carries nothing says "none". The files here were made before that, from commit 852708e, so `edges.json` still shows the old answers for `8½`.
+**Note, added later on Dec 23, 2026:** both gaps are fixed in the app code in this repo. `8½` is read as 8 1/2 ft, and a piece that carries nothing says "none". The files here were made before that, from commit 852708e, so `edges.json` still shows the old answers for `8½` and for `8 ft, 3 in`, which the app now asks about: one board or two?
 
 Good to know: `8,5` is read as two boards (8 ft and 5 ft), and `11 1/2` as 11.5 ft.
 
