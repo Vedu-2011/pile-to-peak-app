@@ -69,6 +69,16 @@ li[data-idle="true"] .board { background: #ffffff80; color: var(--ink); box-shad
 .need p + p { margin-top: 14px; }
 .need[data-testid="cant"] b { font-size: clamp(44px, 11.4vw, 128px); line-height: 0.88; white-space: normal; text-wrap: balance; }
 .slope { white-space: nowrap; }
+[data-up="false"] .need, [data-up="false"] .key { opacity: 0; }
+.trim { margin-top: 12px; }
+/* On a phone the roof is off the screen while its pile is edited, so a small one follows along. */
+.now { position: sticky; top: 0; z-index: 4; height: 0; }
+.now[data-on="false"] { visibility: hidden; }
+.now div { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; margin: 0 -16px; padding: 0 16px; background: var(--ink); color: #fff; }
+.now p { font-weight: 700; line-height: 1.15; }
+.now b { display: block; font: 900 32px/1 var(--display); }
+.now svg { height: 52px; max-width: 52%; }
+.now[data-busy="true"] div { color: #ffffffa0; }
 .missing { margin-top: 18px; }
 .missing h3 { font: 800 24px/1.1 var(--display); }
 .missing ul { list-style: none; display: grid; gap: 8px; margin-top: 10px; }
@@ -179,8 +189,8 @@ h3 { margin: 0; font: 800 24px/1.1 var(--display); }
   .bar nav { gap: 14px; font-size: 16px; }
   .list .cuts, .list .cuts tbody { display: block; }
   .list thead { position: absolute; clip-path: inset(50%); }
-  .list .cuts tr { display: grid; grid-template-columns: 78px 1fr auto; gap: 2px 8px; padding: 12px; }
-  .list .cuts th, .list .cuts td { padding: 0; }
+  .list .cuts tr { display: grid; grid-template-columns: 88px 1fr auto; gap: 2px 8px; padding: 12px; }
+  .list .cuts.saw th, .list .cuts.saw td { padding: 0; }
   .list .cuts tbody th { grid-row: span 3; }
   .list .cuts tr[data-new] th { font-size: 26px; }
   .list .cuts td:nth-child(3), .list .cuts td:nth-child(4) { grid-column: 2 / -1; }
@@ -218,6 +228,7 @@ h3 { margin: 0; font: 800 24px/1.1 var(--display); }
   .under .acts { order: 3; margin: 0; }
   .side { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 72px; align-items: start; }
   .yours { margin-top: 0; }
+  .now { display: none; }
   .side, .list { margin-top: 56px; }
   .foot nav { flex-direction: row; justify-content: center; }
   /* Headings on the left, what they say on the right. */
@@ -233,7 +244,7 @@ h3 { margin: 0; font: 800 24px/1.1 var(--display); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .result[aria-busy="true"] > * { opacity: 1; } }
 
-@media (max-width: 350px) { .bar .name { font-size: 20px; } .bar nav { gap: 10px; font-size: 15px; } .go { font-size: 17px; padding: 12px; } }
+@media (max-width: 350px) { .list .cuts tr { grid-template-columns: 68px 1fr auto; } .list .cuts tr[data-new] th { font-size: 22px; } .list .saw td:nth-child(2) { font-size: 26px; } .bar .name { font-size: 20px; } .bar nav { gap: 10px; font-size: 15px; } .go { font-size: 17px; padding: 12px; } }
 
 @media print {
   @page { margin: 14mm; }

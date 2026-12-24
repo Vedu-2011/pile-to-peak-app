@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { DEFAULT_TRIM_IN, MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import { search, warmUp } from "@/lib/search";
 import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
 import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, PORTLAND_TEN_YEARS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, aSlope, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, roofSlope, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
 import { Foot } from "./Foot";
+import { Now } from "./Now";
 import { HeroTruss, type Example } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
 import { Truss, type Pose } from "./Truss";
@@ -40,6 +41,9 @@ export function App({ example }: { example: Example }) {
   const [answer, setAnswer] = useState<{ input: DesignInput; result: DesignResult } | null>(null);
   const [note, setNote] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
+  // The first answer is read out once the roof is standing. Later changes show theirs at once.
+  const [up, setUp] = useState(false);
+  const onUp = useCallback(() => setUp(true), []);
   const top = useRef<HTMLElement>(null);
   const bars = useRef(new Map<string, HTMLElement>());
   const used = useRef(new Set<string>());
@@ -133,7 +137,7 @@ export function App({ example }: { example: Example }) {
           </div>
 
           {result && (
-            <section className="result" id="result" aria-busy={busy} ref={top} tabIndex={-1} aria-label="Result">
+            <section className="result" id="result" aria-busy={busy} data-up={up || result.kind === "cant"} ref={top} tabIndex={-1} aria-label="Result">
               <div aria-live="polite">
                 {result.kind === "roof" ? (
                   <p className="need" data-testid="need">
@@ -145,12 +149,12 @@ export function App({ example }: { example: Example }) {
               </div>
               {result.kind === "roof" && (
                 <>
-                  <Truss shape={result.shape} pieces={pieces} from={from} />
+                  <Truss shape={result.shape} pieces={pieces} from={from} onUp={onUp} />
                   <div className="under">
                   <p className="limits" data-testid="limits">{LIMITS}</p>
                   <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button></div>
                   <p className="key"><span className="scale">Idle <span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} /> At its limit</span>
-                    Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), picked from {result.tried} I tried.</p>
+                    Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
                   </div>
                 </>
               )}
@@ -163,6 +167,7 @@ export function App({ example }: { example: Example }) {
           )}
 
           <div className="side">
+          {result && <Now result={result} pieces={pieces} busy={busy} />}
           <section className="pile" aria-label="The pile">
             <h2>{mine ? "Your pile" : "An example pile"}{result?.kind === "roof" && <small>{!mine && span === EXAMPLE_SPAN_IN ? EXAMPLE_HINT : "Take a board out and I’ll pick again."}</small>}</h2>
             {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
@@ -222,6 +227,7 @@ export function App({ example }: { example: Example }) {
             <section className="list" aria-label="Cut list">
               <h2>Cut list for {aSlope(result.shape)} roof ({roofSlope(result.shape).degrees})</h2>
               <CutTable roof={result} pieces={pieces} boards={solvedPile} />
+              <p className="trim">Every length has {DEFAULT_TRIM_IN} in added, so you can trim the ends to fit.</p>
             </section>
           )}
 
@@ -240,8 +246,8 @@ function CantWords({ result, span, empty }: { result: Cant; span: number; empty:
   const [first, ...rest] = result.missing;
   return (
     <div className="need" data-testid="cant">
-      <p><b>This pile can’t make {aFt(span / 12)} truss.</b></p>
-      {first ? <><p>{empty ? "There are no boards in it yet. " : result.reason === "pile-too-short" ? "The roof that needs the least wood would use none of these boards. " : ""}
+      <p><b>{empty ? "No boards in the pile yet." : <>This pile can’t make {aFt(span / 12)} truss.</>}</b></p>
+      {first ? <><p>{empty ? `This is what ${aFt(span / 12)} truss needs. ` : result.reason === "pile-too-short" ? "The roof that needs the least wood would use none of these boards. " : ""}
         {rest.length ? "Find these, or longer." : "Find this one, or longer."}</p>
         <div className="missing"><h3>{rest.length ? "Missing boards: " : "Missing board: "}</h3><ul>{result.missing.map((m) => <li key={m.barId} style={{ width: `${Math.min(100, (m.cutIn / MISSING_FULL_IN) * 100)}%` }}>{atLeast(m.cutIn)}</li>)}</ul></div></>
         : <p>None of the {result.tried} shapes I tried holds up in 2x4s at this width.</p>}

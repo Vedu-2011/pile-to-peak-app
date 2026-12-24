@@ -7,7 +7,7 @@ import { grain, woodColor } from "./wood";
 export interface Pose { x: number; y: number; len: number; thick: number; turn: number }
 
 const PAD = 14;
-const MOVE_MS = 700, LAG_MS = 90;
+const MOVE_MS = 650, LAG_MS = 70;
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 /** The order a truss goes up in: the tie, the insides, the roof edges, and new wood last. */
 const TURN = { bottom: 0, web: 1, top: 2 } as const;
@@ -48,8 +48,10 @@ function placeTags(poses: Pose[], pieces: Piece[], size: "tiny" | "short" | "lon
 const place = (p: Pose) => `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${p.turn.toFixed(2)})`;
 
 /** The truss, drawn to scale. `from` gives each piece its place in the pile, so it can fly up from there. */
-export function Truss({ shape, pieces, from, print }: {
+export function Truss({ shape, pieces, from, print, onUp }: {
   shape: Shape; pieces: Piece[]; from?: RefObject<((p: Piece, svg: SVGSVGElement) => Pose | null) | null>; print?: boolean;
+  /** Called once every piece is in its place. */
+  onUp?: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -79,7 +81,8 @@ export function Truss({ shape, pieces, from, print }: {
   const ready = !!view;
 
   useLayoutEffect(() => {
-    if (print || !ready || !svg.current || !from?.current || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (print || !ready || !svg.current || !from?.current) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { onUp?.(); return; }
     const start = pieces.map((p) => last.current.get(p.tag) ?? (p.boardId ? from.current!(p, svg.current!) : null));
     const rank = (i: number) => (pieces[i]!.boardId ? TURN[shape.bars[i]!.role] : 3);
     const turn = pieces.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b).reduce<number[]>((all, i, n) => { all[i] = n; return all; }, []);
@@ -108,12 +111,12 @@ export function Truss({ shape, pieces, from, print }: {
         if (tags.current[i]) tags.current[i]!.style.visibility = landed[i] ? "" : "hidden";
       });
       dots.current.forEach((d, j) => { if (d) d.style.visibility = shape.bars.every((b, i) => landed[i] || (b.a !== j && b.b !== j)) ? "" : "hidden"; });
-      if (landed.includes(false)) frame = requestAnimationFrame(draw);
+      if (landed.includes(false)) frame = requestAnimationFrame(draw); else onUp?.();
     };
     draw(0);
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [shape, pieces, from, ready, print]);
+  }, [shape, pieces, from, ready, print, onUp]);
 
   const spanFt = shape.spanIn / 12;
   return (

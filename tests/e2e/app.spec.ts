@@ -419,3 +419,35 @@ test("a pile that needs no new wood says so on the printed list", async ({ page 
   await expect(page.getByTestId("kit")).toContainText("No new wood needed.");
   await expect(page.getByTestId("kit")).not.toContainText("Dashed");
 });
+
+test("the answer is read out once the roof is standing, and a change shows its own at once", async ({ page }) => {
+  await page.goto("/");
+  await go(page).click();
+  const need = page.getByTestId("need");
+  await expect(page.locator("#result")).toHaveAttribute("data-up", "true");
+  await expect(need).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: /^Take out board A/ }).click();
+  await expect(need).toContainText("13.3 ft");
+  await expect(need).toHaveCSS("opacity", "1");
+});
+
+test("on a small phone nothing scrolls sideways, new pieces keep clear of their lengths, and the roof follows the pile", async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 960, "phones only");
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await go(page).click();
+  const now = page.locator(".now");
+  await expect(now).toBeHidden();
+  await page.getByRole("button", { name: /^Take out board A/ }).click();
+  await expect(page.getByTestId("need")).toContainText("13.3 ft");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const gaps = await page.locator(".list tbody tr").evaluateAll((rows) => rows.map((r) => {
+    const edge = (el: Element) => { const g = document.createRange(); g.selectNodeContents(el); return g.getBoundingClientRect(); };
+    return edge(r.children[1]!).left - edge(r.children[0]!).right;
+  }));
+  expect(Math.min(...gaps)).toBeGreaterThan(6);
+  await page.getByLabel(/Lengths of your old/).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 300);
+  await expect(now).toBeVisible();
+  await expect(now).toContainText("13.3 ft");
+});
