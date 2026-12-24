@@ -19,9 +19,9 @@ describe("words", () => {
     expect(readLengths("3-4, 1/0, ft, 6 in 6 in").bad).toEqual(["3-4", "1/0", "ft", "6 in 6 in"]);
   });
   it("reads the fraction signs phones put in, and never runs them into the next digit", () => {
-    expect(readLengths(`8½, 8 ½ in, 7 ft 6¾ in, 7' 6¼", 6⅛ in, 6⅜in, 6⅝", 6⅞ in, ½ ft, 3'-4½"`))
-      .toEqual({ inches: [102, 8.5, 90.75, 90.25, 6.125, 6.375, 6.625, 6.875, 6, 40.5], bad: [] });
-    expect(readLengths("5½8, 8½½, -½, 8⅓, ½/2").bad).toEqual(["5½8", "8½½", "-½", "8⅓", "½/2"]);
+    expect(readLengths(`8½, 8 ½ in, 7 ft 6¾ in, 7' 6¼", 6⅛ in, 6⅜in, 6⅝", 6⅞ in, ½ ft, 3'-4½", 8-½`))
+      .toEqual({ inches: [102, 8.5, 90.75, 90.25, 6.125, 6.375, 6.625, 6.875, 6, 40.5, 102], bad: [] });
+    expect(readLengths("5½8, 8½½, -½, 8⅓, ½/2, 8.5½, 8.5 1/2").bad).toEqual(["5½8", "8½½", "-½", "8⅓", "½/2", "8.5½", "8.5 1/2"]);
     expect(whyNot("96½")).toBe("“96½” means 96½ feet here. For inches, write 96½ in.");
   });
   it("a piece that carries nothing is close to no limit", () => {

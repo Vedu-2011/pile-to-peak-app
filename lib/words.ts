@@ -25,7 +25,8 @@ export const MIN_BOARD_IN = 6;
 export const MAX_BOARD_IN = 240;
 export const MAX_BOARDS = 26;
 
-const NUM = String.raw`(\d+(?:\.\d*)?(?:[ -]\d+\/\d+)?|\.\d+|\d+\/\d+)`;
+// A decimal and a fraction together, like 8.5 1/2, is a typing slip, not 9.
+const NUM = String.raw`(\d+[ -]\d+\/\d+|\d+(?:\.\d*)?|\.\d+|\d+\/\d+)`;
 const BARE = new RegExp(`^${NUM}$`);
 const FEET_INCHES = new RegExp(String.raw`^(?:${NUM}\s*(?:feet|foot|ft\.?|')\s*-?\s*)?(?:${NUM}\s*(?:inches|inch|in\.?|"|'')?)?$`);
 
@@ -42,7 +43,7 @@ function amount(t = "0"): number {
 const SIGNS: Record<string, string> = { "½": "1/2", "¼": "1/4", "¾": "3/4", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8" };
 
 /** Phones turn 1/2 into ½. The spaces keep it apart from the digits beside it. */
-const tidy = (raw: string) => raw.toLowerCase().replace(/[½¼¾⅛⅜⅝⅞]/g, (c) => ` ${SIGNS[c]} `).replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ").trim();
+const tidy = (raw: string) => raw.toLowerCase().replace(/(?:(?<=\d)-)?([½¼¾⅛⅜⅝⅞])/g, (_, c: string) => ` ${SIGNS[c]} `).replace(/[’′]/g, "'").replace(/[”″]/g, '"').replace(/\s+/g, " ").trim();
 
 /** Inches, or null when it isn't a length at all. */
 function toInches(raw: string): { v: number; bare: boolean; extra: number } | null {

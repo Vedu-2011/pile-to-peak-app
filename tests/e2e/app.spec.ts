@@ -22,10 +22,16 @@ test("page load to a finished truss in under 10 seconds, one tap", async ({ page
   expect(ms).toBeLessThan(10_000);
 });
 
-test("a tap before the page's code has loaded still builds the roof, once", async ({ page }) => {
+// Holds back all the page's code until the returned function is called.
+async function holdCode(page: Page) {
   let open = () => {};
   const gate = new Promise<void>((r) => { open = r; });
   await page.route("**/*.js", async (route) => { await gate; await route.continue(); });
+  return () => open();
+}
+
+test("a tap before the page's code has loaded still builds the roof, and only that once", async ({ page }) => {
+  const open = await holdCode(page);
   await page.goto("/", { waitUntil: "commit" });
   await go(page).click();
   await page.waitForTimeout(500);
@@ -43,9 +49,10 @@ test("a tap before the page's code has loaded still builds the roof, once", asyn
 });
 
 test("an early tap on a shared pile builds that pile", async ({ page }) => {
-  await page.route("**/*.js", async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  const open = await holdCode(page);
   await page.goto("/?span=12&b=A96_B80", { waitUntil: "commit" });
   await go(page).click();
+  open();
   await expect(page.getByTestId("need")).toContainText("12 ft truss");
   await expect(page.locator(".pile li")).toHaveCount(2);
 });
