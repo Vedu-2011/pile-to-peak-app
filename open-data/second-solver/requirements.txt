@@ -1,0 +1,2 @@
+PyNiteFEA==3.3.0
+anastruct==1.7.1

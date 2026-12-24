@@ -177,6 +177,33 @@ test("typing a pile: reads it back, takes a pasted list, and explains each mista
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
 });
 
+test("8 ft, 6 in is asked about, and both ways it offers work", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Empty the pile" }).click();
+  const box = page.getByLabel(/Lengths of your old/), note = page.locator("#note"), boards = page.locator(".pile li .len");
+  await box.fill("8 ft, 6 in");
+  await expect(page.locator("#read")).toHaveText("");
+  await box.press("Enter");
+  await expect(note).toHaveText("“8 ft, 6 in” could be one board or two. For one board, write 8 ft 6 in. For two, write 8 ft; 6 in.");
+  await expect(box).toHaveValue("8 ft, 6 in");
+  await expect(boards).toHaveCount(0);
+  await box.fill("8 ft 6 in");
+  await box.press("Enter");
+  await expect(boards).toHaveText(["8 ft 6 in"]);
+  await box.fill("8 ft; 6 in");
+  await box.press("Enter");
+  await expect(boards).toHaveText(["8 ft 6 in", "8 ft", "6 in"]);
+});
+
+test("an 8 ft truss, with and without an answer", async ({ page }) => {
+  await page.goto("/?span=8&b=A48");
+  await go(page).click();
+  await expect(page.getByTestId("need")).toContainText("needed for an 8 ft truss");
+  await page.goto("/?span=8&b=A12");
+  await go(page).click();
+  await expect(page.getByTestId("cant")).toContainText("This pile can’t make an 8 ft truss.");
+});
+
 test("the keyboard stays in place when boards go out and back", async ({ page }) => {
   await page.goto("/");
   await go(page).click();

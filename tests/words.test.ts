@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards, atLeast, feetInches, limitInWords, piecesOf, readLengths, whyNot } from "../lib/words";
+import { MAX_SPAN_IN, MIN_SPAN_IN } from "../lib/lumber";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, aFt, addBoards, atLeast, feetInches, limitInWords, piecesOf, readLengths, whyNot } from "../lib/words";
 
 describe("words", () => {
   it("lengths", () => {
@@ -10,6 +11,11 @@ describe("words", () => {
     expect(feetInches(53.67)).toBe("4 ft 5 5/8 in");
     expect(feetInches(12.5)).toBe("1 ft 1/2 in");
     expect(atLeast(98.2)).toBe("8 ft 3 in");
+  });
+  it("an 8 ft, a 16 ft: every width in the menu", () => {
+    const an = Array.from({ length: (MAX_SPAN_IN - MIN_SPAN_IN) / 12 + 1 }, (_, i) => aFt(MIN_SPAN_IN / 12 + i)).filter((t) => t.startsWith("an "));
+    expect(an).toEqual(["an 8 ft", "an 11 ft", "an 18 ft"]);
+    expect(aFt(16)).toBe("a 16 ft");
   });
   it("reads what people type", () => {
     expect(readLengths(`8, 6.5, 3 ft 4 in, 3'4", 40 in, 5 ft`)).toEqual({ inches: [96, 78, 40, 40, 40, 60], bad: [] });
@@ -51,6 +57,30 @@ describe("words", () => {
     expect(whyNot("1,200")).toContain("space after each comma");
     expect(readLengths("8/6, 8/2, 8 6/1, 8 3/2")).toEqual({ inches: [], bad: ["8/6", "8/2", "8 6/1", "8 3/2"] });
     expect(whyNot("8/6")).toContain("can’t read");
+  });
+  it("asks when feet, a comma and inches could be one board or two", () => {
+    for (const t of ["8 ft, 6 in", "8 foot, 6 inches", `8', 6"`, `8’,6”`, "8ft,6in", "8 ft , 6 in.", "8 FT, 6 IN", "8 ft, 6-½ in", "8 ft, 6 1/2 in", "8½ ft, 6 in", "8 ft, 4 in", "8 ft, 11.9 in"])
+      expect(readLengths(t), t).toMatchObject({ inches: [], bad: [expect.stringContaining(",")] });
+    expect(readLengths("7, 8 ft, 6 in, 5 ft, 3 in, 40 in")).toEqual({ inches: [84, 40], bad: ["8 ft, 6 in", "5 ft, 3 in"] });
+    expect(whyNot("7 ft, 9 in")).toBe("“7 ft, 9 in” could be one board or two. For one board, write 7 ft 9 in. For two, write 7 ft; 9 in.");
+    expect(readLengths("7 ft 9 in; 7 ft; 9 in")).toEqual({ inches: [93, 84, 9], bad: [] });
+  });
+  it("offers two boards only when the short one is long enough to take", () => {
+    expect(whyNot("8 ft, 3 in")).toBe("“8 ft, 3 in” could be one board. If so, write 8 ft 3 in. On its own, 3 in is too short. The shortest board I take is 6 in.");
+    expect(whyNot("8 ft, 6 in")).toContain("For two, write");
+    expect(whyNot("19 ft, 11 in.")).toContain("write 19 ft 11 in. For two");
+  });
+  it("still reads lists that can only be separate boards", () => {
+    // Joined, these would be longer than the longest board, or aren't lengths at all.
+    expect(readLengths("20 ft, 6 in, 19.5 ft, 7 in")).toEqual({ inches: [240, 6, 234, 7], bad: [] });
+    expect(readLengths("30 ft, 6 in, 8/6 ft, 7 in")).toEqual({ inches: [6, 7], bad: ["30 ft", "8/6 ft"] });
+    expect(readLengths("19.5 ft, 6 in").bad).toEqual(["19.5 ft, 6 in"]);
+    expect(readLengths("8 ft, 12 in, 8 ft, 40 in, 6 in, 8 ft, 6 ft, 6, 6.5").bad).toEqual([]);
+    expect(readLengths("8 ft 6 in, 7 in, 8, 9 in").inches).toEqual([102, 7, 96, 9]);
+    expect(readLengths("8 ft\n6 in\n5 ft,\n7 in").inches).toEqual([96, 6, 60, 7]);
+  });
+  it("entries put back in the box read the same the next time", () => {
+    for (const bad of [["8 ft, 6 in", "plank"], ["25 ft", "3 in"], ["1,200", "96"]]) expect(readLengths(bad.join(", "))).toEqual({ inches: [], bad });
   });
   it("a board keeps its letter; a new one takes a free letter; 26 at most", () => {
     const p = addBoards([], [90, 80, 70]);

@@ -1,0 +1,375 @@
+{
+ "piles": 439,
+ "wrong": [],
+ "rows": {
+  "empty": {
+   "piles": 13,
+   "pile-too-short": 13
+  },
+  "one 6 in board": {
+   "piles": 13,
+   "pile-too-short": 13
+  },
+  "26 boards of 6 in": {
+   "piles": 13,
+   "pile-too-short": 13
+  },
+  "ten boards just too short": {
+   "piles": 13,
+   "pile-too-short": 11,
+   "short, yet some shape could use a board": 2,
+   "roof": 2
+  },
+  "ten boards just long enough": {
+   "piles": 13,
+   "pile-too-short": 10,
+   "short, yet some shape could use a board": 10,
+   "roof": 3
+  },
+  "ten boards of 12 in": {
+   "piles": 13,
+   "pile-too-short": 13,
+   "short, yet some shape could use a board": 4
+  },
+  "ten boards of 20 in": {
+   "piles": 13,
+   "roof": 8,
+   "pile-too-short": 5,
+   "short, yet some shape could use a board": 3
+  },
+  "one 20 ft board": {
+   "piles": 13,
+   "roof": 13
+  },
+  "26 boards of 20 ft": {
+   "piles": 13,
+   "roof": 13
+  },
+  "random, some very short": {
+   "piles": 52,
+   "roof": 33,
+   "needs-new-wood": 19
+  },
+  "two pieces and a cut, 0 in": {
+   "piles": 45,
+   "roof": 45
+  },
+  "two pieces and a cut, 0.001 in": {
+   "piles": 45,
+   "roof": 45
+  },
+  "two pieces and a cut, -0.001 in": {
+   "piles": 45,
+   "needs-new-wood": 3,
+   "roof": 42
+  },
+  "two pieces and a cut, -0.0625 in": {
+   "piles": 45,
+   "roof": 42,
+   "needs-new-wood": 3
+  },
+  "two pieces and a cut, -0.125 in": {
+   "piles": 45,
+   "roof": 41,
+   "needs-new-wood": 4
+  },
+  "two pieces and a cut, 0.125 in": {
+   "piles": 45,
+   "roof": 45
+  }
+ },
+ "app_seconds": 30.536,
+ "text": {
+  "eighths read back exactly": {
+   "tried": 14840,
+   "wrong": 0,
+   "first": []
+  },
+  "sixteenths round down": {
+   "tried": 1872,
+   "wrong": 0,
+   "first": []
+  },
+  "after 'add them', the pile makes the truss": {
+   "tried": 94,
+   "wrong": 0,
+   "first": []
+  },
+  "idle pieces pass": {
+   "tried": 78,
+   "wrong": 0,
+   "first": []
+  }
+ },
+ "typed": [
+  {
+   "t": "8½",
+   "inches": [],
+   "bad": [
+    "8½"
+   ],
+   "says": [
+    "I can’t read “8½”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "8 ½ in",
+   "inches": [],
+   "bad": [
+    "8 ½ in"
+   ],
+   "says": [
+    "I can’t read “8 ½ in”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "3ft4",
+   "inches": [
+    40
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "3 ft 11 15/16 in",
+   "inches": [
+    47.875
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "3 ft 12 in",
+   "inches": [],
+   "bad": [
+    "3 ft 12 in"
+   ],
+   "says": [
+    "“3 ft 12 in” has 12 inches or more after the feet. Did you mean 4 ft?"
+   ]
+  },
+  {
+   "t": "42 1/2",
+   "inches": [],
+   "bad": [
+    "42 1/2"
+   ],
+   "says": [
+    "“42 1/2” means 42 1/2 feet here. For inches, write 42 1/2 in."
+   ]
+  },
+  {
+   "t": "11 1/2",
+   "inches": [
+    138
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "8 ft, 3 in",
+   "inches": [
+    96
+   ],
+   "bad": [
+    "3 in"
+   ],
+   "says": [
+    "“3 in” is too short. The shortest board I take is 6 in."
+   ]
+  },
+  {
+   "t": "8,5",
+   "inches": [
+    96,
+    60
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "2.44 m",
+   "inches": [],
+   "bad": [
+    "2.44 m"
+   ],
+   "says": [
+    "I can’t read “2.44 m”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "8/2",
+   "inches": [],
+   "bad": [
+    "8/2"
+   ],
+   "says": [
+    "I can’t read “8/2”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "7 8/8",
+   "inches": [],
+   "bad": [
+    "7 8/8"
+   ],
+   "says": [
+    "I can’t read “7 8/8”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "5 15/16 in",
+   "inches": [],
+   "bad": [
+    "5 15/16 in"
+   ],
+   "says": [
+    "“5 15/16 in” is too short. The shortest board I take is 6 in."
+   ]
+  },
+  {
+   "t": "6 in",
+   "inches": [
+    6
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "20 ft",
+   "inches": [
+    240
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "20 ft 1/8 in",
+   "inches": [],
+   "bad": [
+    "20 ft 1/8 in"
+   ],
+   "says": [
+    "“20 ft 1/8 in” is too long. The longest board I take is 20 ft."
+   ]
+  },
+  {
+   "t": "1 1/2 ft 3 in",
+   "inches": [
+    21
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "7 ft 6¾ in",
+   "inches": [],
+   "bad": [
+    "7 ft 6¾ in"
+   ],
+   "says": [
+    "I can’t read “7 ft 6¾ in”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "8 1/2'",
+   "inches": [
+    102
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "8 foot 6",
+   "inches": [
+    102
+   ],
+   "bad": [],
+   "says": []
+  },
+  {
+   "t": "3 ft 4 in x 2",
+   "inches": [],
+   "bad": [
+    "3 ft 4 in x 2"
+   ],
+   "says": [
+    "I can’t read “3 ft 4 in x 2”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "2 x 8 ft",
+   "inches": [],
+   "bad": [
+    "2 x 8 ft"
+   ],
+   "says": [
+    "I can’t read “2 x 8 ft”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "8 ft 1/0 in",
+   "inches": [],
+   "bad": [
+    "8 ft 1/0 in"
+   ],
+   "says": [
+    "I can’t read “8 ft 1/0 in”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  },
+  {
+   "t": "1e3",
+   "inches": [],
+   "bad": [
+    "1e3"
+   ],
+   "says": [
+    "I can’t read “1e3”. Write a length like 8, 6.5 or 3 ft 4 in."
+   ]
+  }
+ ],
+ "idle": {
+  "king MP": {
+   "Idle under an even load | governs push | 0%": 17,
+   "Idle under an even load | governs pull | 0%": 61
+  }
+ },
+ "slenderIdle": [
+  "17 ft king-p9: 51.0, shape fails",
+  "18 ft king-p9: 54.0, shape fails",
+  "19 ft king-p8: 50.7, shape fails",
+  "19 ft king-p9: 57.0, shape fails",
+  "20 ft king-p8: 53.3, shape fails",
+  "20 ft king-p9: 60.0, shape fails"
+ ],
+ "shortestPieceIn": {
+  "8": 9.4,
+  "9": 10.2,
+  "10": 11,
+  "11": 11.8,
+  "12": 12.6,
+  "13": 13.4,
+  "14": 14.2,
+  "15": 15,
+  "16": 15.8,
+  "17": 16.6,
+  "18": 19.2,
+  "19": 22,
+  "20": 23
+ },
+ "passing": {
+  "8": 288,
+  "9": 288,
+  "10": 288,
+  "11": 288,
+  "12": 282,
+  "13": 282,
+  "14": 282,
+  "15": 282,
+  "16": 281,
+  "17": 275,
+  "18": 257,
+  "19": 157,
+  "20": 88
+ }
+}

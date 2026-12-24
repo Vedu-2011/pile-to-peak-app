@@ -21,6 +21,9 @@ export const atLeast = (inches: number) => feetInches(Math.ceil(inches - 1e-6));
 
 export const feet = (inches: number) => (inches / 12).toFixed(1);
 
+/** "a 16 ft", but "an 8 ft". Good for every width up to 20 ft. */
+export const aFt = (ft: number) => `${[8, 11, 18].includes(ft) ? "an" : "a"} ${ft} ft`;
+
 export const MIN_BOARD_IN = 6;
 export const MAX_BOARD_IN = 240;
 export const MAX_BOARDS = 26;
@@ -55,12 +58,30 @@ function toInches(raw: string): { v: number; bare: boolean; extra: number } | nu
 }
 
 /** Commas split boards, but "1,200" stays whole so it is turned down instead of becoming a 1 ft board. */
-const BETWEEN = /(?<!\d),|,(?!\d{3}(?![\d.]))|[;\n]+/;
+const BETWEEN = /((?<!\d),|,(?!\d{3}(?![\d.]))|[;\n]+)/;
+
+/** "8 ft, 6 in": one board written with a comma, or two boards? Only the person knows. "20 ft, 6 in" is too long to be one. */
+function oneOrTwo(a: string, b: string): boolean {
+  const ft = FEET_INCHES.exec(tidy(a)), t = tidy(b), inch = FEET_INCHES.exec(t);
+  if (!ft?.[1] || ft[2] || !inch?.[2] || inch[1] || BARE.test(t)) return false;
+  return amount(inch[2]) < 12 && amount(ft[1]) * 12 + amount(inch[2]) <= MAX_BOARD_IN;
+}
+
+/** The entries as typed. A pair that could be one board or two stays together, so it is asked about. */
+function entries(text: string): string[] {
+  // The brackets in BETWEEN keep each separator, so entries sit at the even places.
+  const parts = text.split(BETWEEN).map((t, i) => (i % 2 ? t : t.trim())), out: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    if (parts[i + 1] === "," && oneOrTwo(parts[i]!, parts[i + 2]!)) { out.push(`${parts[i]}, ${parts[i + 2]}`); i += 2; }
+    else if (parts[i]) out.push(parts[i]!);
+  }
+  return out;
+}
 
 /** Reads "8, 6.5, 6 1/2, 3 ft 4 in, 3'-4", 40 in". A bare number means feet. */
 export function readLengths(text: string): { inches: number[]; bad: string[] } {
   const inches: number[] = [], bad: string[] = [];
-  for (const raw of text.split(BETWEEN).map((t) => t.trim()).filter(Boolean)) {
+  for (const raw of entries(text)) {
     const r = toInches(raw);
     // Down to the eighth: never call a board longer than it was measured.
     if (r && r.extra < 12 && r.v >= MIN_BOARD_IN && r.v <= MAX_BOARD_IN) inches.push(Math.floor(r.v * 8 + 1e-6) / 8); else bad.push(raw);
@@ -77,6 +98,9 @@ export function whyNot(raw: string): string {
     return `${said} is too short. The shortest board I take is ${MIN_BOARD_IN} in.`;
   }
   if (/\d,\d{3}/.test(raw)) return `${said} could be one number or two boards. Use feet or inches, and put a space after each comma.`;
+  const [a = "", b = ""] = raw.split(",").map((t) => t.trim().replace(/(in)\.$/i, "$1"));
+  if (oneOrTwo(a, b) && toInches(b)!.v < MIN_BOARD_IN) return `${said} could be one board. If so, write ${a} ${b}. On its own, ${b} is too short. The shortest board I take is ${MIN_BOARD_IN} in.`;
+  if (oneOrTwo(a, b)) return `${said} could be one board or two. For one board, write ${a} ${b}. For two, write ${a}; ${b}.`;
   const parts = tidy(raw).split(" ");
   if (parts.length > 1 && parts.every((p) => /^(\d+(\.\d+)?|\d+'(\d+")?|\d+")$/.test(p))) return `Put a comma between boards: ${parts.join(", ")}.`;
   return `I can’t read ${said}. Write a length like 8, 6.5 or 3 ft 4 in.`;

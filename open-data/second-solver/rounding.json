@@ -1,0 +1,10 @@
+{
+ "shapes": 288,
+ "widths_ft": [
+  16,
+  20
+ ],
+ "note": "every other shape",
+ "largest_gap_lb": 0.00022752406857762253,
+ "largest_gap_lb_with_pynite_given_32_bit_positions": 5.616129783447832e-11
+}
