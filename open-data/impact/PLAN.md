@@ -48,4 +48,4 @@ Two programs. One in JavaScript uses the app's engine. One in Python does not: i
 Real piles, real shopping, or a roof that may be built. One truss is not a roof: over many trusses, offcuts of new boards get used up, so the gap in feet bought would move towards the gap by the piece. The usual Fink here has a 5-in-12 slope and the other ways may pick another slope.
 
 ## Changes
-None yet.
+Dec 24, 10:29 AM PT, before any result was seen: the first run was stopped because it was too slow. It searched all the shapes again for every pile. The published results already name the shape the app picks for each pile, so the program now matches the pile to that shape, and repeats the full search on every 50th pile (200 in all) to check. The ways, the measure and the target did not change.
