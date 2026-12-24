@@ -17,7 +17,7 @@ function Shapes({ picked }: { picked: Shape }) {
   const all = allShapes(picked.spanIn), across = 18, w = 40, h = 25, tall = Math.ceil(all.length / across) * h;
   return (
     <svg className="shapes" viewBox={`0 0 ${across * w - 4} ${tall}`} role="img" aria-label={`All ${all.length} roof shapes, with the one the example pile picked held up in front.`}>
-      <path d={all.map((s, i) => outline(s, (i % across) * w, Math.floor(i / across) * h + 21, 36)).join("")} fill="none" stroke="#17324a" strokeOpacity={0.62} strokeWidth={1.1} />
+      <path d={all.map((s, i) => outline(s, (i % across) * w, Math.floor(i / across) * h + 21, 36)).join("")} fill="none" stroke="#17324a" strokeOpacity={0.85} strokeWidth={1.5} />
       <g transform={`translate(188 ${tall / 2 - 72})`}>
         <rect y="8" width="340" height="144" rx="10" fill="#3a1a08" opacity=".22" /><rect width="340" height="144" rx="10" fill="#c2330c" />
         <path d={outline(picked, 30, 106, 280)} fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
@@ -101,14 +101,17 @@ export function Proof() {
 function Forces({ roof, wide }: { roof: Roof; wide?: boolean }) {
   const W = wide ? 1200 : 343, size = wide ? 23 : 15, tall = wide ? 32 : 20;
   const pieces = piecesOf(roof), { height, poses, joints, thick } = layout(roof.shape, pieces, W);
+  // A small truss has no room on the outside boards, so their numbers sit just off them.
+  const off = poses.map((p, i) => { const role = roof.shape.bars[i]!.role, a = (p.turn * Math.PI) / 180, d = wide || role === "web" ? 0 : role === "top" ? -19 : 19; return { x: p.x - Math.sin(a) * d, y: p.y + Math.cos(a) * d }; });
+  const top = wide ? 0 : 6;
   return (
-    <svg className={wide ? "forces wide" : "forces small"} viewBox={`0 0 ${W} ${(height + tall / 2).toFixed(0)}`} role="img" aria-label="The example truss with the force in each board, in pounds.">
+    <svg className={wide ? "forces wide" : "forces small"} viewBox={`0 ${-top} ${W} ${(height + top + (wide ? tall / 2 : 20)).toFixed(0)}`} role="img" aria-label="The example truss with the force in each board, in pounds.">
       <g>
         {poses.map((p, i) => <rect key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.turn.toFixed(2)})`} x={-p.len / 2} y={-thick / 2} width={p.len} height={thick} rx={2} fill={pieces[i]!.check.forceLb > 1 ? "#4f7fa6" : pieces[i]!.check.forceLb < -1 ? "#c2330c" : "#8b98a3"} />)}
         {joints.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r={thick * 0.32} fill="#17324a" />)}
         {poses.map((p, i) => {
           const t = `${Math.round(Math.abs(pieces[i]!.check.forceLb)).toLocaleString("en-US")}${wide ? " lb" : ""}`, w = t.length * size * 0.5 + size * 0.7;
-          return <g key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}><rect x={-w / 2} y={-tall / 2} width={w} height={tall} rx={4} fill="#fff" /><text textAnchor="middle" y={size * 0.35} fontSize={size} fontWeight={700} fill="#17324a">{t}</text></g>;
+          return <g key={i} transform={`translate(${off[i]!.x.toFixed(1)} ${off[i]!.y.toFixed(1)})`}>{(wide || off[i]!.y === p.y) && <rect x={-w / 2} y={-tall / 2} width={w} height={tall} rx={4} fill="#fff" />}<text textAnchor="middle" y={size * 0.35} fontSize={size} fontWeight={700} fill="#17324a">{t}</text></g>;
         })}
       </g>
     </svg>
@@ -135,7 +138,7 @@ export function Checked({ roof }: { roof: Roof }) {
         <p>I ran all {roof.tried} shapes through <a href="https://github.com/JWock82/Pynite">PyNite</a> and <a href="https://github.com/ritchie46/anaStruct">anaStruct</a>, which other people wrote. Every force matched mine to within a thousandth of a pound.</p>
         <p>That is not an engineer’s review. You can <Link href="/maths/">redo one truss by hand</Link>.</p>
       </div>
-      <figure><Forces roof={roof} wide /><Forces roof={roof} /><figcaption><span data-c="push">Pushed</span> <span data-c="pull">Pulled</span> The example truss, in pounds.</figcaption></figure>
+      <figure><Forces roof={roof} wide /><Forces roof={roof} /><figcaption><span data-c="push">Pushed</span> <span data-c="pull">Pulled</span> <em>The example truss, in pounds.</em></figcaption></figure>
       <div className="not">
         <h3>What it doesn’t check</h3>
         <ul>
@@ -149,14 +152,17 @@ export function Checked({ roof }: { roof: Roof }) {
   );
 }
 
-/** One small house for each building. 45 across, 17 down: 765. */
-function Street() {
-  const all = Array.from({ length: 17 }, (_, r) => Array.from({ length: 45 }, (_, c) => {
+/** One small house for each building: 765, in rows of 45, or of 30 on a phone. */
+function Street({ across }: { across: 45 | 30 }) {
+  const rows = Math.ceil(BUILDINGS / across);
+  const all = Array.from({ length: rows }, (_, r) => Array.from({ length: Math.min(across, BUILDINGS - r * across) }, (_, c) => {
     const x = c * 26 + 2, y = r * 27 + 25, k = (c * 7 + r * 13 + ((c * r) % 5)) % 4, h = [10, 13, 8, 11][k]!, w = [19, 17, 21, 18][k]!, p = [8, 7, 7, 10][k]!;
     return `M${x} ${y}v${-h}h-1.5l${w / 2 + 1.5} ${-p}l${w / 2 + 1.5} ${p}h-1.5v${h}z`;
   }).join(""));
-  return <svg className="street" viewBox="0 0 1170 462" role="img" aria-label="765 small houses, one for each building taken apart.">{all.map((d, r) => <path key={r} d={d} fill="#ffd9b8" fillOpacity={(0.7 + r * 0.018).toFixed(2)} />)}</svg>;
+  return <svg className={across === 45 ? "street wide" : "street small"} viewBox={`0 0 ${across * 26} ${rows * 27 + 3}`} role="img" aria-label="765 small houses, one for each building taken apart.">{all.map((d, r) => <path key={r} d={d} fill="#ffd9b8" fillOpacity={(0.7 + r * 0.018).toFixed(2)} />)}</svg>;
 }
+
+const BUILDINGS = 765;
 
 export function Why() {
   return (
@@ -164,7 +170,7 @@ export function Why() {
       <div className="wrap">
         <h2>765 old buildings</h2>
         <p>They were taken apart piece by piece in Portland, Oregon, and more than 4.8 million pounds of lumber was kept for reuse. (<a href={PORTLAND_TEN_YEARS}>City of Portland, October 2026</a>) Those boards come in odd lengths. This app is for the small, awkward piles.</p>
-        <Street />
+        <Street across={45} /><Street across={30} />
       </div>
     </section>
   );

@@ -133,7 +133,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   const fresh = !mine && span === EXAMPLE_SPAN_IN;
   return (
     <>
-      <div className="screen">
+      <main className="screen">
         <div className="sky">
           <div className="wrap">
             <Bar onName={(e) => { e.preventDefault(); scrollTo({ top: 0 }); }} />
@@ -147,7 +147,6 @@ export function App({ example, children }: { example: Roof; children: React.Reac
             </div>
           </div>
         </div>
-        <main>
           <div className="wrap bench" id="bench">
             {result && <Now result={result} pieces={pieces} busy={busy} />}
             <div className="panel">
@@ -160,14 +159,15 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                     const solved = solvedPile.includes(b), cuts = solved ? pieces.filter((p) => p.boardId === b.id) : [], spare = result?.kind === "roof" && solved && !cuts.length;
                     return (
                       <li key={b.id}>
-                        <button className="out" id={`out-${b.id}`} onClick={() => remove(b)} aria-label={`Take out board ${b.id}, ${feetInches(b.lengthIn)}`}>
+                        <button className="out" id={`out-${b.id}`} onClick={() => remove(b)}>
+                          <span className="hear">Take out board {b.id}, </span>
                           <span className="lane" style={{ marginLeft: [0, 9, 3, 12, 5, 0, 8][n % 7] }}>
-                            <span className="board" data-spare={spare || undefined} ref={(el) => { if (el) bars.current.set(b.id, el); else bars.current.delete(b.id); }} style={{ width: `${(b.lengthIn / longest) * 100}%`, "--grain": `url(${grain(n)})` } as React.CSSProperties}>
+                            <span className="board" aria-hidden="true" data-spare={spare || undefined} ref={(el) => { if (el) bars.current.set(b.id, el); else bars.current.delete(b.id); }} style={{ width: `calc((100% - 88px) * ${b.lengthIn / longest})`, "--grain": `url(${grain(n)})` } as React.CSSProperties}>
                               {cuts.map((p) => <span key={p.barId} className="piece" style={{ left: `${(p.startIn / b.lengthIn) * 100}%`, width: `${(p.cutIn / b.lengthIn) * 100}%`, background: woodColor(p.check.use) }}><i>{p.tag}</i></span>)}
                               {!cuts.length && <i>{b.id}</i>}
                             </span>
+                            <span className="len">{feetInches(b.lengthIn)}</span>
                           </span>
-                          <span className="len">{feetInches(b.lengthIn)}</span>
                         </button>
                       </li>
                     );
@@ -194,11 +194,11 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                 {result?.kind === "roof" && (
                   <>
                     <Truss shape={result.shape} pieces={pieces} from={from} play={play} onUp={onUp} />
-                    <p className="limits" data-testid="limits">{LIMITS}</p>
-                    <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button>
-                      <button className="plain quiet" onClick={() => document.getElementById("len")?.focus()}>Use my own boards</button></div>
                     <p className="key"><span className="scale">Idle <span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} /> At its limit</span>
                       Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
+                    <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button>
+                      <button className="plain quiet" onClick={() => document.getElementById("len")?.focus()}>Use my own boards</button></div>
+                    <p className="limits" data-testid="limits">{LIMITS}</p>
                   </>
                 )}
                 {result?.kind === "cant" && result.missing.length > 0 && pile.length + result.missing.length <= MAX_BOARDS && (
@@ -212,7 +212,8 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                 <h3>Make it your pile</h3>
                 <form onSubmit={add}>
                   <label htmlFor="len">Lengths of your old 2x4s, with a comma between boards</label>
-                  <div className="row">
+                  <div className="row next">
+                    <span aria-hidden="true">+</span>
                     <textarea id="len" rows={1} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
                       aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => { setTyped(e.target.value); setNote([]); }}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />
@@ -222,6 +223,8 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                   <p id="read">{heard.length > 0 && `I read ${heard.length} ${heard.length === 1 ? "board" : "boards"}: ${heard.map(feetInches).join(", ")}.`}</p>
                   <div id="note" role="status">{note.map((line, i) => <p key={i}>{line}</p>)}</div>
                 </form>
+                <div className="size">
+                <h3>Pick the width</h3>
                 <div className="row">
                   <label className="pick">Truss width
                     <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>
@@ -230,9 +233,10 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                   </label>
                   <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
                 </div>
-                <div className="row">
-                  <button className="plain quiet" onClick={() => startOver([])}>Empty the pile</button>
-                  <button className="plain quiet" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
+                <div className="row again">
+                  <button onClick={() => startOver([])}>Empty the pile</button>
+                  <button onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
+                </div>
                 </div>
               </section>
 
@@ -249,8 +253,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
             </div>
           </div>
           {children}
-        </main>
-      </div>
+      </main>
       <Foot build links={[["/results/", "How 1,000 piles did"], ["/maths/", "One truss by hand"]]} />
       {result?.kind === "roof" && <PrintKit roof={result} pieces={pieces} boards={solvedPile} shop={shop} />}
     </>
