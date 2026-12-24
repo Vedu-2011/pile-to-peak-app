@@ -37,7 +37,7 @@ function capOf(shape: Shape, poses: Pose[], joints: { x: number; y: number }[], 
   const out = bars.map((i) => { const a = (poses[i]!.turn * Math.PI) / 180; return { x: Math.sin(a), y: -Math.cos(a) }; }), [l, r] = [out[0]!, out[1]!];
   const x = l.x + r.x, y = l.y + r.y, long = thick / (x * x + y * y);
   const spot = (vx: number, vy: number, k: number) => `${(at.x + vx * k).toFixed(1)} ${(at.y + vy * k).toFixed(1)}`;
-  return { joint, bars, edge: `M${spot(l.x, l.y, thick / 2)}L${spot(x, y, long)}L${spot(r.x, r.y, thick / 2)}`, fill: `M${spot(0, 0, 0)}L${spot(l.x, l.y, thick / 2)}L${spot(x, y, long)}L${spot(r.x, r.y, thick / 2)}Z` };
+  return { bars, edge: `M${spot(l.x, l.y, thick / 2)}L${spot(x, y, long)}L${spot(r.x, r.y, thick / 2)}`, fill: `M${spot(0, 0, 0)}L${spot(l.x, l.y, thick / 2)}L${spot(x, y, long)}L${spot(r.x, r.y, thick / 2)}Z` };
 }
 
 /**

@@ -58,6 +58,19 @@ test("a tap before the page's code has loaded still builds the roof, and only th
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
+test("a width, tick or length entered before the page's code has loaded is kept", async ({ page }) => {
+  const open = await holdCode(page);
+  await page.goto("/", { waitUntil: "commit" });
+  await page.getByLabel("Truss width").selectOption("240");
+  await page.getByLabel(/Old wood only/).check();
+  await page.getByLabel(/Lengths of your old/).fill("7 ft");
+  open();
+  await expect(page).toHaveURL(/span=20.*old=1/);
+  await expect(page.getByLabel("Truss width")).toHaveValue("240");
+  await expect(page.getByLabel(/Old wood only/)).toBeChecked();
+  await expect(page.locator("#read")).toHaveText("I read 1 board: 7 ft.");
+});
+
 test("an early tap on a shared pile builds that pile", async ({ page }) => {
   const open = await holdCode(page);
   await page.goto("/?span=12&b=A96_B80", { waitUntil: "commit" });
@@ -271,6 +284,38 @@ test("a pile that can't still prints its missing boards and the limits", async (
   await page.emulateMedia({ media: "print" });
   await expect(page.getByTestId("cant")).toBeVisible();
   await expect(page.getByText(LIMITS)).toBeVisible();
+  // The pile itself is on the paper, and the rest of the page is not.
+  await expect(page.locator(".pile .len")).toHaveText("1 ft 8 in");
+  await expect(page.locator(".pile .len")).toBeVisible();
+  await expect(page.locator(".proof")).toBeHidden();
+  await expect(page.locator(".why")).toBeHidden();
+});
+
+test("going back to the example's width shows its cuts again", async ({ page }) => {
+  await page.goto("/");
+  const cuts = await page.locator(".pile .piece").allTextContents();
+  expect(cuts.length).toBeGreaterThan(0);
+  await page.getByLabel("Truss width").selectOption("240");
+  await expect(page).toHaveURL(/span=20/);
+  await page.reload();
+  await expect(page.locator(".result")).toHaveAttribute("aria-busy", "false");
+  await page.getByLabel("Truss width").selectOption("192");
+  await expect(page).not.toHaveURL(/span/);
+  await expect(page.locator(".pile .piece")).toHaveText(cuts);
+});
+
+test("short boards and long fractions keep their letters and lengths apart on a small phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const q of ["?span=16&b=A240_B12_C6", "?span=16&b=A238.875_B12", "?span=8&b=A238.875_B230.125_C40"]) {
+    await page.goto(`/${q}`);
+    await expect(page.locator(".result")).toHaveAttribute("aria-busy", "false");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), q).toBe(true);
+    const bad = await page.locator(".pile .lane").evaluateAll((all) => all.filter((lane) => {
+      const len = lane.querySelector(".len")!.getBoundingClientRect(), tags = [...lane.querySelectorAll("i")].map((i) => i.getBoundingClientRect().right);
+      return Math.max(...tags) > len.left + 5 || len.right > innerWidth;
+    }).length);
+    expect(bad, q).toBe(0);
+  }
 });
 
 test("tags never cover each other", async ({ page }) => {

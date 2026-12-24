@@ -51,6 +51,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   const [up, setUp] = useState(true);
   const onUp = useCallback(() => setUp(true), []);
   const top = useRef<HTMLElement>(null);
+  const widthBox = useRef<HTMLSelectElement>(null), oldBox = useRef<HTMLInputElement>(null), lengthBox = useRef<HTMLTextAreaElement>(null);
   const bars = useRef(new Map<string, HTMLElement>());
   const used = useRef(new Set<string>());
   const focusNext = useRef<string | null>(null);
@@ -66,6 +67,11 @@ export function App({ example, children }: { example: Roof; children: React.Reac
     // The page is built ahead of time, so the address can only be read once it is open.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) { setPile(saved.pile); setSpan(saved.span); setOldOnly(saved.oldOnly); setLast(null); }
+    // A width, tick or length entered before the code had loaded is kept too.
+    const picked = Number(widthBox.current!.value), text = lengthBox.current!.value;
+    if (picked !== EXAMPLE_SPAN_IN) { setSpan(picked); setLast(null); }
+    if (oldBox.current!.checked) { setOldOnly(true); setLast(null); }
+    if (text) setTyped(text);
     setLoaded(true);
     warmUp();
     if ((window as { earlyTap?: boolean }).earlyTap) build();
@@ -99,6 +105,8 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   const heroPieces = useMemo(() => piecesOf(example), [example]);
   const heard = useMemo(() => readLengths(typed).inches, [typed]);
   const longest = Math.max(120, ...pile.map((b) => b.lengthIn));
+  // Room after the longest boards for their lengths, so a long fraction still fits a small phone.
+  const room = Math.max(88, ...pile.filter((b) => b.lengthIn > longest * 0.75).map((b) => 18 + 7 * (feetInches(b.lengthIn).length + 7 * Number(answer?.result.kind === "roof" && !pieces.some((p) => p.boardId === b.id)))));
 
   // Where a piece lies in the pile right now, in the drawing's own coordinates.
   const from = useRef<((p: Piece, svg: SVGSVGElement) => Pose | null) | null>(null);
@@ -152,28 +160,29 @@ export function App({ example, children }: { example: Roof; children: React.Reac
             <div className="panel">
               <section className="pile" aria-label="The pile">
                 <h2>{mine ? "Your pile" : "An example pile"}</h2>
-                {!pile.length ? <p>The pile is empty. Type in your boards to start.</p> : <p className="hint">Tap a board to take it out. {fresh && <span>{EXAMPLE_HINT}</span>}</p>}
-                <ul>
+                {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
+                {!pile.length ? <><p>The pile is empty. Type in your boards to start.</p><div className="rack" aria-hidden="true"><i /><i /><i /><i /></div></> : !gone && <p className="hint">Tap a board to take it out. {fresh && <span>{EXAMPLE_HINT}</span>}</p>}
+                <ul hidden={!pile.length}>
                   {pile.map((b, n) => {
                     // A new pile can reuse the letters, so only mark boards the answer was worked out for.
-                    const solved = solvedPile.includes(b), cuts = solved ? pieces.filter((p) => p.boardId === b.id) : [], spare = result?.kind === "roof" && solved && !cuts.length;
+                    const solved = plain || solvedPile.includes(b), cuts = solved ? pieces.filter((p) => p.boardId === b.id) : [], spare = result?.kind === "roof" && solved && !cuts.length;
+                    const wide = `calc((100% - ${room}px) * ${b.lengthIn / longest})`;
                     return (
                       <li key={b.id} data-far={pile.slice(n).some((o) => o.lengthIn > longest * 0.8) || undefined}>
                         <button className="out" id={`out-${b.id}`} onClick={() => remove(b)}>
                           <span className="hear">Take out board {b.id}, </span>
                           <span className="lane" style={{ marginLeft: [0, 9, 3, 12, 5, 0, 8][n % 7] }}>
-                            <span className="board" aria-hidden="true" data-spare={spare || undefined} ref={(el) => { if (el) bars.current.set(b.id, el); else bars.current.delete(b.id); }} style={{ width: `calc((100% - 88px) * ${b.lengthIn / longest})`, "--grain": `url(${grain(n)})` } as React.CSSProperties}>
+                            <span className="board" aria-hidden="true" data-spare={spare || undefined} ref={(el) => { if (el) bars.current.set(b.id, el); else bars.current.delete(b.id); }} style={{ width: wide, marginRight: `max(0px, 36px - ${wide})`, "--grain": `url(${grain(n)})` } as React.CSSProperties}>
                               {cuts.map((p) => <span key={p.barId} className="piece" style={{ left: `${(p.startIn / b.lengthIn) * 100}%`, width: `${(p.cutIn / b.lengthIn) * 100}%`, background: woodColor(p.check.use) }}><i>{p.tag}</i></span>)}
                               {!cuts.length && <i>{b.id}</i>}
                             </span>
-                            <span className="len">{feetInches(b.lengthIn)}</span>
+                            <span className="len">{feetInches(b.lengthIn)}</span>{spare && <span className="spare">spare</span>}
                           </span>
                         </button>
                       </li>
                     );
                   })}
                 </ul>
-                {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
               </section>
 
               <section className="result" id="result" aria-busy={busy} data-up={up || result?.kind === "cant"} ref={top} tabIndex={-1} aria-label="Result">
@@ -214,7 +223,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                   <label htmlFor="len">Lengths of your old 2x4s, with a comma between boards</label>
                   <div className="row next">
                     <span aria-hidden="true">+</span>
-                    <textarea id="len" rows={1} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
+                    <textarea ref={lengthBox} id="len" rows={1} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
                       aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => { setTyped(e.target.value); setNote([]); }}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />
                     <button className="plain" type="submit">Add</button>
@@ -231,16 +240,13 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                 <h3>Pick the width</h3>
                 <div className="row">
                   <label className="pick">Truss width
-                    <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>
+                    <select ref={widthBox} value={span} onChange={(e) => setSpan(Number(e.target.value))}>
                       {Array.from({ length: (MAX_SPAN_IN - MIN_SPAN_IN) / 12 + 1 }, (_, i) => MIN_SPAN_IN + i * 12).map((s) => <option key={s} value={s}>{s / 12} ft</option>)}
                     </select>
                   </label>
-                  <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
+                  <label className="tick"><input ref={oldBox} type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
                 </div>
-                <div className="wide-as" aria-hidden="true" style={{ width: `${(span / MAX_SPAN_IN) * 100}%` }}>
-                  <svg viewBox="0 0 600 104"><path d="M0 104L300 0L600 104Z" /><path d="M95 88L300 17L505 88Z" /></svg>
-                  <p><span>{span / 12} ft</span></p>
-                </div>
+                <Width span={span} />
                 </div>
               </section>
 
@@ -273,6 +279,24 @@ function CantWords({ result, span, empty }: { result: Cant; span: number; empty:
         {rest.length ? "Find these, or longer." : "Find this one, or longer."}</p>
         <div className="missing"><h3>{rest.length ? "Missing boards: " : "Missing board: "}</h3><ul>{result.missing.map((m) => <li key={m.barId} style={{ width: `${Math.min(100, (m.cutIn / MISSING_FULL_IN) * 100)}%` }}>{atLeast(m.cutIn)}</li>)}</ul></div></>
         : <p>None of the {result.tried} shapes I tried holds up in 2x4s at this width.</p>}
+    </div>
+  );
+}
+
+/** How wide the truss will be, held up against the widest one there is. */
+function Width({ span }: { span: number }) {
+  const board = { x: 0, y: -8, width: 317, height: 16 };
+  return (
+    <div className="wide-as" aria-hidden="true">
+      <svg className="most" viewBox="0 -8 600 120"><path d="M2 110L300 0L598 110Z" /></svg>
+      <div style={{ width: `${(span / MAX_SPAN_IN) * 100}%` }}>
+        <svg viewBox="0 -8 600 120">
+          <path d="M30 98L300 8L570 98Z" fill="#fffaf2" />
+          {[[0, 1], [1, 2]].map(([side, n]) => <g key={side} transform={side ? "translate(600 104) scale(-1 1) rotate(-18.2)" : "translate(0 104) rotate(-18.2)"}><rect {...board} fill={woodColor(0.3)} stroke="#5b2a10" strokeWidth={1.2} /><image href={grain(n!)} {...board} preserveAspectRatio="xMidYMid slice" /></g>)}
+          <rect y={95} width={600} height={16} fill={woodColor(0.2)} stroke="#5b2a10" strokeWidth={1.2} /><image href={grain(0)} y={95} width={600} height={16} preserveAspectRatio="xMidYMid slice" />
+        </svg>
+        <p>{span / 12} ft</p>
+      </div>
     </div>
   );
 }

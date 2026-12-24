@@ -29,7 +29,7 @@ export function Now({ result, pieces, busy }: { result: DesignResult; pieces: Pi
     // The full answer is already read out from the result, so this copy is only for the eye.
     <div className="now" data-on={on} data-busy={busy} aria-hidden="true">
       <div>
-        {roof ? <p><b>{roof.match.newIn < 1e-6 ? "No new wood" : `${feet(roof.match.newIn)} ft`}</b> {roof.match.newIn < 1e-6 ? "needed" : "of new wood"}</p> : <p><b>Can’t build it yet</b> See the missing boards above</p>}
+        {roof ? <p><b>{roof.match.newIn < 1e-6 ? "No new wood" : `${feet(roof.match.newIn)} ft`}</b> {roof.match.newIn < 1e-6 ? "needed" : "of new wood"}</p> : <p><b>Can’t build it yet</b> Some boards are missing</p>}
         {roof && (
           <svg viewBox={`-5 -5 180 ${h + 10}`} strokeWidth={6} strokeLinecap="round">
             {roof.shape.bars.map((b, i) => {

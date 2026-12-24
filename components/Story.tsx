@@ -26,13 +26,15 @@ function Shapes({ picked }: { picked: Shape }) {
   );
 }
 
-/** An old board with a tape measure hooked on its end. */
+/** The top board of a pile with a tape measure hooked on its end. */
 function Tape() {
   const inch = 12;
   return (
-    <svg className="tape" viewBox="10 20 390 210" role="img" aria-label="A tape measure along an old board, reading 2 ft 6 in.">
+    <svg className="tape" viewBox="10 26 390 286" role="img" aria-label="A tape measure along an old board, reading 2 ft 6 in.">
       <rect x="14" y="150" width="360" height="66" rx="2" fill={woodColor(0.12)} /><image href={grain(1)} x="14" y="150" width="360" height="66" preserveAspectRatio="xMidYMid slice" />
       <rect x="14" y="216" width="360" height="12" fill="#5b2a10" opacity=".85" />
+      <rect x="14" y="230" width="318" height="66" rx="2" fill={woodColor(0.32)} /><image href={grain(2)} x="14" y="230" width="318" height="66" preserveAspectRatio="xMidYMid slice" />
+      <rect x="14" y="296" width="318" height="12" fill="#5b2a10" opacity=".85" />
       <path d="M14 118h372v30H14z" fill="#ffd23f" /><path d="M10 114h6v50h-6z" fill="#8fa3b3" />
       <path d={Array.from({ length: 31 }, (_, i) => `M${14 + i * inch} 148v${i % 6 === 0 ? -14 : -7}`).join("")} stroke="#17324a" strokeWidth="1.6" />
       <g fontWeight="800" fontSize="17" fill="#17324a" textAnchor="middle"><text x="86" y="133">6</text><text x="158" y="133" fill="#c2330c">1 ft</text><text x="230" y="133">6</text><text x="281" y="133" fill="#c2330c">2 ft</text></g>
@@ -41,19 +43,27 @@ function Tape() {
   );
 }
 
-/** Three of the example's own pieces, labelled and cut. */
+/** The example half built: some pieces up, two still on the ground with their labels on. */
 function Cut({ roof }: { roof: Roof }) {
-  const old = piecesOf(roof).filter((p) => p.boardId).sort((a, b) => b.cutIn - a.cutIn).slice(1, 5);
+  const pieces = piecesOf(roof), { height, poses, joints, thick, tags } = layout(roof.shape, pieces, 366);
+  const loose = pieces.filter((p, i) => p.boardId && roof.shape.bars[i]!.role === "web" && Math.abs(poses[i]!.turn) < 80).sort((a, b) => b.cutIn - a.cutIn).slice(0, 2);
+  const waits = (p: (typeof pieces)[number]) => !p.boardId || loose.includes(p), last = Math.max(...roof.shape.joints.map((j) => j.y));
   return (
-    <svg className="cut" viewBox="4 0 366 232" role="img" aria-label="Pieces from the example, cut and labelled.">
-      {old.map((p, i) => {
-        const w = p.cutIn * 2.9, y = i * 60;
+    <svg className="cut" viewBox={`0 0 366 ${(height + 134).toFixed(0)}`} role="img" aria-label="The example truss half built, with two labelled pieces still to go up.">
+      {[...pieces.keys()].sort((a, b) => Number(waits(pieces[b]!)) - Number(waits(pieces[a]!))).map((i) => {
+        const p = pieces[i]!, { x, y, len, turn } = poses[i]!, up = !waits(p), box = { x: -len / 2, y: -thick / 2, width: len, height: thick };
+        return <g key={p.barId} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(2)})`}><rect {...box} rx={1.5} fill={up ? woodColor(p.check.use) : "#fff"} stroke={up ? "#5b2a10" : "#17324a"} strokeWidth={1.2} strokeDasharray={up ? undefined : "5 4"} />{up && <image href={grain(i)} {...box} preserveAspectRatio="xMidYMid slice" />}</g>;
+      })}
+      {joints.map((j, i) => roof.shape.joints[i]!.y < last && <circle key={i} cx={j.x} cy={j.y} r={3} fill="#17324a" />)}
+      {pieces.map((p, i) => !waits(p) && <g key={p.barId} transform={`translate(${tags[i]!.x.toFixed(1)} ${tags[i]!.y.toFixed(1)})`}><rect x={-tags[i]!.w / 2} y={-10} width={tags[i]!.w} height={20} rx={3} fill="#17324a" /><text y={5.5} textAnchor="middle" fill="#fff" fontSize={15} fontWeight={700}>{tags[i]!.text}</text></g>)}
+      {loose.map((p, i) => {
+        const w = p.cutIn * 4.2, y = height + 24 + i * 57;
         return (
           <g key={p.barId}>
-            <rect x="4" y={y + 42} width={w} height="9" fill="#5b2a10" opacity=".8" />
-            <rect x="4" y={y} width={w} height="44" rx="2" fill={woodColor(p.check.use)} /><image href={grain(i)} x="4" y={y} width={w} height="44" preserveAspectRatio="xMidYMid slice" />
-            <rect x="16" y={y + 6} width="46" height="32" rx="3" fill="#17324a" /><text x="39" y={y + 29} textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800">{p.tag}</text>
-            <text x={w + 16} y={y + 28} fontSize="19" fontWeight="700" fill="#17324a">{feetInches(p.cutIn)}</text>
+            <rect y={y + 42} width={w} height="9" fill="#5b2a10" opacity=".8" />
+            <rect y={y} width={w} height="44" rx="2" fill={woodColor(p.check.use)} /><image href={grain(i)} y={y} width={w} height="44" preserveAspectRatio="xMidYMid slice" />
+            <rect x="12" y={y + 6} width="46" height="32" rx="3" fill="#17324a" /><text x="35" y={y + 29} textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800">{p.tag}</text>
+            <text x={w + 12} y={y + 28} fontSize="19" fontWeight="700" fill="#17324a">{feetInches(p.cutIn)}</text>
           </g>
         );
       })}
