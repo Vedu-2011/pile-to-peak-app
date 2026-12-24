@@ -123,12 +123,12 @@ const board = (x: number, y: number, w: number, h: number, n: number, turn = 0) 
 );
 /** A small drawing of each thing the app leaves out. */
 const LEFT_OUT = {
-  joint: <>{board(0, 92, 214, 24, 1)}{board(18, 96, 124, 24, 2, -38)}<path d="M44 68h62v48H44z" fill="#8fa3b3" /><path d="M54 79h.1M75 79h.1M96 79h.1M54 106h.1M75 106h.1M96 106h.1" stroke="#17324a" strokeWidth="8" strokeLinecap="round" /></>,
-  tip: <g transform="rotate(13 204 116)">{board(0, 99, 204, 17, 1)}{board(4, 96, 106, 17, 2, -32)}{board(114, 36, 106, 17, 3, 32)}{board(94, 98, 52, 15, 0, -90)}</g>,
-  wood: <>{board(0, 54, 214, 62, 3)}<path d="M214 54v62h-54c10-10-6-14 6-24s-8-13 5-20-3-10 1-18z" fill="#4b2411" /><path d="M34 74h.1M66 96h.1M108 70h.1" stroke="#17324a" strokeWidth="9" strokeLinecap="round" /></>,
-  pile: <>{board(0, 96, 196, 20, 0)}{board(10, 74, 150, 20, 2)}{board(40, 52, 140, 20, 1)}{board(44, 26, 96, 20, 3, 7)}</>,
+  joint: <>{board(0, 96, 214, 20, 1)}{board(22, 98, 124, 20, 2, -38)}<path d="M44 68h62v48H44z" fill="#8fa3b3" /><path d="M54 79h.1M75 79h.1M96 79h.1M54 106h.1M75 106h.1M96 106h.1" stroke="#17324a" strokeWidth="8" strokeLinecap="round" /></>,
+  tip: <g transform="rotate(13 204 116)">{board(0, 96, 204, 20, 1)}{board(2, 94, 108, 20, 2, -32)}{board(114, 34, 108, 20, 3, 32)}{board(92, 96, 50, 20, 0, -90)}</g>,
+  wood: <>{board(10, 78, 26, 38, 1)}{board(178, 78, 26, 38, 1)}<path d="M0 66Q107 104 214 66" fill="none" stroke={woodColor(0.36)} strokeWidth="20" /><path d="M0 62Q107 100 214 62M0 70Q107 108 214 70" fill="none" stroke="#5b2a10" strokeOpacity=".45" strokeWidth="1.5" /><path d="M160 81Q188 75 214 66" fill="none" stroke="#4b2411" strokeWidth="20" /><path d="M42 74h.1M70 85h.1M98 81h.1M128 87h.1" stroke="#17324a" strokeWidth="7" strokeLinecap="round" /></>,
+  pile: <>{board(0, 96, 214, 20, 0)}{board(12, 74, 168, 20, 2)}{board(34, 52, 156, 20, 1)}{board(48, 24, 112, 20, 3, 6)}</>,
 };
-const Limit = ({ of }: { of: keyof typeof LEFT_OUT }) => <svg viewBox="0 0 220 124" aria-hidden="true">{LEFT_OUT[of]}</svg>;
+const Limit = ({ of }: { of: keyof typeof LEFT_OUT }) => <svg viewBox="0 10 214 108" aria-hidden="true">{LEFT_OUT[of]}</svg>;
 
 export function Checked({ roof }: { roof: Roof }) {
   return (

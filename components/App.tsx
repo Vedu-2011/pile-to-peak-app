@@ -158,7 +158,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                     // A new pile can reuse the letters, so only mark boards the answer was worked out for.
                     const solved = solvedPile.includes(b), cuts = solved ? pieces.filter((p) => p.boardId === b.id) : [], spare = result?.kind === "roof" && solved && !cuts.length;
                     return (
-                      <li key={b.id}>
+                      <li key={b.id} data-far={pile.slice(n).some((o) => o.lengthIn > longest * 0.8) || undefined}>
                         <button className="out" id={`out-${b.id}`} onClick={() => remove(b)}>
                           <span className="hear">Take out board {b.id}, </span>
                           <span className="lane" style={{ marginLeft: [0, 9, 3, 12, 5, 0, 8][n % 7] }}>
@@ -236,6 +236,10 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                     </select>
                   </label>
                   <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
+                </div>
+                <div className="wide-as" aria-hidden="true" style={{ width: `${(span / MAX_SPAN_IN) * 100}%` }}>
+                  <svg viewBox="0 0 600 104"><path d="M0 104L300 0L600 104Z" /><path d="M95 88L300 17L505 88Z" /></svg>
+                  <p><span>{span / 12} ft</span></p>
                 </div>
                 </div>
               </section>
