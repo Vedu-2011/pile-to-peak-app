@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards, atLeast, backInBox, feetInches, limitInWords, piecesOf, readLengths, whyNot } from "../lib/words";
+import { MAX_SPAN_IN, MIN_SPAN_IN } from "../lib/lumber";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, aFt, addBoards, atLeast, backInBox, feetInches, limitInWords, piecesOf, readLengths, whyNot } from "../lib/words";
 
 describe("words", () => {
   it("lengths", () => {
@@ -10,6 +11,11 @@ describe("words", () => {
     expect(feetInches(53.67)).toBe("4 ft 5 5/8 in");
     expect(feetInches(12.5)).toBe("1 ft 1/2 in");
     expect(atLeast(98.2)).toBe("8 ft 3 in");
+  });
+  it("an 8 ft, a 16 ft: every width in the menu", () => {
+    const an = Array.from({ length: (MAX_SPAN_IN - MIN_SPAN_IN) / 12 + 1 }, (_, i) => aFt(MIN_SPAN_IN / 12 + i)).filter((t) => t.startsWith("an "));
+    expect(an).toEqual(["an 8 ft", "an 11 ft", "an 18 ft"]);
+    expect(aFt(16)).toBe("a 16 ft");
   });
   it("reads what people type", () => {
     expect(readLengths(`8, 6.5, 3 ft 4 in, 3'4", 40 in, 5 ft`)).toEqual({ inches: [96, 78, 40, 40, 40, 60], bad: [] });

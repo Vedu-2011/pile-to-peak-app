@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import { search, warmUp } from "@/lib/search";
 import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, backInBox, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, addBoards, atLeast, backInBox, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
 import { HeroTruss, type Example } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
@@ -132,7 +132,7 @@ export function App({ example }: { example: Example }) {
                 {result.kind === "roof" ? (
                   <p className="need" data-testid="need">
                     {result.match.newIn < 1e-6 ? <><b>No new wood</b> needed. The pile makes the whole {solvedSpan / 12} ft truss.</>
-                      : <><b>{feet(result.match.newIn)} ft</b> of new wood still needed for a {solvedSpan / 12} ft truss</>}
+                      : <><b>{feet(result.match.newIn)} ft</b> of new wood still needed for {aFt(solvedSpan / 12)} truss</>}
                   </p>
                 ) : <CantWords result={result} span={solvedSpan} empty={!solvedPile.length} />}
               </div>
@@ -225,7 +225,7 @@ function CantWords({ result, span, empty }: { result: Cant; span: number; empty:
   const [first, ...rest] = result.missing;
   return (
     <div className="need" data-testid="cant">
-      <p><b>This pile can’t make a {span / 12} ft truss.</b></p>
+      <p><b>This pile can’t make {aFt(span / 12)} truss.</b></p>
       {first ? <p>{empty ? "There are no boards in it yet. " : result.reason === "pile-too-short" ? "The roof that needs the least wood would use none of these boards. " : ""}
         {rest.length ? "Missing boards" : "Missing board"}: {result.missing.map((m) => atLeast(m.cutIn)).join(", ")}{rest.length ? ", or longer each." : ", or longer."}</p>
         : <p>None of the {result.tried} shapes I tried holds up in 2x4s at this width.</p>}

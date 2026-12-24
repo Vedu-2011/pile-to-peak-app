@@ -21,6 +21,9 @@ export const atLeast = (inches: number) => feetInches(Math.ceil(inches - 1e-6));
 
 export const feet = (inches: number) => (inches / 12).toFixed(1);
 
+/** "a 16 ft", but "an 8 ft". Good for every width up to 20 ft. */
+export const aFt = (ft: number) => `${[8, 11, 18].includes(ft) ? "an" : "a"} ${ft} ft`;
+
 export const MIN_BOARD_IN = 6;
 export const MAX_BOARD_IN = 240;
 export const MAX_BOARDS = 26;
