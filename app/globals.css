@@ -114,6 +114,8 @@ button { cursor: pointer; }
 .now[data-busy="true"] div { color: #ffffffa0; }
 
 .yours form { margin-top: 8px; }
+.yours { display: grid; gap: 28px; }
+.yours > form { margin-top: -20px; }
 #how, #read { font-size: var(--t1); margin-top: 6px; }
 .row { display: flex; gap: 10px 24px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
 .row:has(textarea) { align-items: start; gap: 10px; }
@@ -273,7 +275,7 @@ figcaption [data-c="pull"]::before { background: #4f7fa6; }
   .list thead { display: block; }
   .list .cuts.saw thead tr { display: block; padding-block: 10px 0; text-align: right; }
   .list thead th:not(:last-child) { position: absolute; clip-path: inset(50%); }
-  .list .cuts.saw thead th { text-align: right; }
+  .list .cuts.saw thead th { display: block; text-align: right; }
   .list .cuts tr { display: grid; grid-template-columns: 88px 1fr auto; gap: 2px 8px; padding: 12px; }
   .list .cuts.saw th, .list .cuts.saw td { padding: 0; }
   .list .cuts tbody th { grid-row: span 3; }
@@ -302,13 +304,15 @@ figcaption [data-c="pull"]::before { background: #4f7fa6; }
   .bench { padding-inline: 0; }
   .panel { padding: 40px; border-radius: 18px; row-gap: 48px; }
   .pile { padding-right: 40px; }
-  .yours { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin: 0; }
+  .yours { grid-column: 1 / -1; grid-template-columns: subgrid; gap: 0 24px; margin: 0; }
+  .yours > form { margin-top: 8px; }
   .yours > h3, .yours form { grid-column: 1; }
   .yours form { padding-right: 40px; }
   .size { grid-column: 2; grid-row: 1 / span 2; }
   .size .row { margin-top: 16px; }
   .result { display: flex; flex-direction: column; }
-  .result .limits { margin-top: auto; }
+  .result .truss { margin-block: auto; }
+  .result .limits { margin: 0; }
   figcaption em { display: inline; }
   .need:not([data-testid="cant"], .none), .trying { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: start; }
   .need b, .trying b { margin: 0; }
@@ -323,8 +327,8 @@ figcaption [data-c="pull"]::before { background: #4f7fa6; }
   .shop > h2, .shop > ul { grid-column: 1; margin: 0; }
   .shop > p:first-of-type { grid-row: 1; align-self: end; }
   .hero { min-height: calc(100svh - 84px); padding-block: 0 24px; }
-  .steps ol { grid-template-columns: 1fr 1.9fr 1fr; column-gap: 56px; }
-  .steps li { display: grid; grid-template-rows: 310px auto 1fr; }
+  .steps ol { grid-template-columns: 1fr 1.4fr 1fr; column-gap: 56px; }
+  .steps li { display: grid; grid-template-rows: 280px auto 1fr; }
   .steps svg { align-self: end; margin-bottom: 28px; }
   .proof h2 { grid-column: 1 / -1; }
   .proof .half { grid-column: 1; }
