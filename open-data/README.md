@@ -18,6 +18,7 @@ Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these p
 | [docs/RESULTS.md](docs/RESULTS.md) | Every result, and what not to claim from it |
 | [docs/DATASET.md](docs/DATASET.md) | One page on every file and column |
 | [docs/AGREEMENT.md](docs/AGREEMENT.md) | The app's engine against a second, separately written program: 200 cases, 0 disagreements |
+| [second-solver/](second-solver/README.md) | Done after the main test: all 288 shapes run through two open-source programs, PyNite and anaStruct. Forces match to within a thousandth of a pound. It is not an engineer's review |
 | [docs/CREDITS.md](docs/CREDITS.md) | Credits and AI use |
 | `data/` | The piles, the 288 shapes, the force in every piece, one result per pile |
 | `results/` | Averages, 95% intervals and the agreement check |
@@ -27,10 +28,10 @@ Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these p
 Commands to make it all again are at the bottom of [docs/DATASET.md](docs/DATASET.md). Run them from this folder. Large working files (`results/parts/`) are left out; the scripts make them again.
 
 ## Are these the original files?
-They are copied from my benchmark repo. `node open-data/copies.mjs`, run from the top of this repo, checks each file against the SHA-256 list in `COPIES.json`. Two changes were made on purpose: the licence line in `docs/DATASET.md`, and a dated note at the bottom of `docs/PREREG.md`. The plan itself is unchanged.
+They are copied from my benchmark repo. `node open-data/copies.mjs`, run from the top of this repo, checks each file against the SHA-256 list in `COPIES.json`. Three changes were made on purpose: the licence line in `docs/DATASET.md`, a dated note at the bottom of `docs/PREREG.md`, and a dated note in `second-solver/README.md`. The plan itself is unchanged.
 
 ## Licence
-- **Code** (`check/`, `scripts/`, `engine/`, `copies.mjs`): [MIT](LICENSE-CODE.txt).
-- **Data and its pages** (`data/`, `results/`, `docs/`): [CC BY 4.0](LICENSE-DATA.txt). Please say that the piles are computer-made.
+- **Code** (`check/`, `scripts/`, `engine/`, the scripts in `second-solver/`, `copies.mjs`): [MIT](LICENSE-CODE.txt).
+- **Data and its pages** (`data/`, `results/`, `docs/`, the results and page in `second-solver/`): [CC BY 4.0](LICENSE-DATA.txt). Please say that the piles are computer-made.
 
 These shapes are design sketches, not permits. Joints, wind, uplift and snow drift are not checked.

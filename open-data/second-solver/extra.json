@@ -1,0 +1,39 @@
+{
+ "point_by_point": {
+  "flips_16ft": [],
+  "flips_all_widths": [],
+  "most_the_share_rises_on_a_passing_board": 0.0004896399514316974
+ },
+ "strict_reading_16ft_shapes": {
+  "queen-p5-t70": 45
+ },
+ "strict_note": "how many of the 10,000 published piles picked that shape",
+ "anastruct_worst_shape": "fink-p7-t60-b28",
+ "anastruct_gap_by_stiffness": {
+  "0.001": 0.0003051850276278856,
+  "1": 0.00030518502728682506,
+  "1000.0": 0.00030518502308041207
+ },
+ "planted_mistakes": {
+  "stiffness for bowing 510,000 (No. 3 row)": {
+   "boards_that_flip": 138,
+   "largest_share_gap": 1.490722410811716
+  },
+  "pull limit 575 (no size factor)": {
+   "boards_that_flip": 0,
+   "largest_share_gap": 0.18442871587462423
+  },
+  "push limit 1,350 (no size factor)": {
+   "boards_that_flip": 22,
+   "largest_share_gap": 0.016952849022571354
+  },
+  "bending limit 900 (no size factor)": {
+   "boards_that_flip": 1670,
+   "largest_share_gap": 3.0059278117822394
+  },
+  "length limit 60 instead of 50": {
+   "boards_that_flip": 42,
+   "largest_share_gap": 9.14823772291129e-14
+  }
+ }
+}

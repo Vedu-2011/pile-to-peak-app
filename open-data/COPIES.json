@@ -1,5 +1,5 @@
 {
- "commit": "6d9e36b26ec51c6e9448ba8ae012b6e66fee3a67",
+ "commit": "bcbe75af930fa2f8ca99b1e832cef8a9095edb98",
  "files": {
   ".gitignore": "1224d478caf1538572cbf2e3e1268b6eeea0d55311db8aeafa38bbe6f4154192",
   "check/compare.py": "0a63b2c9e593027c452438704ace5e6c8b680c33a3d7cb7d8637f0b8ecf08784",
@@ -16,7 +16,7 @@
   "data/shapes-192.json": "4a0a274f191428642956fc803fa07b25954fc9ccb261e0504e04bdcf48712520",
   "data/shapes.csv": "0baff0954e444dbfc60ea41fc64b106133450b8070567d22660b46e003bf4f3f",
   "docs/AGREEMENT.md": "06a183d253b69563a48de07d68d508d5db789d8f39bb7e1ee5d02e5199d2469f",
-  "docs/CREDITS.md": "97492471311973ed10390e3f3d1ac92f871bb71841f6ed52f4c99bc38a244fc0",
+  "docs/CREDITS.md": "daf66ee33e688ee3bcf6698bf156b2011ecda7819869db5175679a2dec7d0857",
   "docs/DATASET.md": "bcb866df195235f79e4d194de0ffa91c0b9d54c1ae60803ad576e033bea6f057",
   "docs/PREREG.md": "a3c6afbc7c62131125df88377e6ff6b98ccc39450463e2e35634d6cdd855d161",
   "docs/RESULTS.md": "8302d591f3895c088b198c2520f1106ac6a323c16778eb49468c48da1656e0dc",
@@ -44,6 +44,21 @@
   "scripts/best_fixed.py": "d192924fcb229a3e58084068fb4472564d40e2ffb33b1b7339eea42b86da8451",
   "scripts/common.py": "f827e9ac6bde5db428e99914660bae265228482c80c9f7bdafff1037dc2596a3",
   "scripts/export_shapes.ts": "69b853d39c2229bfc1abae6c5ab7d3aa19f557813ba5c1bb86d2b9b7e889bf84",
-  "scripts/slope.py": "df70454b29c1cf258d31a94f05fb56fdc859c417a3b1648a5f5c99741bdd1fb9"
+  "scripts/slope.py": "df70454b29c1cf258d31a94f05fb56fdc859c417a3b1648a5f5c99741bdd1fb9",
+  "second-solver/.gitignore": "12725a1ce45e55b1d45af4cf64d4124e8af5d744b33afcecf7a4921e9f86145a",
+  "second-solver/1_app_side.mjs": "9d6ad30b25ad004104fb7b36762454a0c2e4cad4a5987e1ee726aed60fce65a5",
+  "second-solver/2_solve.py": "bccd9d6cc65adb7c36fe44112292de820811b9425d9df468f424968dabfe8744",
+  "second-solver/3_compare.py": "8b82874a8cb9d3536f174c70d71c3cb388509f8d783a578ebf05f8b8c88c2737",
+  "second-solver/4_edges.mjs": "42f5c8df6a7d5e68c42f65e20b0c27e800cbb4c0d27474b490a7a3a9d642a119",
+  "second-solver/5_edges.py": "6a9e2d632bd56917c83fc5248bb253cf28925411e623bcdf80dcc8768486f069",
+  "second-solver/6_extra.py": "35f4fbce7a4ed5266c238510e980c7f0b129aadf9354fcf088c51be902be7b66",
+  "second-solver/7_rounding.py": "47d91a798718c185e34b2c94ed80a3566f54e4df4f27257d4695a557ee3756ee",
+  "second-solver/README.md": "6093e9710d96dfb52793987763e445172e14fa1cf53f8d4e7a85a4eff39896ff",
+  "second-solver/edges.json": "b039f731668866e7a7dd41c3a61917e8ba91b472a09be759c978dde6c802532f",
+  "second-solver/extra.json": "f6ef4dafe37b64e5f32eb5bbc80f51d9aee2eed4b3c4c4e424655c016918f88b",
+  "second-solver/limit-differences.csv": "ab6983d4f6aa6118b571a1b0904dd1d4c2ae656f858e220bf2808cf117ec5a15",
+  "second-solver/requirements.txt": "ef9fea1ff8b191da8f1eea91445633dd1efc82f8ee470c7df97dc98e2cd8cced",
+  "second-solver/results.json": "d9cba8eb7cff3b2f0fd6a76aea128c53d0554f65459fe1919bb498f4cf90e94e",
+  "second-solver/rounding.json": "bff7dcc35f4930222821c0e598e5903eb25ba27d3a8f88b0c2f352725f1e1f36"
  }
 }
