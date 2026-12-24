@@ -29,6 +29,9 @@ export function roofSlope(s: Shape): { rise: string; degrees: string } {
   return { rise: `${s.pitch}-in-12`, degrees: `${Math.round((Math.atan2(s.riseIn, s.spanIn / 2) * 180) / Math.PI)}°` };
 }
 
+/** "a 5-in-12", but "an 8-in-12". */
+export const aSlope = (s: Shape) => `${s.pitch === 8 ? "an" : "a"} ${roofSlope(s).rise}`;
+
 export const MIN_BOARD_IN = 6;
 export const MAX_BOARD_IN = 240;
 export const MAX_BOARDS = 26;

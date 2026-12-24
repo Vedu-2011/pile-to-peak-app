@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
-import { addBoards, feetInches, piecesOf, roofSlope } from "../lib/words";
+import { PITCHES, kingPost } from "../lib/shapes";
+import { aSlope, addBoards, feetInches, piecesOf, roofSlope } from "../lib/words";
 
 /*
  * 20 piles worked by hand. Truss width in feet, board lengths in inches, height of the peak as printed, then the answer.
@@ -35,6 +36,9 @@ describe("the roof slope", () => {
   it("covers every slope on the menu", () => {
     expect(BY_HAND).toHaveLength(20);
     expect(new Set(BY_HAND.map((r) => r[3])).size).toBe(6);
+  });
+  it("a 7-in-12, an 8-in-12", () => {
+    expect(PITCHES.map((p) => aSlope(kingPost(192, p)))).toEqual(["a 4-in-12", "a 5-in-12", "a 6-in-12", "a 7-in-12", "an 8-in-12", "a 9-in-12"]);
   });
   it.each(BY_HAND)("%i ft truss from %j: %s tall is %s, %s", (ft, inches, tall, rise, degrees) => {
     const roof = design({ boards: addBoards([], inches), spanIn: ft * 12 });

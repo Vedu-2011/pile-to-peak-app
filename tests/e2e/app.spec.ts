@@ -120,6 +120,10 @@ test("the roof slope is named with the answer, on the cut list and on the printe
   await go(page).click();
   await expect(page.locator(".key")).toContainText("This is a king post with struts shape at a 4-in-12 roof slope (18°), picked from 288 I tried.");
   await expect(page.getByRole("heading", { name: "Cut list for a 4-in-12 roof (18°)", exact: true })).toBeVisible();
+  await page.goto("/?span=9&b=A64_B111_C92");
+  await go(page).click();
+  await expect(page.locator(".key")).toContainText("at an 8-in-12 roof slope (34°)");
+  await expect(page.getByRole("heading", { name: "Cut list for an 8-in-12 roof (34°)", exact: true })).toBeVisible();
   // Another pile and width, another slope: 4 ft 8 in tall over half of 16 ft is 7 in 12.
   await page.goto("/?span=16&b=A107_B88_C27_D114_E70_F129_G60_H89_I78");
   await go(page).click();
