@@ -12,16 +12,16 @@ const outline = (s: Shape, x: number, y: number, w: number) => {
   return s.bars.map((b) => `M${at(b.a)}L${at(b.b)}`).join("");
 };
 
-/** Every shape it draws for a 16 ft truss, with the one this pile picked filled in. */
+/** Every shape it draws for a 16 ft truss, with the one this pile picked held up in front. */
 function Shapes({ picked }: { picked: Shape }) {
-  const all = allShapes(picked.spanIn), across = 18, w = 44, h = 27;
-  const spot = (i: number) => [(i % across) * w + 3, Math.floor(i / across) * h + 22] as const;
-  const hit = all.findIndex((s) => s.id === picked.id), [x, y] = spot(hit);
+  const all = allShapes(picked.spanIn), across = 18, w = 40, h = 25, tall = Math.ceil(all.length / across) * h;
   return (
-    <svg className="shapes" viewBox={`0 0 ${across * w} ${Math.ceil(all.length / across) * h}`} role="img" aria-label={`All ${all.length} roof shapes, with the one the example pile picked marked.`}>
-      <path d={all.filter((s) => s !== all[hit]).map((s) => outline(s, ...spot(all.indexOf(s)), 38)).join("")} fill="none" stroke="#17324a" strokeOpacity={0.5} strokeWidth={1} />
-      <rect x={x - 11} y={y - 25} width={60} height={33} rx={4} fill="#c2330c" />
-      <path d={outline(picked, x - 5, y + 1, 48)} fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" />
+    <svg className="shapes" viewBox={`0 0 ${across * w - 4} ${tall}`} role="img" aria-label={`All ${all.length} roof shapes, with the one the example pile picked held up in front.`}>
+      <path d={all.map((s, i) => outline(s, (i % across) * w, Math.floor(i / across) * h + 21, 36)).join("")} fill="none" stroke="#17324a" strokeOpacity={0.62} strokeWidth={1.1} />
+      <g transform={`translate(188 ${tall / 2 - 72})`}>
+        <rect y="8" width="340" height="144" rx="10" fill="#3a1a08" opacity=".22" /><rect width="340" height="144" rx="10" fill="#c2330c" />
+        <path d={outline(picked, 30, 106, 280)} fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </svg>
   );
 }
@@ -30,7 +30,7 @@ function Shapes({ picked }: { picked: Shape }) {
 function Tape() {
   const inch = 12;
   return (
-    <svg className="tape" viewBox="0 0 400 270" role="img" aria-label="A tape measure along an old board, reading 2 ft 6 in.">
+    <svg className="tape" viewBox="10 20 390 210" role="img" aria-label="A tape measure along an old board, reading 2 ft 6 in.">
       <rect x="14" y="150" width="360" height="66" rx="2" fill={woodColor(0.12)} /><image href={grain(1)} x="14" y="150" width="360" height="66" preserveAspectRatio="xMidYMid slice" />
       <rect x="14" y="216" width="360" height="12" fill="#5b2a10" opacity=".85" />
       <path d="M14 118h372v30H14z" fill="#ffd23f" /><path d="M10 114h6v50h-6z" fill="#8fa3b3" />
@@ -45,15 +45,15 @@ function Tape() {
 function Cut({ roof }: { roof: Roof }) {
   const old = piecesOf(roof).filter((p) => p.boardId).sort((a, b) => b.cutIn - a.cutIn).slice(1, 5);
   return (
-    <svg className="cut" viewBox="0 0 400 270" role="img" aria-label="Pieces from the example, cut and labelled.">
+    <svg className="cut" viewBox="4 0 366 232" role="img" aria-label="Pieces from the example, cut and labelled.">
       {old.map((p, i) => {
-        const w = p.cutIn * 3.55, y = 8 + i * 66;
+        const w = p.cutIn * 2.9, y = i * 60;
         return (
           <g key={p.barId}>
             <rect x="4" y={y + 42} width={w} height="9" fill="#5b2a10" opacity=".8" />
             <rect x="4" y={y} width={w} height="44" rx="2" fill={woodColor(p.check.use)} /><image href={grain(i)} x="4" y={y} width={w} height="44" preserveAspectRatio="xMidYMid slice" />
             <rect x="16" y={y + 6} width="46" height="32" rx="3" fill="#17324a" /><text x="39" y={y + 29} textAnchor="middle" fill="#fff" fontSize="20" fontWeight="800">{p.tag}</text>
-            <text x={w + 16} y={y + 28} fontSize="19" fontWeight="700" fill="#17324a">{w < 270 && feetInches(p.cutIn)}</text>
+            <text x={w + 16} y={y + 28} fontSize="19" fontWeight="700" fill="#17324a">{feetInches(p.cutIn)}</text>
           </g>
         );
       })}
@@ -80,7 +80,7 @@ export function Proof() {
     <section className="proof" aria-label="What it saves">
       <div className="wrap">
         <h2>New wood you still have to buy</h2>
-        <p className="big"><b>{IMPACT.app} ft</b> <span>for one 16 ft truss from ten old boards. The usual truss, cut longest boards first, takes {IMPACT.longest} ft.</span></p>
+        <p className="big"><b>{IMPACT.app} ft</b> <span>on average, for one 16 ft truss from ten old boards. The usual truss, cut longest boards first, takes {IMPACT.longest} ft.</span></p>
         <div className="half">
           <h3>The honest half</h3>
           <p>One good fixed shape already gets to {IMPACT.fixed} ft. Letting each pile pick saves the last {ft1(fixed.saves_ft)} ft, and on {fixed.piles_same} of 1,000 piles it saves nothing more.</p>
@@ -98,39 +98,52 @@ export function Proof() {
 }
 
 /** The example's truss with the force in every board. */
+const WIDE = 1200;
 function Forces({ roof }: { roof: Roof }) {
-  const pieces = piecesOf(roof), { height, poses, joints, thick } = layout(roof.shape, pieces, 588);
+  const pieces = piecesOf(roof), { height, poses, joints, thick } = layout(roof.shape, pieces, WIDE);
   return (
-    <svg className="forces" viewBox={`0 0 588 ${(height + 26).toFixed(0)}`} role="img" aria-label="The example truss with the force in each board, in pounds.">
+    <svg className="forces" viewBox={`0 0 ${WIDE} ${(height + 26).toFixed(0)}`} role="img" aria-label="The example truss with the force in each board, in pounds.">
       <g transform="translate(0 16)">
         {poses.map((p, i) => <rect key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.turn.toFixed(2)})`} x={-p.len / 2} y={-thick / 2} width={p.len} height={thick} rx={2} fill={pieces[i]!.check.forceLb > 1 ? "#4f7fa6" : pieces[i]!.check.forceLb < -1 ? "#c2330c" : "#8b98a3"} />)}
-        {joints.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r={4} fill="#17324a" />)}
-        {poses.map((p, i) => { const t = `${Math.round(Math.abs(pieces[i]!.check.forceLb)).toLocaleString("en-US")} lb`, w = t.length * 8.2 + 12;
-          return <g key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}><rect x={-w / 2} y={-11} width={w} height={22} rx={3} fill="#fff" /><text textAnchor="middle" y={5.5} fontSize={16} fontWeight={700} fill="#17324a">{t}</text></g>; })}
+        {joints.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r={7} fill="#17324a" />)}
+        {poses.map((p, i) => { const t = `${Math.round(Math.abs(pieces[i]!.check.forceLb)).toLocaleString("en-US")} lb`, w = t.length * 11.5 + 18;
+          return <g key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}><rect x={-w / 2} y={-16} width={w} height={32} rx={4} fill="#fff" /><text textAnchor="middle" y={8} fontSize={23} fontWeight={700} fill="#17324a">{t}</text></g>; })}
       </g>
     </svg>
   );
 }
 
+const board = (x: number, y: number, w: number, h: number, n: number, turn = 0) => (
+  <g key={`${x} ${y}`} transform={`rotate(${turn} ${x} ${y})`}><rect x={x} y={y} width={w} height={h} rx={2} fill={woodColor(0.12 + n * 0.12)} /><image href={grain(n)} x={x} y={y} width={w} height={h} preserveAspectRatio="xMidYMid slice" /></g>
+);
+/** A small drawing of each thing the app leaves out. */
+const LEFT_OUT = {
+  joint: <>{board(8, 88, 206, 24, 1)}{board(26, 92, 124, 24, 2, -38)}<path d="M52 66h62v50H52z" fill="#8fa3b3" /><path d="M62 77h.1M83 77h.1M104 77h.1M62 105h.1M83 105h.1M104 105h.1" stroke="#17324a" strokeWidth="8" strokeLinecap="round" /></>,
+  wind: <>{board(100, 106, 78, 16, 2, -48)}{board(150, 47, 84, 16, 1, 48)}<path d="M4 38h62c18 0 18-24 2-24M4 62h84c20 0 20 27 2 27M4 86h48" fill="none" stroke="#17324a" strokeWidth="7" strokeLinecap="round" /></>,
+  wood: <>{board(8, 40, 204, 58, 3)}<path d="M212 40v58h-52c10-9-6-13 6-22s-8-13 5-20-3-9 1-16z" fill="#4b2411" /><path d="M42 58h.1M72 80h.1M112 56h.1" stroke="#17324a" strokeWidth="9" strokeLinecap="round" /></>,
+  pile: <>{board(20, 94, 190, 20, 0)}{board(12, 70, 150, 20, 2, 3)}{board(52, 50, 128, 20, 1, -4)}{board(40, 14, 96, 20, 3, 14)}</>,
+};
+const Limit = ({ of }: { of: keyof typeof LEFT_OUT }) => <svg viewBox="0 0 220 124" aria-hidden="true">{LEFT_OUT[of]}</svg>;
+
 export function Checked({ roof }: { roof: Roof }) {
   return (
-    <section className="wrap checked" aria-labelledby="check">
+    <section className="checked" aria-labelledby="check"><div className="wrap">
+      <h2 id="check">Two other programs get the same forces</h2>
       <div className="agree">
-        <h2 id="check">Two other programs get the same forces</h2>
         <p>I ran all {roof.tried} shapes through <a href="https://github.com/JWock82/Pynite">PyNite</a> and <a href="https://github.com/ritchie46/anaStruct">anaStruct</a>, which other people wrote. Every force matched mine to within a thousandth of a pound.</p>
         <p>That is not an engineer’s review. You can <Link href="/maths/">redo one truss by hand</Link>.</p>
       </div>
-      <figure><Forces roof={roof} /><figcaption><span data-c="push">Pushed</span> <span data-c="pull">Pulled</span> The example truss, in pounds.</figcaption></figure>
+      <figure><Forces roof={roof} /><figcaption><span data-c="push">Pushed</span> <span data-c="pull">Pulled</span> The example truss.</figcaption></figure>
       <div className="not">
         <h3>What it doesn’t check</h3>
         <ul>
-          <li><b>The joints.</b> They do a lot of the work, and I don’t design them.</li>
-          <li><b>Wind and drift.</b> No wind, uplift, or snow on one side only.</li>
-          <li><b>The wood itself.</b> No rot, old nail holes or sag.</li>
-          <li><b>Real piles.</b> My test piles are computer-made.</li>
+          <li><Limit of="joint" /><b>The joints.</b> They do a lot of the work, and I don’t design them.</li>
+          <li><Limit of="wind" /><b>Wind and drift.</b> No wind, uplift, or snow on one side only.</li>
+          <li><Limit of="wood" /><b>The wood itself.</b> No rot, old nail holes or sag.</li>
+          <li><Limit of="pile" /><b>Real piles.</b> My test piles are computer-made.</li>
         </ul>
       </div>
-    </section>
+    </div></section>
   );
 }
 
@@ -140,7 +153,7 @@ function Street() {
     const x = c * 26 + 2, y = r * 27 + 25, k = (c * 7 + r * 13 + ((c * r) % 5)) % 4, h = [10, 13, 8, 11][k]!, w = [19, 17, 21, 18][k]!, p = [8, 7, 7, 10][k]!;
     return `M${x} ${y}v${-h}h-1.5l${w / 2 + 1.5} ${-p}l${w / 2 + 1.5} ${p}h-1.5v${h}z`;
   }).join(""));
-  return <svg className="street" viewBox="0 0 1170 462" role="img" aria-label="765 small houses, one for each building taken apart.">{all.map((d, r) => <path key={r} d={d} fill="#17324a" fillOpacity={(0.34 + r * 0.038).toFixed(2)} />)}</svg>;
+  return <svg className="street" viewBox="0 0 1170 462" role="img" aria-label="765 small houses, one for each building taken apart.">{all.map((d, r) => <path key={r} d={d} fill="#ffd9b8" fillOpacity={(0.7 + r * 0.018).toFixed(2)} />)}</svg>;
 }
 
 export function Why() {
@@ -148,7 +161,7 @@ export function Why() {
     <section className="why" aria-label="Where old boards come from">
       <div className="wrap">
         <h2>765 old buildings</h2>
-        <p>taken apart piece by piece in Portland, Oregon, and more than 4.8 million pounds of lumber kept for reuse. (<a href={PORTLAND_TEN_YEARS}>City of Portland, October 2026</a>) Those boards come in odd lengths. This app is for the small, awkward piles.</p>
+        <p>They were taken apart piece by piece in Portland, Oregon, and more than 4.8 million pounds of lumber was kept for reuse. (<a href={PORTLAND_TEN_YEARS}>City of Portland, October 2026</a>) Those boards come in odd lengths. This app is for the small, awkward piles.</p>
         <Street />
       </div>
     </section>

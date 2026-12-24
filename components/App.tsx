@@ -57,7 +57,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   const mine = write(pile) !== write(EXAMPLE), plain = !mine && span === EXAMPLE_SPAN_IN && !oldOnly;
 
   const build = () => { (window as { earlyTap?: boolean }).earlyTap = false; setUp(false); setPlay((n) => n + 1);
-    document.getElementById("bench")!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    document.getElementById(innerWidth < 960 ? "result" : "bench")!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     top.current?.focus({ preventScroll: true });
   };
 
@@ -149,7 +149,33 @@ export function App({ example, children }: { example: Roof; children: React.Reac
         </div>
         <main>
           <div className="wrap bench" id="bench">
+            {result && <Now result={result} pieces={pieces} busy={busy} />}
             <div className="panel">
+              <section className="pile" aria-label="The pile">
+                <h2>{mine ? "Your pile" : "An example pile"}</h2>
+                {!pile.length ? <p>The pile is empty. Type in your boards to start.</p> : <p className="hint">Tap a board to take it out. {fresh && <span>{EXAMPLE_HINT}</span>}</p>}
+                <ul>
+                  {pile.map((b, n) => {
+                    // A new pile can reuse the letters, so only mark boards the answer was worked out for.
+                    const solved = solvedPile.includes(b), cuts = solved ? pieces.filter((p) => p.boardId === b.id) : [], spare = result?.kind === "roof" && solved && !cuts.length;
+                    return (
+                      <li key={b.id}>
+                        <button className="out" id={`out-${b.id}`} onClick={() => remove(b)} aria-label={`Take out board ${b.id}, ${feetInches(b.lengthIn)}`}>
+                          <span className="lane" style={{ marginLeft: [0, 9, 3, 12, 5, 0, 8][n % 7] }}>
+                            <span className="board" data-spare={spare || undefined} ref={(el) => { if (el) bars.current.set(b.id, el); else bars.current.delete(b.id); }} style={{ width: `${(b.lengthIn / longest) * 100}%`, "--grain": `url(${grain(n)})` } as React.CSSProperties}>
+                              {cuts.map((p) => <span key={p.barId} className="piece" style={{ left: `${(p.startIn / b.lengthIn) * 100}%`, width: `${(p.cutIn / b.lengthIn) * 100}%`, background: woodColor(p.check.use) }}><i>{p.tag}</i></span>)}
+                              {!cuts.length && <i>{b.id}</i>}
+                            </span>
+                          </span>
+                          <span className="len">{feetInches(b.lengthIn)}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
+              </section>
+
               <section className="result" id="result" aria-busy={busy} data-up={up || result?.kind === "cant"} ref={top} tabIndex={-1} aria-label="Result">
                 <h2>{result?.kind === "cant" ? "No roof yet" : "The roof it picks"}</h2>
                 <div className="answer" aria-live="polite">
@@ -182,61 +208,33 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                 {result?.kind === "cant" && <p className="limits">{LIMITS}</p>}
               </section>
 
-              <div className="side">
-                {result && <Now result={result} pieces={pieces} busy={busy} />}
-                <section className="pile" aria-label="The pile">
-                  <h2>{mine ? "Your pile" : "An example pile"}</h2>
-                  {!pile.length ? <p>The pile is empty. Type in your boards to start.</p> : <p className="hint">Tap a board to take it out. {fresh && <span>{EXAMPLE_HINT}</span>}</p>}
-                  <ul>
-                    {pile.map((b, n) => {
-                      // A new pile can reuse the letters, so only mark boards the answer was worked out for.
-                      const solved = solvedPile.includes(b), cuts = solved ? pieces.filter((p) => p.boardId === b.id) : [], spare = result?.kind === "roof" && solved && !cuts.length;
-                      return (
-                        <li key={b.id}>
-                          <button className="out" id={`out-${b.id}`} onClick={() => remove(b)} aria-label={`Take out board ${b.id}, ${feetInches(b.lengthIn)}`}>
-                            <span className="lane" style={{ marginLeft: [0, 9, 3, 12, 5, 0, 8][n % 7] }}>
-                              <span className="board" data-spare={spare || undefined} ref={(el) => { if (el) bars.current.set(b.id, el); else bars.current.delete(b.id); }} style={{ width: `${(b.lengthIn / longest) * 100}%`, "--grain": `url(${grain(n)})` } as React.CSSProperties}>
-                                {cuts.map((p) => <span key={p.barId} className="piece" style={{ left: `${(p.startIn / b.lengthIn) * 100}%`, width: `${(p.cutIn / b.lengthIn) * 100}%`, background: woodColor(p.check.use) }}><i>{p.tag}</i></span>)}
-                                {!cuts.length && <i>{b.id}</i>}
-                              </span>
-                            </span>
-                            <span className="len">{feetInches(b.lengthIn)}</span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
-                </section>
-
-                <section className="yours" aria-label="Change the pile">
-                  <h3>Make it your pile</h3>
-                  <form onSubmit={add}>
-                    <label htmlFor="len">Lengths of your old 2x4s, with a comma between boards</label>
-                    <div className="row">
-                      <textarea id="len" rows={1} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
-                        aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => { setTyped(e.target.value); setNote([]); }}
-                        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />
-                      <button className="plain" type="submit">Add</button>
-                    </div>
-                    <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
-                    <p id="read">{heard.length > 0 && `I read ${heard.length} ${heard.length === 1 ? "board" : "boards"}: ${heard.map(feetInches).join(", ")}.`}</p>
-                    <div id="note" role="status">{note.map((line, i) => <p key={i}>{line}</p>)}</div>
-                  </form>
+              <section className="yours" aria-label="Change the pile">
+                <h3>Make it your pile</h3>
+                <form onSubmit={add}>
+                  <label htmlFor="len">Lengths of your old 2x4s, with a comma between boards</label>
                   <div className="row">
-                    <label className="pick">Truss width
-                      <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>
-                        {Array.from({ length: (MAX_SPAN_IN - MIN_SPAN_IN) / 12 + 1 }, (_, i) => MIN_SPAN_IN + i * 12).map((s) => <option key={s} value={s}>{s / 12} ft</option>)}
-                      </select>
-                    </label>
-                    <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
+                    <textarea id="len" rows={1} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
+                      aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => { setTyped(e.target.value); setNote([]); }}
+                      onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />
+                    <button className="plain" type="submit">Add</button>
                   </div>
-                  <div className="row">
-                    <button className="plain quiet" onClick={() => startOver([])}>Empty the pile</button>
-                    <button className="plain quiet" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
-                  </div>
-                </section>
-              </div>
+                  <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
+                  <p id="read">{heard.length > 0 && `I read ${heard.length} ${heard.length === 1 ? "board" : "boards"}: ${heard.map(feetInches).join(", ")}.`}</p>
+                  <div id="note" role="status">{note.map((line, i) => <p key={i}>{line}</p>)}</div>
+                </form>
+                <div className="row">
+                  <label className="pick">Truss width
+                    <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>
+                      {Array.from({ length: (MAX_SPAN_IN - MIN_SPAN_IN) / 12 + 1 }, (_, i) => MIN_SPAN_IN + i * 12).map((s) => <option key={s} value={s}>{s / 12} ft</option>)}
+                    </select>
+                  </label>
+                  <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
+                </div>
+                <div className="row">
+                  <button className="plain quiet" onClick={() => startOver([])}>Empty the pile</button>
+                  <button className="plain quiet" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
+                </div>
+              </section>
 
               {result?.kind === "roof" && (
                 <section className="list" aria-label="Cut list" aria-busy={busy}>

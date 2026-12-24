@@ -10,16 +10,18 @@ export function Now({ result, pieces, busy }: { result: DesignResult; pieces: Pi
   const roof = result.kind === "roof" ? result : null;
 
   useEffect(() => {
-    const big = document.querySelector("#result .truss") ?? document.querySelector("#result .need"), pile = document.querySelector(".side");
-    if (!big || !pile) return;
-    // Everything below the top edge counts as in view, so a long jump down the page is noticed too.
+    const big = document.querySelector("#result .truss") ?? document.querySelector("#result .need");
+    if (!big) return;
+    // On once the pile or its form has reached the top part of the screen and the roof itself can't be seen.
     const inView = new Map<Element, boolean>();
-    const seen = new IntersectionObserver((all) => {
+    const read = (all: IntersectionObserverEntry[]) => {
       for (const e of all) inView.set(e.target, e.isIntersecting);
-      setOn(!inView.get(big) && !!inView.get(pile));
-    }, { rootMargin: "0px 0px 100000px 0px" });
-    seen.observe(big); seen.observe(pile);
-    return () => seen.disconnect();
+      setOn(!inView.get(big) && [...inView].some(([el, there]) => el !== big && there));
+    };
+    const roof = new IntersectionObserver(read), edit = new IntersectionObserver(read, { rootMargin: "0px 0px -70% 0px" });
+    roof.observe(big);
+    document.querySelectorAll(".pile, .yours").forEach((el) => edit.observe(el));
+    return () => { roof.disconnect(); edit.disconnect(); };
   }, [result.kind]);
 
   const k = roof ? 170 / roof.shape.spanIn : 1, h = roof ? roof.shape.riseIn * k : 0;

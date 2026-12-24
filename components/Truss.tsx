@@ -104,7 +104,7 @@ export function Truss({ shape, pieces, from, print, play = 0, onUp }: {
           {pieces.map((p, i) => {
             const e = view.poses[i]!, fresh = p.boardId === null;
             return (
-              <g key={p.barId} ref={(n) => { groups.current[i] = n; }} transform={place(e)}>
+              <g key={p.barId} className={fresh ? undefined : "old"} ref={(n) => { groups.current[i] = n; }} transform={place(e)}>
                 <rect x={-e.len / 2} y={-e.thick / 2} width={e.len} height={e.thick} rx={1.5}
                   fill={fresh || print ? "#fff" : woodColor(p.check.use)} stroke={fresh || print ? "#17324a" : "#5b2a10"}
                   strokeWidth={fresh ? 2 : 1.2} strokeDasharray={fresh ? "6 4" : undefined} />
