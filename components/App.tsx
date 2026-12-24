@@ -5,6 +5,7 @@ import { search, warmUp } from "@/lib/search";
 import { shopping } from "@/lib/shopping";
 import type { Board, Cant, DesignInput, DesignResult, Roof } from "@/lib/types";
 import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, aSlope, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, roofSlope, whyNot, type Piece } from "@/lib/words";
+import { Back } from "./Back";
 import { Bar } from "./Bar";
 import { Foot } from "./Foot";
 import { Now } from "./Now";
@@ -20,6 +21,12 @@ const MISSING_FULL_IN = 120;
 
 const EXAMPLE = addBoards([], EXAMPLE_IN);
 const EXAMPLE_INPUT: DesignInput = { boards: EXAMPLE, spanIn: EXAMPLE_SPAN_IN };
+/** Under this width the roof sits below the pile instead of beside it. */
+const isPhone = () => innerWidth < 960;
+const glideTo = (id: string) => document.getElementById(id)!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+const clock = () => performance.now();
+/** The roof and its number are both whole on the screen. */
+const roofShows = () => [...document.querySelectorAll("#result .need, #result .truss")].every((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
 const write = (pile: Board[]) => pile.map((b) => b.id + b.lengthIn).join("_");
 
 function fromAddress(): { pile: Board[]; span: number; oldOnly: boolean } | null {
@@ -43,6 +50,8 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   const [oldOnly, setOldOnly] = useState(false);
   const [play, setPlay] = useState(0);
   const [gone, setGone] = useState<{ board: Board; at: number } | null>(null);
+  // On a phone, the board whose move took the page from the pile to the roof.
+  const [moved, setMoved] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const [last, setLast] = useState<{ input: DesignInput; result: DesignResult } | null>(known);
   const [note, setNote] = useState<string[]>([]);
@@ -54,11 +63,11 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   const widthBox = useRef<HTMLSelectElement>(null), oldBox = useRef<HTMLInputElement>(null), lengthBox = useRef<HTMLTextAreaElement>(null);
   const bars = useRef(new Map<string, HTMLElement>());
   const used = useRef(new Set<string>());
-  const focusNext = useRef<string | null>(null);
+  const focusNext = useRef<string | null>(null), glide = useRef(false), left = useRef(-Infinity);
   const mine = write(pile) !== write(EXAMPLE), plain = !mine && span === EXAMPLE_SPAN_IN && !oldOnly;
 
   const build = () => { (window as { earlyTap?: boolean }).earlyTap = false; setUp(false); setPlay((n) => n + 1);
-    document.getElementById(innerWidth < 960 ? "result" : "bench")!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    glideTo(isPhone() ? "result" : "bench");
     top.current?.focus({ preventScroll: true });
   };
 
@@ -86,6 +95,8 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   useEffect(() => {
     if (focusNext.current) document.getElementById(focusNext.current)?.focus({ preventScroll: true });
     focusNext.current = null;
+    if (glide.current) glideTo("result");
+    glide.current = false;
   }, [pile]);
 
   const input = useMemo<DesignInput>(() => (plain ? EXAMPLE_INPUT : { boards: pile, spanIn: span, maxNewIn: oldOnly ? 0 : undefined }), [plain, pile, span, oldOnly]);
@@ -120,9 +131,27 @@ export function App({ example, children }: { example: Roof; children: React.Reac
     return { x: r.left - s.left + p.startIn * scale + len / 2, y: r.top - s.top + r.height / 2, len, thick: r.height, turn: 0 };
   }; }, [pile]);
 
-  const change = (next: Board[]) => { for (const b of pile) used.current.add(b.id); setPile(next); setGone(null); setNote([]); };
-  const remove = (b: Board) => { const at = pile.indexOf(b); change(pile.filter((o) => o !== b)); setGone({ board: b, at }); focusNext.current = "put-back"; };
-  const putBack = () => { if (gone) { change([...pile.slice(0, gone.at), gone.board, ...pile.slice(gone.at)]); focusNext.current = `out-${gone.board.id}`; } };
+  // The box grows with what is typed, so a second line never runs into its edge.
+  useLayoutEffect(() => {
+    const box = lengthBox.current!;
+    const fit = () => { box.style.height = "auto"; box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`; };
+    fit();
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, [typed]);
+
+  const change = (next: Board[]) => { for (const b of pile) used.current.add(b.id); setPile(next); setGone(null); setMoved(null); setNote([]); };
+  // A board went out or back. On a phone the roof may be off the screen, so go and show it. If not, the keyboard stays in the pile.
+  const move = (b: Board, stay: string) => {
+    // Right after "Back to the pile" the roof can still be sliding away.
+    const go = isPhone() && (!roofShows() || clock() - left.current < 1000);
+    if (go) setMoved(b.id);
+    glide.current = go;
+    focusNext.current = go ? "result" : stay;
+  };
+  const remove = (b: Board) => { const at = pile.indexOf(b); change(pile.filter((o) => o !== b)); setGone({ board: b, at }); move(b, "put-back"); };
+  const putBack = () => { if (gone) { change([...pile.slice(0, gone.at), gone.board, ...pile.slice(gone.at)]); move(gone.board, `out-${gone.board.id}`); } };
+  const backToPile = () => { left.current = clock(); document.getElementById(gone ? "put-back" : `out-${moved}`)?.focus({ preventScroll: true }); glideTo("pile"); };
   const startOver = (next: Board[]) => { change(next); used.current.clear(); };
 
   const add = (e: React.FormEvent) => {
@@ -160,7 +189,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
           <div className="wrap bench" id="bench">
             {result && <Now result={result} pieces={pieces} busy={busy} />}
             <div className="panel">
-              <section className="pile" aria-label="The pile">
+              <section className="pile" id="pile" aria-label="The pile">
                 <h2>{mine ? "Your pile" : "An example pile"}</h2>
                 {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
                 {!pile.length ? <><p>The pile is empty. Type in your boards to start.</p><div className="rack" aria-hidden="true"><i /><i /><i /><i /></div></> : !gone && <p className="hint">Tap a board to take it out. {fresh && <span>{EXAMPLE_HINT}</span>}</p>}
@@ -188,6 +217,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
               </section>
 
               <section className="result" id="result" aria-busy={busy} data-up={up || result?.kind === "cant"} ref={top} tabIndex={-1} aria-label="Result">
+                {moved && <Back onBack={backToPile}>Board {moved} is {gone ? "out" : "back in"}</Back>}
                 <h2>{result?.kind === "cant" ? "No roof yet" : "The roof it picks"}</h2>
                 <div className="answer" aria-live="polite">
                   {!result && <p>Trying the shapes…</p>}

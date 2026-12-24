@@ -114,7 +114,7 @@ export default function Results() {
             ))}
           </ul>
           </details>
-          <p>I call anything under 0.1 ft “no gain”. If the likely range crosses 0.1, I call it “too close to call”. I wrote both rules down before the run. Ten boards of 4 to 8 ft only just count as no gain.</p>
+          <p>I call anything under 0.1 ft “no gain”. If the likely range crosses 0.1, I call it “too close to call”. I wrote both rules down before the run. My public repo can’t prove that order. Ten boards of 4 to 8 ft only just count as no gain.</p>
           <p>With a big pile, one good shape already fits. With boards of 6 to 9 ft, any method works.</p>
         </section>
 

@@ -78,7 +78,7 @@ export function Steps({ roof }: { roof: Roof }) {
       <ol>
         <li><Tape /><h3>Measure your boards</h3><p>Any lengths from 6 in to 20 ft. Type them in, or start with the example.</p></li>
         <li><Shapes picked={roof.shape} /><h3>It tries {roof.tried} roof shapes</h3><p>Each one has to hold its load on paper. The one that needs the least new wood wins.</p></li>
-        <li><Cut roof={roof} /><h3>Cut, label, build up</h3><p>Print the list. Every piece has a name, a length and a place.</p></li>
+        <li><Cut roof={roof} /><h3>Print, label, check</h3><p>Print the list. Every piece has a name, a length and a place.</p></li>
       </ol>
     </section>
   );
@@ -152,7 +152,7 @@ export function Checked({ roof }: { roof: Roof }) {
       <div className="not">
         <h3>What it doesn’t check</h3>
         <ul>
-          <li><Limit of="joint" /><p><b>The joints.</b> They do a lot of the work, and I don’t design them.</p></li>
+          <li><Limit of="joint" /><p><b>The joints.</b> They do a lot of the work, and I don’t design them. The bottom is at least two boards that meet at a joint. In the example that joint has to hold about 1,200 lb of pull.</p></li>
           <li><Limit of="tip" /><p><b>Wind and drift.</b> No wind, uplift, or snow on one side only.</p></li>
           <li><Limit of="wood" /><p><b>The wood itself.</b> No rot, old nail holes or sag.</p></li>
           <li><Limit of="pile" /><p><b>Real piles.</b> My test piles are computer-made.</p></li>

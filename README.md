@@ -53,6 +53,12 @@ node open-data/copies.mjs    # the open data is unchanged
 npx tsx scripts/worker-check.ts   # with npm start running: the worker against all 10,000 piles, takes a while
 ```
 
+Check the 82 yourself. This needs Python with NumPy, and a C compiler:
+```
+cd open-data && python3 scripts/slope.py
+```
+It takes about a minute. Look for `pile_picks` under `all_slopes`: 819 of 1,000 piles needed no new wood, which is the 82 in 100 above.
+
 ## Licence
 Code: [MIT](LICENSE). Data and results in `open-data/`: [CC BY 4.0](open-data/LICENSE-DATA.txt). Fonts: SIL Open Font License.
 

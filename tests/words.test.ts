@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "../lib/lumber";
+import { allShapes } from "../lib/shapes";
 import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, aFt, addBoards, atLeast, feetInches, limitInWords, piecesOf, readLengths, whyNot } from "../lib/words";
 
 describe("words", () => {
@@ -110,4 +111,17 @@ it("the example's hint is true: only the longest board is promised to change the
   expect(shape(pile.filter((b) => b !== longest))).not.toBe(shape(pile));
   // Why it can't say "any board": these four change nothing.
   for (const id of ["G", "H", "I", "J"]) expect(shape(pile.filter((b) => b.id !== id))).toBe(shape(pile));
+});
+
+describe("the joint in the bottom", () => {
+  it("every shape at every width has at least two bottom boards", () => {
+    for (let span = MIN_SPAN_IN; span <= MAX_SPAN_IN; span += 12)
+      for (const s of allShapes(span)) expect(s.bars.filter((b) => b.role === "bottom").length).toBeGreaterThanOrEqual(2);
+  });
+  it("in the example it holds about 1,200 lb of pull", () => {
+    const r = design({ boards: addBoards([], EXAMPLE_IN), spanIn: EXAMPLE_SPAN_IN });
+    if (r.kind !== "roof") throw new Error("no roof");
+    const pulls = r.shape.bars.flatMap((b, i) => (b.role === "bottom" ? [Math.round(r.check.bars[i]!.forceLb)] : []));
+    expect(pulls).toEqual([1260, 1176]);
+  });
 });

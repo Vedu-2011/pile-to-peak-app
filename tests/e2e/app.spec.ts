@@ -247,6 +247,7 @@ test("an 8 ft truss, with and without an answer", async ({ page }) => {
 });
 
 test("the keyboard stays in place when boards go out and back", async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 960, "on a phone the page moves to the roof, tested below");
   await page.goto("/");
   await go(page).click();
   await page.getByRole("button", { name: /^Take out board B/ }).press("Enter");
@@ -525,7 +526,7 @@ test("on a small phone nothing scrolls sideways, new pieces keep clear of their 
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
   await go(page).click();
-  const now = page.locator(".now > div");
+  const now = page.locator(".now:not(.back) > div");
   await expect(now).toBeHidden();
   await page.getByRole("button", { name: /^Take out board A/ }).click();
   await expect(page.getByTestId("need")).toContainText("13.3 ft");
@@ -558,7 +559,7 @@ test("an answer that changes off the screen still shows", async ({ page }) => {
   await page.goto("/");
   await go(page).click();
   await expect(page.locator("#result")).toHaveAttribute("data-up", "true");
-  const now = page.locator(".now > div");
+  const now = page.locator(".now:not(.back) > div");
   await expect(now).toBeHidden();
   await page.getByText("Old wood only").evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 200));
   await expect(now).toBeVisible();
@@ -572,4 +573,88 @@ test("the line under the roof names every board that works hardest", async ({ pa
   await expect(page.locator(".key")).toContainText("NEW 1 works hardest, at 74%.");
   await page.getByLabel("Truss width").selectOption("144");
   await expect(page.locator(".key")).toContainText("D and E work hardest, at 35%.", { timeout: 20000 });
+});
+
+// The roof and its number, both whole and clear of the bar at the top.
+const roofShows = (page: Page) => expect.poll(() => page.evaluate(() => {
+  const bar = [...document.querySelectorAll(".now > div")].find((el) => getComputedStyle(el).visibility === "visible")?.getBoundingClientRect().bottom ?? 0;
+  return ["#result .need", "#result .truss"].map((q) => { const r = document.querySelector(q)!.getBoundingClientRect(); return r.top >= bar && r.bottom <= innerHeight; }).join();
+})).toBe("true,true");
+
+for (const motion of ["no-preference", "reduce"] as const) test(`on a phone, a board out or back brings the roof into view, with a way back to the pile (motion: ${motion})`, async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 960, "phones only");
+  await page.emulateMedia({ reducedMotion: motion });
+  await page.goto("/");
+  await go(page).click();
+  await expect(page.locator("#result")).toHaveAttribute("data-up", "true");
+  const back = page.getByRole("button", { name: "Back to the pile" });
+  await expect(back).toBeHidden();
+  await page.getByRole("button", { name: /^Take out board A/ }).click();
+  await expect(page.getByTestId("need")).toContainText("13.3 ft");
+  await roofShows(page);
+  await expect(back).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".back")).toContainText("Board A is out");
+  // Still there further down, at the limits.
+  await page.getByTestId("limits").scrollIntoViewIfNeeded();
+  await expect(back).toBeInViewport({ ratio: 1 });
+  await back.click();
+  const put = page.getByRole("button", { name: "Put it back" });
+  await expect(put).toBeInViewport({ ratio: 1 });
+  await expect(back).toBeHidden();
+  await put.click();
+  await expect(page.getByTestId("need")).toContainText("5.3 ft");
+  await roofShows(page);
+  await expect(page.locator(".back")).toContainText("Board A is back in");
+  await back.click();
+  await expect(page.getByRole("button", { name: /^Take out board A/ })).toBeInViewport({ ratio: 1 });
+});
+
+test("on a phone the keyboard goes to the roof and back to the pile", async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 960, "phones only");
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Take out board B/ }).press("Enter");
+  await expect(page.locator("#result")).toBeFocused();
+  await roofShows(page);
+  const back = page.getByRole("button", { name: "Back to the pile" });
+  await expect(back).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(back).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Put it back" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#result")).toBeFocused();
+  await expect(back).toBeVisible();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: /^Take out board B/ })).toBeFocused();
+});
+
+test("the page stays put when the roof is already on the screen", async ({ page }) => {
+  // Tall enough on a phone to hold the last boards and the whole roof together. A laptop shows both side by side.
+  if (page.viewportSize()!.width < 960) await page.setViewportSize({ width: 375, height: 1400 });
+  await page.goto("/");
+  await expect(page.locator(".key")).toBeVisible();
+  await page.locator("#bench").evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY));
+  await roofShows(page);
+  await page.getByRole("button", { name: /^Take out board J/ }).evaluate((el) => (el as HTMLElement).focus({ preventScroll: true }));
+  const y = await page.evaluate(() => scrollY);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Put it back" })).toBeFocused();
+  await page.waitForTimeout(600);
+  // The line above the boards gets shorter, which moves the page a little by itself.
+  expect(Math.abs(await page.evaluate(() => scrollY) - y)).toBeLessThan(60);
+  await expect(page.getByRole("button", { name: "Back to the pile" })).toBeHidden();
+});
+
+test("typed lengths on two or more lines stay clear of the dashed edge", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByLabel(/Lengths of your old/), tall = () => box.evaluate((el) => el.getBoundingClientRect().height);
+  await expect(page.locator(".key")).toBeVisible();
+  const one = await tall();
+  await box.fill(Array(14).fill("3 ft 4 in").join(", "));
+  // Nothing is cut off or scrolled away, so the padding holds on every side.
+  await expect.poll(() => box.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+  expect(await tall()).toBeGreaterThan(one);
+  await box.fill("8");
+  await expect.poll(tall).toBe(one);
 });

@@ -114,7 +114,7 @@ export default function Maths() {
         </table></div>
 
         <h2>Every wood number, and where it comes from</h2>
-        <p>Every board, old or new, counts as a full, sound 2x4 of Douglas Fir-Larch No. 2. I take no bonus for short snow loads.</p>
+        <p>Every board, old or new, counts as a full, sound 2x4 of Douglas Fir-Larch No. 2. I take no bonus for short snow loads. The bending, pull and push limits already include the size factors for a 2x4 (1.5, 1.5 and 1.15), so don’t add them again.</p>
         <div className="scroll"><table className="cuts">
           <thead><tr><th scope="col">What</th><th scope="col">Number</th><th scope="col">Source</th></tr></thead>
           <tbody>{values.map(([what, v, src]) => <tr key={what}><td>{what}</td><td>{v}</td><td>{src}</td></tr>)}</tbody>
@@ -132,7 +132,7 @@ export default function Maths() {
 
         <h2>What I don’t check</h2>
         <ul>
-          <li>The joints. They do a lot of the work, and I don’t design them.</li>
+          <li>The joints. They do a lot of the work, and I don’t design them. The bottom is at least two boards that meet at a joint. In the home page example that joint has to hold about 1,200 lb of pull.</li>
           <li>Wind, uplift, snow drift, or snow on one side only.</li>
           <li>A ceiling, or anything stored up there. I put no load on the bottom tie.</li>
           <li>Sag, old nail holes, rot, or the bracing between trusses.</li>
