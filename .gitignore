@@ -8,3 +8,5 @@ playwright-report/
 .env*
 .DS_Store
 .claude/worktrees/
+# 10 MB, made again by open-data/impact/run.mjs
+open-data/impact/ways.json

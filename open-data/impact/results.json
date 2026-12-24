@@ -1,0 +1,1525 @@
+{
+ "unit": "feet of new 2x4 bought per 16 ft truss",
+ "shop_lengths_ft": [
+  8,
+  10,
+  12,
+  14,
+  16
+ ],
+ "numbers_compared": 100000,
+ "worst_gap_ft": 1.4210854715202004e-14,
+ "target": {
+  "at_least_half_less": true,
+  "beats_best_fixed": true
+ },
+ "carbon": {
+  "kg_co2e_per_m3": 63.12,
+  "source": "https://awc.org/wp-content/uploads/2021/11/AWC_EPD_NorthAmericanSoftwoodLumber_20200605.pdf",
+  "m3_per_ft": 0.0010324,
+  "kg_per_ft": 0.06516,
+  "n10_saved_kg": 0.627
+ },
+ "types": {
+  "n04": {
+   "boards": 4,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 31.992,
+     "bought_ci": [
+      31.6879,
+      32.304
+     ],
+     "bought_middle_80": [
+      26.0,
+      38.0
+     ],
+     "piece_ft": 30.3768,
+     "buys_nothing_piles": 0
+    },
+    "closest": {
+     "bought_ft": 31.862,
+     "bought_ci": [
+      31.542,
+      32.188
+     ],
+     "bought_middle_80": [
+      24.0,
+      38.0
+     ],
+     "piece_ft": 30.229,
+     "buys_nothing_piles": 0
+    },
+    "fixed": {
+     "bought_ft": 26.098,
+     "bought_ci": [
+      25.7839,
+      26.41
+     ],
+     "bought_middle_80": [
+      20.0,
+      32.0
+     ],
+     "piece_ft": 24.5246,
+     "buys_nothing_piles": 0
+    },
+    "app": {
+     "bought_ft": 25.252,
+     "bought_ci": [
+      24.946,
+      25.554
+     ],
+     "bought_middle_80": [
+      20.0,
+      32.0
+     ],
+     "piece_ft": 23.598,
+     "buys_nothing_piles": 0
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 24.748,
+     "saves_ci": [
+      24.446,
+      25.054
+     ],
+     "saves_middle_80": [
+      18.0,
+      30.0
+     ],
+     "saves_share": 0.495,
+     "saves_share_ci": [
+      0.4889,
+      0.5011
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 6.74,
+     "saves_ci": [
+      6.594,
+      6.894
+     ],
+     "saves_middle_80": [
+      4.0,
+      10.0
+     ],
+     "saves_share": 0.2107,
+     "saves_share_ci": [
+      0.2062,
+      0.2153
+     ],
+     "piles_less": 999,
+     "piles_same": 1,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 6.61,
+     "saves_ci": [
+      6.464,
+      6.762
+     ],
+     "saves_middle_80": [
+      4.0,
+      10.0
+     ],
+     "saves_share": 0.2075,
+     "saves_share_ci": [
+      0.2032,
+      0.212
+     ],
+     "piles_less": 999,
+     "piles_same": 1,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 0.846,
+     "saves_ci": [
+      0.77,
+      0.924
+     ],
+     "saves_middle_80": [
+      0.0,
+      2.0
+     ],
+     "saves_share": 0.0324,
+     "saves_share_ci": [
+      0.0296,
+      0.0354
+     ],
+     "piles_less": 409,
+     "piles_same": 563,
+     "piles_more": 28
+    }
+   },
+   "real_help_against_longest_first": true
+  },
+  "n06": {
+   "boards": 6,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 24.526,
+     "bought_ci": [
+      24.166,
+      24.888
+     ],
+     "bought_middle_80": [
+      20.0,
+      32.0
+     ],
+     "piece_ft": 23.0796,
+     "buys_nothing_piles": 0
+    },
+    "closest": {
+     "bought_ft": 23.156,
+     "bought_ci": [
+      22.706,
+      23.598
+     ],
+     "bought_middle_80": [
+      14.0,
+      32.0
+     ],
+     "piece_ft": 21.7681,
+     "buys_nothing_piles": 2
+    },
+    "fixed": {
+     "bought_ft": 15.706,
+     "bought_ci": [
+      15.32,
+      16.1
+     ],
+     "bought_middle_80": [
+      8.0,
+      24.0
+     ],
+     "piece_ft": 14.0681,
+     "buys_nothing_piles": 15
+    },
+    "app": {
+     "bought_ft": 14.574,
+     "bought_ci": [
+      14.198,
+      14.948
+     ],
+     "bought_middle_80": [
+      8.0,
+      22.0
+     ],
+     "piece_ft": 12.9523,
+     "buys_nothing_piles": 25
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 35.426,
+     "saves_ci": [
+      35.052,
+      35.802
+     ],
+     "saves_middle_80": [
+      28.0,
+      42.0
+     ],
+     "saves_share": 0.7085,
+     "saves_share_ci": [
+      0.701,
+      0.716
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 9.952,
+     "saves_ci": [
+      9.754,
+      10.15
+     ],
+     "saves_middle_80": [
+      6.0,
+      14.0
+     ],
+     "saves_share": 0.4058,
+     "saves_share_ci": [
+      0.3967,
+      0.4149
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 8.582,
+     "saves_ci": [
+      8.3719,
+      8.794
+     ],
+     "saves_middle_80": [
+      4.0,
+      14.0
+     ],
+     "saves_share": 0.3706,
+     "saves_share_ci": [
+      0.3626,
+      0.3788
+     ],
+     "piles_less": 993,
+     "piles_same": 7,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 1.132,
+     "saves_ci": [
+      1.036,
+      1.232
+     ],
+     "saves_middle_80": [
+      0.0,
+      2.0
+     ],
+     "saves_share": 0.0721,
+     "saves_share_ci": [
+      0.0663,
+      0.0782
+     ],
+     "piles_less": 435,
+     "piles_same": 559,
+     "piles_more": 6
+    }
+   },
+   "real_help_against_longest_first": true
+  },
+  "n08": {
+   "boards": 8,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 17.032,
+     "bought_ci": [
+      16.648,
+      17.416
+     ],
+     "bought_middle_80": [
+      10.0,
+      24.0
+     ],
+     "piece_ft": 15.8223,
+     "buys_nothing_piles": 1
+    },
+    "closest": {
+     "bought_ft": 13.982,
+     "bought_ci": [
+      13.488,
+      14.476
+     ],
+     "bought_middle_80": [
+      8.0,
+      24.0
+     ],
+     "piece_ft": 12.6423,
+     "buys_nothing_piles": 95
+    },
+    "fixed": {
+     "bought_ft": 6.77,
+     "bought_ci": [
+      6.384,
+      7.164
+     ],
+     "bought_middle_80": [
+      0.0,
+      14.0
+     ],
+     "piece_ft": 5.1987,
+     "buys_nothing_piles": 378
+    },
+    "app": {
+     "bought_ft": 5.652,
+     "bought_ci": [
+      5.3,
+      6.008
+     ],
+     "bought_middle_80": [
+      0.0,
+      12.0
+     ],
+     "piece_ft": 4.0958,
+     "buys_nothing_piles": 443
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 44.348,
+     "saves_ci": [
+      43.992,
+      44.7
+     ],
+     "saves_middle_80": [
+      38.0,
+      50.0
+     ],
+     "saves_share": 0.887,
+     "saves_share_ci": [
+      0.8798,
+      0.894
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 11.38,
+     "saves_ci": [
+      11.14,
+      11.622
+     ],
+     "saves_middle_80": [
+      6.0,
+      16.0
+     ],
+     "saves_share": 0.6682,
+     "saves_share_ci": [
+      0.6529,
+      0.6838
+     ],
+     "piles_less": 999,
+     "piles_same": 1,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 8.33,
+     "saves_ci": [
+      8.04,
+      8.616
+     ],
+     "saves_middle_80": [
+      0.0,
+      14.0
+     ],
+     "saves_share": 0.5958,
+     "saves_share_ci": [
+      0.58,
+      0.6119
+     ],
+     "piles_less": 891,
+     "piles_same": 109,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 1.118,
+     "saves_ci": [
+      0.982,
+      1.262
+     ],
+     "saves_middle_80": [
+      0.0,
+      4.0
+     ],
+     "saves_share": 0.1651,
+     "saves_share_ci": [
+      0.1468,
+      0.1845
+     ],
+     "piles_less": 270,
+     "piles_same": 730,
+     "piles_more": 0
+    }
+   },
+   "real_help_against_longest_first": true
+  },
+  "n10": {
+   "boards": 10,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 11.226,
+     "bought_ci": [
+      10.8279,
+      11.64
+     ],
+     "bought_middle_80": [
+      0.0,
+      20.0
+     ],
+     "piece_ft": 9.9047,
+     "buys_nothing_piles": 141
+    },
+    "closest": {
+     "bought_ft": 8.082,
+     "bought_ci": [
+      7.624,
+      8.556
+     ],
+     "bought_middle_80": [
+      0.0,
+      20.0
+     ],
+     "piece_ft": 6.953,
+     "buys_nothing_piles": 367
+    },
+    "fixed": {
+     "bought_ft": 2.39,
+     "bought_ci": [
+      2.124,
+      2.67
+     ],
+     "bought_middle_80": [
+      0.0,
+      8.0
+     ],
+     "piece_ft": 1.7129,
+     "buys_nothing_piles": 749
+    },
+    "app": {
+     "bought_ft": 1.61,
+     "bought_ci": [
+      1.394,
+      1.834
+     ],
+     "bought_middle_80": [
+      0.0,
+      8.0
+     ],
+     "piece_ft": 1.0446,
+     "buys_nothing_piles": 819
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 48.39,
+     "saves_ci": [
+      48.166,
+      48.606
+     ],
+     "saves_middle_80": [
+      42.0,
+      50.0
+     ],
+     "saves_share": 0.9678,
+     "saves_share_ci": [
+      0.9633,
+      0.9721
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 9.616,
+     "saves_ci": [
+      9.298,
+      9.936
+     ],
+     "saves_middle_80": [
+      0.0,
+      14.0
+     ],
+     "saves_share": 0.8566,
+     "saves_share_ci": [
+      0.8397,
+      0.8732
+     ],
+     "piles_less": 859,
+     "piles_same": 141,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 6.472,
+     "saves_ci": [
+      6.118,
+      6.822
+     ],
+     "saves_middle_80": [
+      0.0,
+      14.0
+     ],
+     "saves_share": 0.8008,
+     "saves_share_ci": [
+      0.7803,
+      0.8214
+     ],
+     "piles_less": 631,
+     "piles_same": 369,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 0.78,
+     "saves_ci": [
+      0.646,
+      0.918
+     ],
+     "saves_middle_80": [
+      0.0,
+      2.0
+     ],
+     "saves_share": 0.3264,
+     "saves_share_ci": [
+      0.2809,
+      0.3731
+     ],
+     "piles_less": 140,
+     "piles_same": 860,
+     "piles_more": 0
+    }
+   },
+   "real_help_against_longest_first": true
+  },
+  "n12": {
+   "boards": 12,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 5.712,
+     "bought_ci": [
+      5.334,
+      6.092
+     ],
+     "bought_middle_80": [
+      0.0,
+      14.0
+     ],
+     "piece_ft": 4.6358,
+     "buys_nothing_piles": 470
+    },
+    "closest": {
+     "bought_ft": 3.338,
+     "bought_ci": [
+      2.992,
+      3.6841
+     ],
+     "bought_middle_80": [
+      0.0,
+      10.0
+     ],
+     "piece_ft": 2.7337,
+     "buys_nothing_piles": 698
+    },
+    "fixed": {
+     "bought_ft": 0.384,
+     "bought_ci": [
+      0.268,
+      0.506
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.2597,
+     "buys_nothing_piles": 958
+    },
+    "app": {
+     "bought_ft": 0.25,
+     "bought_ci": [
+      0.158,
+      0.352
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.163,
+     "buys_nothing_piles": 973
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 49.75,
+     "saves_ci": [
+      49.648,
+      49.842
+     ],
+     "saves_middle_80": [
+      50.0,
+      50.0
+     ],
+     "saves_share": 0.995,
+     "saves_share_ci": [
+      0.993,
+      0.9968
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 5.462,
+     "saves_ci": [
+      5.118,
+      5.816
+     ],
+     "saves_middle_80": [
+      0.0,
+      14.0
+     ],
+     "saves_share": 0.9562,
+     "saves_share_ci": [
+      0.9395,
+      0.9717
+     ],
+     "piles_less": 530,
+     "piles_same": 470,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 3.088,
+     "saves_ci": [
+      2.776,
+      3.398
+     ],
+     "saves_middle_80": [
+      0.0,
+      10.0
+     ],
+     "saves_share": 0.9251,
+     "saves_share_ci": [
+      0.8982,
+      0.9506
+     ],
+     "piles_less": 302,
+     "piles_same": 698,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 0.134,
+     "saves_ci": [
+      0.076,
+      0.198
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": 0.349,
+     "saves_share_ci": [
+      0.2227,
+      0.4899
+     ],
+     "piles_less": 19,
+     "piles_same": 981,
+     "piles_more": 0
+    }
+   },
+   "real_help_against_longest_first": true
+  },
+  "n16": {
+   "boards": 16,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 0.848,
+     "bought_ci": [
+      0.678,
+      1.026
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.6245,
+     "buys_nothing_piles": 910
+    },
+    "closest": {
+     "bought_ft": 0.374,
+     "bought_ci": [
+      0.262,
+      0.492
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.276,
+     "buys_nothing_piles": 960
+    },
+    "fixed": {
+     "bought_ft": 0.016,
+     "bought_ci": [
+      0.0,
+      0.04
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.01,
+     "buys_nothing_piles": 998
+    },
+    "app": {
+     "bought_ft": 0.008,
+     "bought_ci": [
+      0.0,
+      0.024
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0034,
+     "buys_nothing_piles": 999
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 49.992,
+     "saves_ci": [
+      49.976,
+      50.0
+     ],
+     "saves_middle_80": [
+      50.0,
+      50.0
+     ],
+     "saves_share": 0.9998,
+     "saves_share_ci": [
+      0.9995,
+      1.0
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 0.84,
+     "saves_ci": [
+      0.674,
+      1.014
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": 0.9906,
+     "saves_share_ci": [
+      0.9699,
+      1.0
+     ],
+     "piles_less": 90,
+     "piles_same": 910,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 0.366,
+     "saves_ci": [
+      0.258,
+      0.482
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": 0.9786,
+     "saves_share_ci": [
+      0.933,
+      1.0
+     ],
+     "piles_less": 40,
+     "piles_same": 960,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 0.008,
+     "saves_ci": [
+      0.0,
+      0.024
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": 0.5,
+     "saves_share_ci": null,
+     "piles_less": 1,
+     "piles_same": 999,
+     "piles_more": 0
+    }
+   },
+   "real_help_against_longest_first": true
+  },
+  "n20": {
+   "boards": 20,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 0.068,
+     "bought_ci": [
+      0.024,
+      0.12
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0452,
+     "buys_nothing_piles": 992
+    },
+    "closest": {
+     "bought_ft": 0.01,
+     "bought_ci": [
+      0.0,
+      0.03
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.009,
+     "buys_nothing_piles": 999
+    },
+    "fixed": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    },
+    "app": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 50.0,
+     "saves_ci": [
+      50.0,
+      50.0
+     ],
+     "saves_middle_80": [
+      50.0,
+      50.0
+     ],
+     "saves_share": 1.0,
+     "saves_share_ci": [
+      1.0,
+      1.0
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 0.068,
+     "saves_ci": [
+      0.024,
+      0.12
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": 1.0,
+     "saves_share_ci": null,
+     "piles_less": 8,
+     "piles_same": 992,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 0.01,
+     "saves_ci": [
+      0.0,
+      0.03
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": 1.0,
+     "saves_share_ci": null,
+     "piles_less": 1,
+     "piles_same": 999,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 0.0,
+     "saves_ci": [
+      0.0,
+      0.0
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": null,
+     "saves_share_ci": null,
+     "piles_less": 0,
+     "piles_same": 1000,
+     "piles_more": 0
+    }
+   },
+   "real_help_against_longest_first": false
+  },
+  "n24": {
+   "boards": 24,
+   "lengths_ft": [
+    2,
+    10
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    },
+    "closest": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    },
+    "fixed": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    },
+    "app": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 50.0,
+     "saves_ci": [
+      50.0,
+      50.0
+     ],
+     "saves_middle_80": [
+      50.0,
+      50.0
+     ],
+     "saves_share": 1.0,
+     "saves_share_ci": [
+      1.0,
+      1.0
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 0.0,
+     "saves_ci": [
+      0.0,
+      0.0
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": null,
+     "saves_share_ci": null,
+     "piles_less": 0,
+     "piles_same": 1000,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 0.0,
+     "saves_ci": [
+      0.0,
+      0.0
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": null,
+     "saves_share_ci": null,
+     "piles_less": 0,
+     "piles_same": 1000,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 0.0,
+     "saves_ci": [
+      0.0,
+      0.0
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": null,
+     "saves_share_ci": null,
+     "piles_less": 0,
+     "piles_same": 1000,
+     "piles_more": 0
+    }
+   },
+   "real_help_against_longest_first": false
+  },
+  "short10": {
+   "boards": 10,
+   "lengths_ft": [
+    4,
+    8
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 6.308,
+     "bought_ci": [
+      6.054,
+      6.566
+     ],
+     "bought_middle_80": [
+      0.0,
+      10.0
+     ],
+     "piece_ft": 3.3425,
+     "buys_nothing_piles": 268
+    },
+    "closest": {
+     "bought_ft": 3.764,
+     "bought_ci": [
+      3.476,
+      4.066
+     ],
+     "bought_middle_80": [
+      0.0,
+      10.0
+     ],
+     "piece_ft": 2.5843,
+     "buys_nothing_piles": 586
+    },
+    "fixed": {
+     "bought_ft": 0.158,
+     "bought_ci": [
+      0.092,
+      0.234
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.1065,
+     "buys_nothing_piles": 981
+    },
+    "app": {
+     "bought_ft": 0.08,
+     "bought_ci": [
+      0.032,
+      0.128
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0438,
+     "buys_nothing_piles": 990
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 49.92,
+     "saves_ci": [
+      49.872,
+      49.968
+     ],
+     "saves_middle_80": [
+      50.0,
+      50.0
+     ],
+     "saves_share": 0.9984,
+     "saves_share_ci": [
+      0.9974,
+      0.9994
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 6.228,
+     "saves_ci": [
+      5.984,
+      6.478
+     ],
+     "saves_middle_80": [
+      0.0,
+      10.0
+     ],
+     "saves_share": 0.9873,
+     "saves_share_ci": [
+      0.9793,
+      0.9948
+     ],
+     "piles_less": 731,
+     "piles_same": 269,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 3.684,
+     "saves_ci": [
+      3.406,
+      3.976
+     ],
+     "saves_middle_80": [
+      0.0,
+      10.0
+     ],
+     "saves_share": 0.9787,
+     "saves_share_ci": [
+      0.9656,
+      0.9909
+     ],
+     "piles_less": 413,
+     "piles_same": 587,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 0.078,
+     "saves_ci": [
+      0.032,
+      0.128
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": 0.4937,
+     "saves_share_ci": [
+      0.2778,
+      0.7108
+     ],
+     "piles_less": 10,
+     "piles_same": 990,
+     "piles_more": 0
+    }
+   },
+   "real_help_against_longest_first": true
+  },
+  "even10": {
+   "boards": 10,
+   "lengths_ft": [
+    6,
+    9
+   ],
+   "ways": {
+    "allNew": {
+     "bought_ft": 50.0,
+     "bought_ci": [
+      50.0,
+      50.0
+     ],
+     "bought_middle_80": [
+      50.0,
+      50.0
+     ],
+     "piece_ft": 48.8896,
+     "buys_nothing_piles": 0
+    },
+    "longest": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    },
+    "closest": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    },
+    "fixed": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    },
+    "app": {
+     "bought_ft": 0.0,
+     "bought_ci": [
+      0.0,
+      0.0
+     ],
+     "bought_middle_80": [
+      0.0,
+      0.0
+     ],
+     "piece_ft": 0.0,
+     "buys_nothing_piles": 1000
+    }
+   },
+   "app_against": {
+    "allNew": {
+     "saves_ft": 50.0,
+     "saves_ci": [
+      50.0,
+      50.0
+     ],
+     "saves_middle_80": [
+      50.0,
+      50.0
+     ],
+     "saves_share": 1.0,
+     "saves_share_ci": [
+      1.0,
+      1.0
+     ],
+     "piles_less": 1000,
+     "piles_same": 0,
+     "piles_more": 0
+    },
+    "longest": {
+     "saves_ft": 0.0,
+     "saves_ci": [
+      0.0,
+      0.0
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": null,
+     "saves_share_ci": null,
+     "piles_less": 0,
+     "piles_same": 1000,
+     "piles_more": 0
+    },
+    "closest": {
+     "saves_ft": 0.0,
+     "saves_ci": [
+      0.0,
+      0.0
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": null,
+     "saves_share_ci": null,
+     "piles_less": 0,
+     "piles_same": 1000,
+     "piles_more": 0
+    },
+    "fixed": {
+     "saves_ft": 0.0,
+     "saves_ci": [
+      0.0,
+      0.0
+     ],
+     "saves_middle_80": [
+      0.0,
+      0.0
+     ],
+     "saves_share": null,
+     "saves_share_ci": null,
+     "piles_less": 0,
+     "piles_same": 1000,
+     "piles_more": 0
+    }
+   },
+   "real_help_against_longest_first": false
+  }
+ }
+}
