@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards, atLeast, feetInches, limitInWords, piecesOf, readLengths, whyNot } from "../lib/words";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards, atLeast, backInBox, feetInches, limitInWords, piecesOf, readLengths, whyNot } from "../lib/words";
 
 describe("words", () => {
   it("lengths", () => {
@@ -51,6 +51,23 @@ describe("words", () => {
     expect(whyNot("1,200")).toContain("space after each comma");
     expect(readLengths("8/6, 8/2, 8 6/1, 8 3/2")).toEqual({ inches: [], bad: ["8/6", "8/2", "8 6/1", "8 3/2"] });
     expect(whyNot("8/6")).toContain("can’t read");
+  });
+  it("asks when feet, a comma and inches could be one board or two", () => {
+    for (const t of ["8 ft, 6 in", "8 foot, 6 inches", `8', 6"`, `8’,6”`, "8ft,6in", "8 ft , 6 in.", "8 FT, 6 IN", "8 ft, 6-½ in", "8 ft, 6 1/2 in", "8½ ft, 6 in", "8 ft, 4 in", "8 ft, 11.9 in"])
+      expect(readLengths(t), t).toMatchObject({ inches: [], bad: [expect.stringContaining(",")] });
+    expect(readLengths("7, 8 ft, 6 in, 5 ft, 3 in, 40 in")).toEqual({ inches: [84, 40], bad: ["8 ft, 6 in", "5 ft, 3 in"] });
+    expect(whyNot("7 ft, 9 in")).toBe("“7 ft, 9 in” could be one board or two. For one board, write 7 ft 9 in. For two, write 7 ft; 9 in.");
+    expect(readLengths("7 ft 9 in; 7 ft; 9 in")).toEqual({ inches: [93, 84, 9], bad: [] });
+  });
+  it("still reads lists that can only be separate boards", () => {
+    expect(readLengths("8 ft, 12 in, 8 ft, 40 in, 6 in, 8 ft, 6 ft, 6, 6.5").bad).toEqual([]);
+    expect(readLengths("8 ft 6 in, 7 in, 8, 9 in").inches).toEqual([102, 7, 96, 9]);
+    expect(readLengths("8 ft\n6 in\n5 ft,\n7 in").inches).toEqual([96, 6, 60, 7]);
+  });
+  it("entries put back in the box read the same the next time", () => {
+    expect(backInBox(["96", "5 ft 14 in"])).toBe("96, 5 ft 14 in");
+    expect(backInBox(["25 ft", "3 in"])).toBe("25 ft; 3 in");
+    for (const bad of [["8 ft, 6 in", "plank"], ["25 ft", "3 in"], ["1,200", "96"]]) expect(readLengths(backInBox(bad))).toEqual({ inches: [], bad });
   });
   it("a board keeps its letter; a new one takes a free letter; 26 at most", () => {
     const p = addBoards([], [90, 80, 70]);

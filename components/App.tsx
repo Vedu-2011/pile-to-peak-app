@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import { search, warmUp } from "@/lib/search";
 import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, addBoards, atLeast, backInBox, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
 import { HeroTruss, type Example } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
@@ -102,7 +102,7 @@ export function App({ example }: { example: Example }) {
     if (!inches.length && !bad.length) { setNote(["Type a length first, like 8 or 3 ft 4 in."]); return; }
     const next = addBoards(pile, inches, used.current), left = inches.length - (next.length - pile.length);
     if (inches.length) change(next);
-    setTyped(bad.join(", "));
+    setTyped(backInBox(bad));
     const more = bad.length - 3;
     setNote([
       ...bad.slice(0, 3).map(whyNot),
