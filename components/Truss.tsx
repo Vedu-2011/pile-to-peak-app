@@ -2,25 +2,15 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { Shape } from "@/lib/types";
 import { feetInches, type Piece } from "@/lib/words";
+import { grain, woodColor } from "./wood";
 
 export interface Pose { x: number; y: number; len: number; thick: number; turn: number }
-
-/** Pale wood is barely working, dark wood is near its limit. */
-export function woodColor(use: number): string {
-  const a = [240, 205, 150], b = [122, 46, 16], t = Math.min(1, Math.max(0, use));
-  return `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * t)).join(" ")})`;
-}
 
 const PAD = 14;
 const MOVE_MS = 700, LAG_MS = 90;
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 /** The order a truss goes up in: the tie, the insides, the roof edges, and new wood last. */
 const TURN = { bottom: 0, web: 1, top: 2 } as const;
-
-/** Three lines of wood grain along a piece. */
-export function grain(len: number, thick: number): string {
-  return [0.22, 0.45, 0.74].map((k, n) => `M${(-len / 2 + 6 + n * 17).toFixed(1)} ${((k - 0.5) * thick).toFixed(1)}H${(len / 2 - 9 - n * 11).toFixed(1)}`).join("");
-}
 
 export interface Tag { x: number; y: number; w: number; tall: number; text: string }
 
@@ -45,8 +35,8 @@ export function layout(shape: Shape, pieces: Piece[], width: number, long = fals
 function placeTags(poses: Pose[], pieces: Piece[], size: "tiny" | "short" | "long"): Tag[] | null {
   const done: Tag[] = [], long = size === "long", tall = long ? 26 : 18;
   for (const [i, p] of poses.entries()) {
-    const { tag, cutIn } = pieces[i]!, a = (p.turn * Math.PI) / 180;
-    const text = long ? `${tag}: ${feetInches(cutIn)}` : size === "tiny" ? tag.replace("NEW ", "") : tag, w = long ? text.length * 8.4 + 14 : text.length * 7.6 + 8;
+    const { tag, cutIn } = pieces[i]!, only = pieces.filter((o) => !o.boardId).length === 1, a = (p.turn * Math.PI) / 180;
+    const text = long ? `${tag}: ${feetInches(cutIn)}` : size !== "tiny" ? tag : only ? tag.replace(/^NEW .*/, "NEW") : tag.replace("NEW ", ""), w = long ? text.length * 8.4 + 14 : text.length * 7.6 + 8;
     const spots = [0, 0.1, -0.1, 0.2, -0.2, 0.3, -0.3].map((k) => ({ x: p.x + Math.cos(a) * p.len * k, y: p.y + Math.sin(a) * p.len * k, w, tall, text }));
     const spot = spots.find((s) => done.every((d) => Math.abs(d.x - s.x) >= (d.w + w) / 2 + 1 || Math.abs(d.y - s.y) >= tall + 1));
     if (!spot && long) return null;

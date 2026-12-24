@@ -8,7 +8,8 @@ import { Bar } from "./Bar";
 import { Foot } from "./Foot";
 import { HeroTruss, type Example } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
-import { Truss, woodColor, type Pose } from "./Truss";
+import { Truss, type Pose } from "./Truss";
+import { woodColor } from "./wood";
 
 /** A missing board this long, 10 ft, fills the width. */
 const MISSING_FULL_IN = 120;
@@ -148,8 +149,8 @@ export function App({ example }: { example: Example }) {
                   <div className="under">
                   <p className="limits" data-testid="limits">{LIMITS}</p>
                   <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button></div>
-                  <p className="key"><span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} />
-                    Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}% of its limit. This is a {FAMILY_NAME[result.shape.family]} shape at {aSlope(result.shape)} roof slope ({roofSlope(result.shape).degrees}), picked from {result.tried} I tried.</p>
+                  <p className="key"><span className="scale">Idle <span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} /> At its limit</span>
+                    Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), picked from {result.tried} I tried.</p>
                   </div>
                 </>
               )}
@@ -193,7 +194,7 @@ export function App({ example }: { example: Example }) {
             <h2>Make it your pile</h2>
             <form onSubmit={add}>
               <label htmlFor="len">Lengths of your old 2x4s, with a comma between boards</label>
-              <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
+              <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
               <div className="row">
                 <textarea id="len" rows={2} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
                   aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => { setTyped(e.target.value); setNote([]); }}
@@ -241,8 +242,8 @@ function CantWords({ result, span, empty }: { result: Cant; span: number; empty:
     <div className="need" data-testid="cant">
       <p><b>This pile can’t make {aFt(span / 12)} truss.</b></p>
       {first ? <><p>{empty ? "There are no boards in it yet. " : result.reason === "pile-too-short" ? "The roof that needs the least wood would use none of these boards. " : ""}
-        {rest.length ? "Find these, or longer. Missing boards: " : "Find this one, or longer. Missing board: "}</p>
-        <ul className="missing">{result.missing.map((m) => <li key={m.barId} style={{ width: `${Math.min(100, (m.cutIn / MISSING_FULL_IN) * 100)}%` }}>{atLeast(m.cutIn)}</li>)}</ul></>
+        {rest.length ? "Find these, or longer." : "Find this one, or longer."}</p>
+        <div className="missing"><h3>{rest.length ? "Missing boards: " : "Missing board: "}</h3><ul>{result.missing.map((m) => <li key={m.barId} style={{ width: `${Math.min(100, (m.cutIn / MISSING_FULL_IN) * 100)}%` }}>{atLeast(m.cutIn)}</li>)}</ul></div></>
         : <p>None of the {result.tried} shapes I tried holds up in 2x4s at this width.</p>}
     </div>
   );

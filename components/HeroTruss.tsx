@@ -1,6 +1,7 @@
 import type { Shape } from "@/lib/types";
 import { feetInches, type Piece } from "@/lib/words";
-import { grain, layout, woodColor } from "./Truss";
+import { layout } from "./Truss";
+import { grain, woodColor } from "./wood";
 
 export interface Example { shape: Shape; pieces: Piece[] }
 

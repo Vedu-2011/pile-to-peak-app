@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bar } from "@/components/Bar";
 import { Foot } from "@/components/Foot";
+import { grain, woodColor } from "@/components/wood";
 import { checkShape } from "@/lib/check";
 import { DEFAULT_CUT, DEFAULT_LOAD, DEFAULT_TRIM_IN, DF_L_NO2_2X4 as W, MAX_SPAN_IN, MIN_SPAN_IN, SOURCES } from "@/lib/lumber";
 import { HAND } from "@/lib/hand";
@@ -13,11 +14,21 @@ export const metadata: Metadata = { title: "Check my maths: Pile to Peak" };
 const n = (v: number) => v.toLocaleString("en-US");
 const say = (v: number) => (Math.abs(v) < 0.05 ? "0 lb" : `${Math.abs(v).toFixed(1)} lb ${v > 0 ? "pulled" : "pushed"}`);
 
-function KingPost() {
+function KingPost({ use }: { use: Record<string, number> }) {
+  const bars = [["AM", 0, 96, 192, 96], ["MB", 192, 96, 384, 96], ["MP", 192, 96, 192, 0], ["AP", 0, 96, 192, 0], ["PB", 192, 0, 384, 96]] as const;
   // 96 in wide, 24 in tall, drawn at 4 units to the inch.
   return (
     <svg className="sketch" viewBox="-44 -66 472 206" role="img" aria-label="A king post truss 8 ft wide and 2 ft tall. 280 lb presses on the peak, 140 lb on each end.">
-      <g stroke="#dba868" strokeWidth="14" strokeLinecap="round"><path d="M0 96H384M192 96V0" /><path d="M0 96L192 0L384 96" stroke="#7a2e10" fill="none" strokeLinejoin="round" /></g>
+      {bars.map(([key, x1, y1, x2, y2]) => {
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        return (
+          <g key={key} transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI})`}>
+            <rect x={-len / 2} y={-7} width={len} height={14} rx={1} fill={woodColor(use[key]!)} stroke="#5b2a10" strokeWidth={0.8} />
+            <path d={grain(len, 14)} stroke="#5b2a10" strokeOpacity={0.28} strokeWidth={0.7} />
+          </g>
+        );
+      })}
+      {[[0, 96], [192, 96], [384, 96], [192, 0]].map(([x, y]) => <circle key={`${x} ${y}`} cx={x} cy={y} r={3} fill="#17324a" />)}
       <g fill="#17324a"><path d="M192 -12l-8 -14h16z" /><path d="M0 84l-8 -14h16z" /><path d="M384 84l-8 -14h16z" /></g>
       <g fill="#17324a" fontWeight="700" fontSize="17" textAnchor="middle">
         <text x="192" y="-34">280 lb</text><text x="0" y="62">140 lb</text><text x="384" y="62">140 lb</text>
@@ -62,7 +73,7 @@ export default function Maths() {
 
         <h2>One truss by hand</h2>
         <p>A small one: a king post, 8 ft wide and 2 ft tall. You can redo it with a calculator.</p>
-        <KingPost />
+        <KingPost use={Object.fromEntries(check.bars.map((b) => [b.barId, b.use]))} />
         <h3>The load</h3>
         <p className="sum">35 lb per sq ft × 2 ft between trusses = 70 lb per ft<br />Each side covers 4 ft: 280 lb, half to each end<br />So 140 lb on each end and 280 lb on the peak</p>
         <h3>The forces</h3>

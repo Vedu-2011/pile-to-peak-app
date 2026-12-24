@@ -10,6 +10,34 @@ export const metadata: Metadata = { title: "Results: Pile to Peak" };
 const longest = Math.max(...TYPES.flatMap((t) => METHODS.map((m) => t[m.key])));
 const wide = (ft: number, most: number) => ({ width: `${(ft / most) * 100}%` });
 
+/** New wood against pile size. The pale band is what letting the pile pick saves over the best fixed shape. */
+function Chart({ w, h, name }: { w: number; h: number; name: "wide" | "small" }) {
+  const sizes = TYPES.filter((t) => t.key.startsWith("n")), big = name === "wide";
+  const left = 8, right = 14, top = 30, foot = 58, most = sizes[0]!.boards, last = sizes[sizes.length - 1]!.boards;
+  const x = (n: number) => left + ((n - most) / (last - most)) * (w - left - right), y = (ft: number) => h - foot - (ft / longest) * (h - top - foot);
+  const line = (key: (typeof METHODS)[number]["key"]) => sizes.map((t) => `${x(t.boards).toFixed(1)} ${y(t[key]).toFixed(1)}`);
+  const look = { normal_plan_ft: "#56748c", best_fixed_ft: "#17324a", pile_picks_ft: "#a4480f" } as const;
+  // The names sit in the empty corner, in the same order as the lines.
+  const keyX = big ? 700 : 150, keyY = big ? 70 : 58, step = big ? 34 : 28;
+  return (
+    <svg className={`chart ${name}`} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`New wood per truss falls as piles grow. ${sizes.map((t) => `${t.boards} boards: ${METHODS.map((m) => `${m.name.toLowerCase()} ${ft2(t[m.key])} ft`).join(", ")}`).join(". ")}.`}>
+      <path d={`M${line("best_fixed_ft").join("L")}L${line("pile_picks_ft").reverse().join("L")}Z`} fill="#fff" />
+      {METHODS.map((m) => <path key={m.key} d={`M${line(m.key).join("L")}`} fill="none" stroke={look[m.key]} strokeWidth={big ? 5 : 4} strokeLinejoin="round" strokeLinecap="round" />)}
+      {METHODS.map((m, i) => (
+        <g key={m.key}>
+          <path d={`M${keyX} ${keyY + i * step - 5}h${big ? 40 : 26}`} stroke={look[m.key]} strokeWidth={big ? 5 : 4} strokeLinecap="round" />
+          <text x={keyX + (big ? 56 : 38)} y={keyY + i * step} style={{ fontWeight: 700 }}>{m.name}</text>
+        </g>
+      ))}
+      <rect x={keyX - 2} y={keyY + 3 * step - 13} width={big ? 44 : 30} height={14} fill="#fff" />
+      <text x={keyX + (big ? 56 : 38)} y={keyY + 3 * step}>What picking saves</text>
+      {sizes.filter((t) => big || t.boards !== 10 && t.boards !== 6).map((t) => <text key={t.key} x={x(t.boards)} y={h - 30} textAnchor={t.boards === most ? "start" : t.boards === last ? "end" : "middle"}>{t.boards}</text>)}
+      <text x={left} y={h - 8}>old boards in the pile</text>
+      <text x={left} y={18}>{ft2(longest)} ft of new wood</text>
+    </svg>
+  );
+}
+
 export default function Results() {
   const steps = [
     ["Normal plan", MAIN.normal_plan_ft],
@@ -43,7 +71,11 @@ export default function Results() {
 
         <section aria-labelledby="kinds">
           <h2 id="kinds">Every kind of pile I tried</h2>
-          <p>New wood per truss, in feet. The words on the right compare the last two bars.</p>
+          <p className="lead"><b>From 16 boards up, letting the pile pick makes no real difference.</b> Average new wood per truss, for piles of boards 2 to 10 ft long.</p>
+          <Chart w={1000} h={440} name="wide" />
+          <Chart w={343} h={330} name="small" />
+          <details className="every">
+          <summary>See all ten kinds, with the numbers</summary>
           <ul className="kinds" data-testid="kinds">
             {TYPES.map((t) => (
               <li key={t.key} data-gain={t.verdict === "gain"}>
@@ -57,6 +89,7 @@ export default function Results() {
               </li>
             ))}
           </ul>
+          </details>
           <p>I call anything under 0.1 ft “no gain”. If the likely range crosses 0.1, I call it “too close to call”. I wrote both rules down before the run. Ten boards of 4 to 8 ft only just count as no gain.</p>
           <p>With a big pile, one good shape already fits. With boards of 6 to 9 ft, any method works.</p>
         </section>

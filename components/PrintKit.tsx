@@ -1,7 +1,8 @@
 import { DF_L_NO2_2X4 as W, DEFAULT_LOAD, DEFAULT_TRIM_IN } from "@/lib/lumber";
 import type { Board, Roof, Shape } from "@/lib/types";
 import { FAMILY_NAME, LIMITS, ROLE_NAME, atLeast, feet, feetInches, jobInWords, limitInWords, percent, roofSlope, type Piece } from "@/lib/words";
-import { Truss, woodColor } from "./Truss";
+import { Truss } from "./Truss";
+import { woodColor } from "./wood";
 
 export function CutTable({ roof, pieces, boards, tick }: { roof: Roof; pieces: Piece[]; boards: Board[]; tick?: boolean }) {
   const long = new Map(boards.map((b) => [b.id, b.lengthIn]));
