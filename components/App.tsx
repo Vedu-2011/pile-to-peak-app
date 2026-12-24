@@ -222,6 +222,10 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                   <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
                   <p id="read">{heard.length > 0 && `I read ${heard.length} ${heard.length === 1 ? "board" : "boards"}: ${heard.map(feetInches).join(", ")}.`}</p>
                   <div id="note" role="status">{note.map((line, i) => <p key={i}>{line}</p>)}</div>
+                  <p className="row again">
+                    <button type="button" onClick={() => startOver([])}>Empty the pile</button>
+                    <button type="button" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
+                  </p>
                 </form>
                 <div className="size">
                 <h3>Pick the width</h3>
@@ -232,10 +236,6 @@ export function App({ example, children }: { example: Roof; children: React.Reac
                     </select>
                   </label>
                   <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
-                </div>
-                <div className="row again">
-                  <button onClick={() => startOver([])}>Empty the pile</button>
-                  <button onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
                 </div>
                 </div>
               </section>

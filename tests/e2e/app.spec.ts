@@ -36,16 +36,26 @@ test("a tap before the page's code has loaded still builds the roof, and only th
   await go(page).click();
   await page.waitForTimeout(500);
   await expect(truss(page)).toHaveCount(0);
+  // Every time the boards start to fly, the result stops being "up".
+  await page.evaluate(() => {
+    const w = window as unknown as { flights: number }; w.flights = 0;
+    new MutationObserver((all) => { for (const m of all) if ((m.target as Element).getAttribute("data-up") === "false" && m.oldValue === "true") w.flights++; })
+      .observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-up"], attributeOldValue: true });
+  });
+  const flights = () => page.evaluate(() => (window as unknown as { flights: number }).flights);
   open();
-  await expect(truss(page)).toBeVisible();
+  await expect(truss(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#result")).toHaveAttribute("data-up", "true");
   await expect(page.getByTestId("need")).toContainText("5.3 ft of new wood");
+  expect(await flights()).toBe(1);
   // Coming back later shows the first screen again: the old tap is used up.
   await page.getByRole("link", { name: "Results" }).click();
   await expect(page.getByTestId("three")).toBeVisible();
   await page.getByRole("link", { name: "Pile to Peak" }).click();
-  await expect(go(page)).toBeVisible();
+  await expect(go(page)).toBeInViewport({ ratio: 1 });
   await page.waitForTimeout(500);
-  await expect(truss(page)).toHaveCount(0);
+  expect(await flights()).toBe(1);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
 test("an early tap on a shared pile builds that pile", async ({ page }) => {
@@ -77,8 +87,10 @@ test("the first screen is the headline and one button, with the pile below it", 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
   await expect(go(page)).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(2);
-  for (const h of await page.getByRole("heading", { level: 2 }).all()) await expect(h).not.toBeInViewport();
+  // Only the edge of the workbench shows: no roof, no form, no second red button.
+  for (const below of [page.locator("#result h2"), truss(page), page.getByLabel(/Lengths of your old/), page.getByRole("button", { name: "Print the cut list" })]) await expect(below).not.toBeInViewport();
+  // The story runs in one order.
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["An example pile", "The roof it picks", "Cut list for a 4-in-12 roof (18°)", "Buy one 8 ft 2x4", "How a pile becomes a roof", "New wood you still have to buy", "Two other programs get the same forces", "765 old buildings"]);
 });
 
 test("the first screen picture is the example's real answer, and fits small screens", async ({ page }) => {
@@ -88,16 +100,15 @@ test("the first screen picture is the example's real answer, and fits small scre
   for (const part of [page.getByRole("heading", { level: 1 }), page.locator(".what"), go(page), picture, page.getByText("Example truss. A sketch, not a permit.")]) await expect(part).toBeInViewport({ ratio: 1 });
   const shape = await picture.getAttribute("data-shape"), old = /from (\d+) of/.exec((await picture.getAttribute("aria-label"))!)![1];
   const boards = await picture.locator("svg.wide rect[fill^=rgb]").evaluateAll((all) => all.map((r) => r.getAttribute("fill")));
-  // Another pile has another answer, so the picture goes away.
+  // The picture is always the example's, and says so, also when the pile below is another one.
   await page.getByLabel("Truss width").selectOption("240");
-  await expect(picture).toHaveCount(0);
+  await expect(page.getByTestId("need")).toContainText("20 ft truss");
+  await expect(picture).toHaveAttribute("data-shape", shape!);
+  await expect(page.getByText("Example truss. A sketch, not a permit.")).toBeVisible();
   await page.getByLabel("Truss width").selectOption("192");
-  await expect(picture).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 0));
   await go(page).click();
   await expect(truss(page)).toHaveAttribute("data-shape", shape!);
-  await expect(picture).toHaveCount(0);
-  // The headline makes room for the answer.
-  expect((await page.getByRole("heading", { level: 1 }).boundingBox())!.height).toBeLessThan(40);
   await expect(page.locator(".pile li:has(.piece)")).toHaveCount(Number(old));
   expect(await truss(page).locator("rect[fill^=rgb]").evaluateAll((all) => all.map((r) => r.getAttribute("fill")))).toEqual(boards);
 });
@@ -116,7 +127,6 @@ test("taking a board out changes the roof, and it can go back", async ({ page })
 
 test("the roof slope is named with the answer, on the cut list and on the printed sheet", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText(/-in-12/)).toHaveCount(0);
   await go(page).click();
   await expect(page.locator(".key")).toContainText("This is a king post with struts shape at a 4-in-12 roof slope (18°), picked from 288 I tried.");
   await expect(page.getByRole("heading", { name: "Cut list for a 4-in-12 roof (18°)", exact: true })).toBeVisible();
@@ -279,8 +289,10 @@ test("tags never cover each other", async ({ page }) => {
 
 test("the result names the shop boards to buy, and the usual truss next to them", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByLabel("What it saves")).toContainText("11.2 ft or 1.6 ft");
-  await expect(page.getByLabel("What it saves")).toContainText("closest fit each time gets to 8.1 ft, and one good fixed shape gets to 2.4 ft");
+  await expect(page.getByLabel("What it saves")).toContainText("1.6 ft on average, for one 16 ft truss from ten old boards. The usual truss, cut longest boards first, takes 11.2 ft.");
+  await expect(page.getByLabel("What it saves")).toContainText("One good fixed shape already gets to 2.4 ft. Letting each pile pick saves the last 0.8 ft, and on 860 of 1,000 piles it saves nothing more.");
+  for (const [way, ft] of [["longest", "11.2 ft"], ["fixed", "2.4 ft"], ["app", "1.6 ft"]]) await expect(page.locator(`[data-way="${way}"]`)).toContainText(ft!);
+  await expect(page.locator("[data-way]").filter({ hasText: "Closest fit" })).toContainText("8.1 ft");
   await go(page).click();
   await expect(page.getByTestId("need")).toContainText(/At the shop, that is one \d+ ft 2x4\./);
   const shop = page.getByTestId("shop"), tags = await page.locator(".list tr[data-new] th").allInnerTexts();
@@ -348,7 +360,9 @@ test("the hint is true: without the longest board the example gets another shape
 });
 
 test("without a worker the answer is the same", async ({ page, context }) => {
-  await page.goto("/");
+  // The example's answer is built into the page, so this takes a pile that has to be searched.
+  const pile = "/?span=9&b=A64_B111_C92";
+  await page.goto(pile);
   await go(page).click();
   const want = [await truss(page).getAttribute("data-shape"), await page.getByTestId("need").innerText()];
   for (const broken of ["throws", "fails", "says nothing"]) {
@@ -357,7 +371,7 @@ test("without a worker the answer is the same", async ({ page, context }) => {
       const Real = window.Worker;
       window.Worker = (how === "throws" ? function () { throw new Error("no worker"); } : how === "says nothing" ? function () { return { postMessage() {}, terminate() {} }; } : function () { return new Real("/not-there.js"); }) as unknown as typeof Worker;
     }, broken);
-    await other.goto("/");
+    await other.goto(pile);
     await go(other).click();
     await expect(truss(other)).toHaveAttribute("data-shape", want[0]!, { timeout: 15_000 });
     expect(await other.getByTestId("need").innerText()).toBe(want[1]);
@@ -372,7 +386,7 @@ const slow = (page: Page) => page.addInitScript(() => {
 
 test("a late first answer doesn't take the keyboard away", async ({ page }) => {
   await slow(page);
-  await page.goto("/");
+  await page.goto("/?span=9&b=A64_B111_C92");
   await go(page).press("Enter");
   const box = page.getByLabel(/Lengths of your old/);
   await box.focus();
@@ -388,11 +402,21 @@ test("a new pile never shows the old pile's cuts", async ({ page }) => {
   await page.goto("/?span=16&b=A240_B200");
   await go(page).click();
   await expect(page.locator(".pile .piece").first()).toBeVisible();
+  const cuts = page.locator(".pile .piece"), result = page.locator("#result");
+  // The same letters on new boards, with an answer that is 1.5 seconds away.
+  await page.getByRole("button", { name: "Empty the pile" }).click();
+  await page.getByLabel(/Lengths of your old/).fill("9, 8, 7");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.locator(".pile .len")).toHaveText(["9 ft", "8 ft", "7 ft"]);
+  await expect(result).toHaveAttribute("aria-busy", "true");
+  expect(await cuts.count()).toBe(0);
+  await expect(cuts.first()).toBeVisible();
+  // The example's answer is already known, so it is there at once, with its own cuts.
   await page.getByRole("button", { name: "Example pile" }).click();
   await expect(page.getByRole("heading", { name: "An example pile" })).toBeVisible();
-  await expect(page.locator("#result")).toHaveAttribute("aria-busy", "true");
-  expect(await page.locator(".pile .piece").count()).toBe(0);
-  await expect(page.locator(".pile .piece").first()).toBeVisible();
+  await expect(result).toHaveAttribute("aria-busy", "false", { timeout: 1000 });
+  await expect(page.getByTestId("need")).toContainText("5.3 ft");
+  await expect(cuts).toHaveText(["A", "B", "C1", "C2", "D", "E", "F", "H"]);
 });
 
 test("while a slow search runs, the old answer stays whole and can't be printed", async ({ page }) => {

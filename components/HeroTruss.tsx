@@ -1,6 +1,7 @@
 import type { Shape } from "@/lib/types";
 import type { Piece } from "@/lib/words";
 import { layout } from "./layout";
+import { Cap } from "./Cap";
 import { grain, woodColor } from "./wood";
 
 export interface Example { shape: Shape; pieces: Piece[] }
@@ -23,7 +24,7 @@ export function HeroTruss({ shape, pieces }: Example) {
 }
 
 function Drawing({ shape, pieces, width }: Example & { width: number }) {
-  const { height, poses, joints, thick, tags } = layout(shape, pieces, width), wide = width === WIDE;
+  const { height, poses, joints, thick, tags, cap } = layout(shape, pieces, width), wide = width === WIDE;
   return (
     <svg className={wide ? "wide" : "small"} viewBox={`0 0 ${width} ${height.toFixed(1)}`} aria-hidden="true">
       {pieces.map((p, i) => {
@@ -37,7 +38,7 @@ function Drawing({ shape, pieces, width }: Example & { width: number }) {
           </g></g>
         );
       })}
-      <g className="last">{joints.map((j, i) => <circle key={i} cx={j.x.toFixed(1)} cy={j.y.toFixed(1)} r={Math.max(3, thick * 0.2).toFixed(1)} fill="#17324a" />)}
+      <g className="last"><Cap cap={cap} pieces={pieces} />{joints.map((j, i) => <circle key={i} cx={j.x.toFixed(1)} cy={j.y.toFixed(1)} r={Math.max(3, thick * 0.2).toFixed(1)} fill="#17324a" />)}
       {pieces.map((p, i) => {
         const { x, y, w, text } = tags[i]!, tall = wide ? 28 : 20, box = wide ? text.length * 11 + 14 : w;
         return (

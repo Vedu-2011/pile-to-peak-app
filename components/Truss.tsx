@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { Shape } from "@/lib/types";
 import type { Piece } from "@/lib/words";
 import { layout, type Pose } from "./layout";
+import { Cap } from "./Cap";
 import { grain, woodColor } from "./wood";
 
 const MOVE_MS = 650, LAG_MS = 70;
@@ -27,6 +28,7 @@ export function Truss({ shape, pieces, from, print, play = 0, onUp }: {
   const groups = useRef<(SVGGElement | null)[]>([]);
   const dots = useRef<(SVGCircleElement | null)[]>([]);
   const tags = useRef<(SVGGElement | null)[]>([]);
+  const cap = useRef<SVGGElement>(null);
   /** Where each piece was last drawn, so a new shape is built out of the old one. */
   const last = useRef(new Map<string, Pose>());
   const played = useRef(0);
@@ -87,6 +89,7 @@ export function Truss({ shape, pieces, from, print, play = 0, onUp }: {
         if (tags.current[i]) tags.current[i]!.style.visibility = landed[i] ? "" : "hidden";
       });
       dots.current.forEach((d, j) => { if (d) d.style.visibility = shape.bars.every((b, i) => landed[i] || (b.a !== j && b.b !== j)) ? "" : "hidden"; });
+      if (cap.current) cap.current.style.visibility = latest.current.cap?.bars.every((i) => landed[i]) ? "" : "hidden";
       if (landed.includes(false)) frame = requestAnimationFrame(draw); else onUp?.();
     };
     draw(0);
@@ -112,6 +115,7 @@ export function Truss({ shape, pieces, from, print, play = 0, onUp }: {
               </g>
             );
           })}
+          <g ref={cap} className="cap"><Cap cap={view.cap} pieces={pieces} bare={print} /></g>
           {view.joints.map((j, i) => <circle key={i} ref={(n) => { dots.current[i] = n; }} cx={j.x} cy={j.y} r={Math.max(3, view.thick * 0.2)} fill="#17324a" />)}
           {pieces.map((p, i) => {
             const { x, y, w, tall, text } = view.tags[i]!, big = tall > 20;
