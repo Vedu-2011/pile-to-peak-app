@@ -629,6 +629,38 @@ test("on a phone the keyboard goes to the roof and back to the pile", async ({ p
   await expect(page.getByRole("button", { name: /^Take out board B/ })).toBeFocused();
 });
 
+test("on a phone the way back finds the last board of a long pile", async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 960, "phones only");
+  await page.emulateMedia({ reducedMotion: "reduce" }); // No slide, so the check sees where the page ends up.
+  await page.goto("/");
+  await page.getByLabel(/Lengths of your old/).fill(Array(16).fill("4").join(", "));
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: /^Take out board Z/ }).click();
+  await page.getByRole("button", { name: "Put it back" }).click();
+  const back = page.getByRole("button", { name: "Back to the pile" });
+  await expect(page.locator(".back")).toContainText("Board Z is back in");
+  await back.focus();
+  await back.press("Enter");
+  const last = page.getByRole("button", { name: /^Take out board Z/ });
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(back).toBeHidden();
+});
+
+test("on a phone the way back stays while the keyboard is on it", async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 960, "phones only");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Take out board A/ }).click();
+  const back = page.getByRole("button", { name: "Back to the pile" });
+  await roofShows(page);
+  await back.focus();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.locator(".back")).toHaveAttribute("data-on", "false");
+  await expect(back).toBeFocused();
+  await expect(back).toBeInViewport({ ratio: 1 });
+});
+
 test("the page stays put when the roof is already on the screen", async ({ page }) => {
   // Tall enough on a phone to hold the last boards and the whole roof together. A laptop shows both side by side.
   if (page.viewportSize()!.width < 960) await page.setViewportSize({ width: 375, height: 1400 });

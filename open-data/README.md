@@ -14,7 +14,7 @@ Letting the pile pick saves 0.67 ft over the best fixed shape. On 77% of these p
 ## What is here
 | Folder or file | What it is |
 |---|---|
-| [docs/PREREG.md](docs/PREREG.md) | The test plan, written before the main run |
+| [docs/PREREG.md](docs/PREREG.md) | The test plan, written before the main run. This public repo can’t prove that order, and a note at the end of the plan says so |
 | [docs/RESULTS.md](docs/RESULTS.md) | Every result, and what not to claim from it |
 | [docs/DATASET.md](docs/DATASET.md) | One page on the main data files and their columns |
 | [docs/AGREEMENT.md](docs/AGREEMENT.md) | The app's engine against a second, separately written program: 200 cases, 0 disagreements |

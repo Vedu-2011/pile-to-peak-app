@@ -123,6 +123,8 @@ button { cursor: pointer; }
 .now[data-busy="true"] div { color: #ffffffa0; }
 .result > .back { opacity: 1; }
 .back button { flex: none; }
+/* It never hides while the keyboard is on its button. */
+.now.back:focus-within { visibility: visible; }
 .back :focus-visible { outline-color: #fff; }
 
 .yours form { margin-top: 8px; }

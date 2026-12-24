@@ -23,10 +23,10 @@ const EXAMPLE = addBoards([], EXAMPLE_IN);
 const EXAMPLE_INPUT: DesignInput = { boards: EXAMPLE, spanIn: EXAMPLE_SPAN_IN };
 /** Under this width the roof sits below the pile instead of beside it. */
 const isPhone = () => innerWidth < 960;
-const glideTo = (id: string) => document.getElementById(id)!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+const glideTo = (id: string, block: ScrollLogicalPosition = "start") => document.getElementById(id)?.scrollIntoView({ block, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 const clock = () => performance.now();
 /** The roof and its number are both whole on the screen. */
-const roofShows = () => [...document.querySelectorAll("#result .need, #result .truss")].every((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+const roofShows = () => { const all = [...document.querySelectorAll("#result .need, #result .truss")]; return all.length > 0 && all.every((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }); };
 const write = (pile: Board[]) => pile.map((b) => b.id + b.lengthIn).join("_");
 
 function fromAddress(): { pile: Board[]; span: number; oldOnly: boolean } | null {
@@ -136,6 +136,7 @@ export function App({ example, children }: { example: Roof; children: React.Reac
     const box = lengthBox.current!;
     const fit = () => { box.style.height = "auto"; box.style.height = `${box.scrollHeight + box.offsetHeight - box.clientHeight}px`; };
     fit();
+    document.fonts.ready.then(() => { if (box.isConnected) fit(); });
     addEventListener("resize", fit);
     return () => removeEventListener("resize", fit);
   }, [typed]);
@@ -151,7 +152,12 @@ export function App({ example, children }: { example: Roof; children: React.Reac
   };
   const remove = (b: Board) => { const at = pile.indexOf(b); change(pile.filter((o) => o !== b)); setGone({ board: b, at }); move(b, "put-back"); };
   const putBack = () => { if (gone) { change([...pile.slice(0, gone.at), gone.board, ...pile.slice(gone.at)]); move(gone.board, `out-${gone.board.id}`); } };
-  const backToPile = () => { left.current = clock(); document.getElementById(gone ? "put-back" : `out-${moved}`)?.focus({ preventScroll: true }); glideTo("pile"); };
+  // "Put it back" sits at the top of the pile. A board that is back in can be far down a long one, so go to the board itself.
+  const backToPile = () => {
+    left.current = clock();
+    document.getElementById(gone ? "put-back" : `out-${moved}`)?.focus({ preventScroll: true });
+    if (gone) glideTo("pile"); else glideTo(`out-${moved}`, "center");
+  };
   const startOver = (next: Board[]) => { change(next); used.current.clear(); };
 
   const add = (e: React.FormEvent) => {
