@@ -19,8 +19,8 @@ function Shapes({ picked }: { picked: Shape }) {
     <svg className="shapes" viewBox={`0 0 ${across * w - 4} ${tall}`} role="img" aria-label={`All ${all.length} roof shapes, with the one the example pile picked held up in front.`}>
       <path d={all.map((s, i) => outline(s, (i % across) * w, Math.floor(i / across) * h + 21, 36)).join("")} fill="none" stroke="#17324a" strokeOpacity={0.85} strokeWidth={1.5} />
       <g transform={`translate(188 ${tall / 2 - 72})`}>
-        <rect y="8" width="340" height="144" rx="10" fill="#3a1a08" opacity=".22" /><rect width="340" height="144" rx="10" fill="#c2330c" />
-        <path d={outline(picked, 30, 106, 280)} fill="none" stroke="#fff" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+        <rect y="8" width="340" height="144" rx="10" fill="#3a1a08" opacity=".22" /><rect width="340" height="144" rx="10" fill="#17324a" />
+        {([["#5b2a10", 15], [woodColor(0.25), 11]] as const).map(([stroke, wide]) => <path key={wide} d={outline(picked, 30, 106, 280)} fill="none" stroke={stroke} strokeWidth={wide} strokeLinecap="round" strokeLinejoin="round" />)}
       </g>
     </svg>
   );
@@ -49,7 +49,7 @@ function Cut({ roof }: { roof: Roof }) {
   const loose = pieces.filter((p, i) => p.boardId && roof.shape.bars[i]!.role === "web" && Math.abs(poses[i]!.turn) < 80).sort((a, b) => b.cutIn - a.cutIn).slice(0, 2);
   const waits = (p: (typeof pieces)[number]) => !p.boardId || loose.includes(p), last = Math.max(...roof.shape.joints.map((j) => j.y));
   return (
-    <svg className="cut" viewBox={`0 0 366 ${(height + 134).toFixed(0)}`} role="img" aria-label="The example truss half built, with two labelled pieces still to go up.">
+    <svg className="cut" viewBox={`0 0 366 ${(height + 156).toFixed(0)}`} role="img" aria-label="The example truss half built, with two labelled pieces still to go up.">
       {[...pieces.keys()].sort((a, b) => Number(waits(pieces[b]!)) - Number(waits(pieces[a]!))).map((i) => {
         const p = pieces[i]!, { x, y, len, turn } = poses[i]!, up = !waits(p), box = { x: -len / 2, y: -thick / 2, width: len, height: thick };
         return <g key={p.barId} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(2)})`}><rect {...box} rx={1.5} fill={up ? woodColor(p.check.use) : "#fff"} stroke={up ? "#5b2a10" : "#17324a"} strokeWidth={1.2} strokeDasharray={up ? undefined : "5 4"} />{up && <image href={grain(i)} {...box} preserveAspectRatio="xMidYMid slice" />}</g>;
@@ -57,7 +57,7 @@ function Cut({ roof }: { roof: Roof }) {
       {joints.map((j, i) => roof.shape.joints[i]!.y < last && <circle key={i} cx={j.x} cy={j.y} r={3} fill="#17324a" />)}
       {pieces.map((p, i) => !waits(p) && <g key={p.barId} transform={`translate(${tags[i]!.x.toFixed(1)} ${tags[i]!.y.toFixed(1)})`}><rect x={-tags[i]!.w / 2} y={-10} width={tags[i]!.w} height={20} rx={3} fill="#17324a" /><text y={5.5} textAnchor="middle" fill="#fff" fontSize={15} fontWeight={700}>{tags[i]!.text}</text></g>)}
       {loose.map((p, i) => {
-        const w = p.cutIn * 4.2, y = height + 24 + i * 57;
+        const w = p.cutIn * 4.2, y = height + 40 + i * 62;
         return (
           <g key={p.barId}>
             <rect y={y + 42} width={w} height="9" fill="#5b2a10" opacity=".8" />
@@ -166,7 +166,7 @@ export function Checked({ roof }: { roof: Roof }) {
 function Street({ across }: { across: 45 | 30 }) {
   const rows = Math.ceil(BUILDINGS / across);
   const all = Array.from({ length: rows }, (_, r) => Array.from({ length: Math.min(across, BUILDINGS - r * across) }, (_, c) => {
-    const x = c * 26 + 2, y = r * 27 + 25, k = (c * 7 + r * 13 + ((c * r) % 5)) % 4, h = [10, 13, 8, 11][k]!, w = [19, 17, 21, 18][k]!, p = [8, 7, 7, 10][k]!;
+    const x = (c + (across - Math.min(across, BUILDINGS - r * across)) / 2) * 26 + 2, y = r * 27 + 25, k = (c * 7 + r * 13 + ((c * r) % 5)) % 4, h = [10, 13, 8, 11][k]!, w = [19, 17, 21, 18][k]!, p = [8, 7, 7, 10][k]!;
     return `M${x} ${y}v${-h}h-1.5l${w / 2 + 1.5} ${-p}l${w / 2 + 1.5} ${p}h-1.5v${h}z`;
   }).join(""));
   return <svg className={across === 45 ? "street wide" : "street small"} viewBox={`0 0 ${across * 26} ${rows * 27 + 3}`} role="img" aria-label="765 small houses, one for each building taken apart.">{all.map((d, r) => <path key={r} d={d} fill="#ffd9b8" fillOpacity={(0.7 + r * 0.018).toFixed(2)} />)}</svg>;
