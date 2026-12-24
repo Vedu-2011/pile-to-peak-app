@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Bar } from "@/components/Bar";
 import { Foot } from "@/components/Foot";
-import { grain, woodColor } from "@/components/wood";
+import { woodColor } from "@/components/wood";
 import { checkShape } from "@/lib/check";
 import { DEFAULT_CUT, DEFAULT_LOAD, DEFAULT_TRIM_IN, DF_L_NO2_2X4 as W, MAX_SPAN_IN, MIN_SPAN_IN, SOURCES } from "@/lib/lumber";
 import { HAND } from "@/lib/hand";
@@ -24,7 +24,6 @@ function KingPost({ use }: { use: Record<string, number> }) {
         return (
           <g key={key} transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${(Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI})`}>
             <rect x={-len / 2} y={-7} width={len} height={14} rx={1} fill={woodColor(use[key]!)} stroke="#5b2a10" strokeWidth={0.8} />
-            <path d={grain(len, 14)} stroke="#5b2a10" strokeOpacity={0.28} strokeWidth={0.7} />
           </g>
         );
       })}
