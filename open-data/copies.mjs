@@ -55,7 +55,8 @@ for (const [file, want] of Object.entries(files)) {
   } catch (e) { bad.push(`${file}: ${e.message}`); }
 }
 // Nothing extra may sit here unnoticed. Folders the scripts make while running are skipped.
-const made = /(^|\/)(node_modules|__pycache__|\.venv|\.DS_Store)(\/|$)|^results\/parts\/|^check\/match\.so$|^second-solver\/(parts\/|app-lib\.mjs$)/;
+// impact/ is a later study made in this repo, so it has no original to compare with.
+const made = /^impact\/|(^|\/)(node_modules|__pycache__|\.venv|\.DS_Store)(\/|$)|^results\/parts\/|^check\/match\.so$|^second-solver\/(parts\/|app-lib\.mjs$)/;
 for (const e of readdirSync(here, { recursive: true, withFileTypes: true })) {
   const file = join(e.parentPath, e.name).slice(here.length + 1);
   if (e.isFile() && !made.test(file) && !files[file] && !OURS.includes(file)) bad.push(`not in the original: ${file}`);
