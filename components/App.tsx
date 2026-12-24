@@ -174,7 +174,7 @@ export function App({ example }: { example: Example }) {
           <section className="pile" aria-label="The pile">
             <h2>{mine ? "Your pile" : "An example pile"}{result?.kind === "roof" && <small>{!mine && span === EXAMPLE_SPAN_IN ? EXAMPLE_HINT : "Take a board out and I’ll pick again."}</small>}</h2>
             {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
-            {!pile.length && <p>The pile is empty. Add your boards below.</p>}
+            {!pile.length && <p>The pile is empty. Type in your boards to start.</p>}
             <ul>
               {pile.map((b) => {
                 // A new pile can reuse the letters, so only mark boards the answer was worked out for.

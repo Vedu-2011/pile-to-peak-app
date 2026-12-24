@@ -464,3 +464,16 @@ test("no new wood fits the screen at every width", async ({ page }) => {
     expect((await page.getByTestId("need").locator("span").boundingBox())!.width, `${width} px`).toBeGreaterThan(250);
   }
 });
+
+test("an answer that changes off the screen still shows", async ({ page }) => {
+  await page.goto("/");
+  await go(page).click();
+  await expect(page.locator("#result")).toHaveAttribute("data-up", "true");
+  const now = page.locator(".now > div");
+  await expect(now).toBeHidden();
+  await page.getByText("Old wood only").evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 200));
+  await expect(now).toBeVisible();
+  await expect(now).toContainText("5.3 ft");
+  await page.getByLabel(/Old wood only/).check();
+  await expect(now).toContainText("Can’t build it yet");
+});

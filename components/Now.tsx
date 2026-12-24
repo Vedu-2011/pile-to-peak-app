@@ -4,17 +4,21 @@ import type { DesignResult } from "@/lib/types";
 import { feet, type Piece } from "@/lib/words";
 import { woodColor } from "./wood";
 
-/** A small copy of the answer that stays in view while the pile is being changed on a phone. */
+/** A small copy of the answer that stays in view while the pile is being changed. */
 export function Now({ result, pieces, busy }: { result: DesignResult; pieces: Piece[]; busy: boolean }) {
   const [on, setOn] = useState(false);
   const roof = result.kind === "roof" ? result : null;
 
   useEffect(() => {
-    const big = document.querySelector("#result .truss") ?? document.querySelector("#result .need");
-    if (!big) return;
+    const big = document.querySelector("#result .truss") ?? document.querySelector("#result .need"), pile = document.querySelector(".side");
+    if (!big || !pile) return;
     // Everything below the top edge counts as in view, so a long jump down the page is noticed too.
-    const seen = new IntersectionObserver(([e]) => setOn(!e!.isIntersecting), { rootMargin: "0px 0px 100000px 0px" });
-    seen.observe(big);
+    const inView = new Map<Element, boolean>();
+    const seen = new IntersectionObserver((all) => {
+      for (const e of all) inView.set(e.target, e.isIntersecting);
+      setOn(!inView.get(big) && !!inView.get(pile));
+    }, { rootMargin: "0px 0px 100000px 0px" });
+    seen.observe(big); seen.observe(pile);
     return () => seen.disconnect();
   }, [result.kind]);
 

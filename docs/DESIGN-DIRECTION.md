@@ -5,7 +5,7 @@
 - **First screen:** the headline, one sentence, one red button, and the example's finished truss drawn from the engine's own answer when the page is built. The picture only shows for the example pile. The pile and the form start just below it. After the tap the headline shrinks and the truss takes the space.
 - **Results page:** new wood is the same white dashed board, at its true share of the longest one. In the small bars `#56748c` is the two fixed methods and `#7a2e10` is the pile picking. Every bar has its name and number beside it, so colour is never the only clue.
 - **The one moment:** tap the button and the boards fly out of the pile into the truss. New wood is white and dashed. While they fly, the number spot says how many shapes were tried. The answer takes that spot when the last board lands. Nothing else on the site moves. With reduced motion on, the finished roof and its answer are simply there.
-- **On a phone:** once the roof is off the top of the screen, a small copy with the new-wood number stays at the top while the pile is edited.
+- **While editing:** once the roof is off the top of the screen, a small copy with the new-wood number stays at the top while the pile is edited.
 - **Results chart:** the lines are the three methods over pile size. The white gap is what picking saves.
 - **Print:** black on white. Cut list, labels to cut out, one page for the plan reviewer. The results page keeps its bars on paper.
 - Not here on purpose: cards, icons, more than two links, a 3D scene.

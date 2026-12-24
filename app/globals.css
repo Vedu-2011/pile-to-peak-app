@@ -73,10 +73,10 @@ li[data-idle="true"] .board { background: #ffffff80; color: var(--ink); box-shad
 [data-up="false"] .need, [data-up="false"] .key, [data-up="false"] ~ .side h2 small { opacity: 0; }
 .trying { position: absolute; inset: 0 0 auto; }
 .trim { margin-top: 12px; }
-/* On a phone the roof is off the screen while its pile is edited, so a small one follows along. */
-.now { position: sticky; top: 0; z-index: 4; height: 0; }
+/* The roof can be off the screen while its pile is edited, so a small one follows along. */
+.now { position: fixed; inset: 0 0 auto; z-index: 4; background: var(--ink); }
 .now[data-on="false"] { visibility: hidden; }
-.now div { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; margin: 0 -16px; padding: 0 16px; background: var(--ink); color: #fff; }
+.now div { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; max-width: 1680px; margin: 0 auto; padding: 0 16px; color: #fff; }
 .now p { font-weight: 700; line-height: 1.15; }
 .now b { display: block; font: 900 32px/1 var(--display); }
 .now svg { height: 52px; max-width: 52%; }
@@ -200,7 +200,7 @@ h3 { margin: 0; font: 800 24px/1.1 var(--display); }
   .list .cuts td:nth-child(5) { grid-column: 3; grid-row: 1; align-self: center; text-align: right; }
   .use { display: block; width: 44px; margin: 0 0 3px auto; }
 }
-@media (max-width: 959px) { html { scroll-padding-top: 88px; } }
+html { scroll-padding-top: 88px; }
 @media (min-width: 960px) {
   .page { padding: 0 40px 96px; }
   .planks li { display: grid; grid-template-columns: 260px 1fr; gap: 0 40px; align-items: center; }
@@ -234,7 +234,7 @@ h3 { margin: 0; font: 800 24px/1.1 var(--display); }
   .under .acts { order: 3; margin: 0; }
   .side { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 72px; align-items: start; }
   .yours { margin-top: 0; }
-  .now { display: none; }
+  .now div { padding: 0 40px; }
   .side, .list { margin-top: 56px; }
   .foot nav { flex-direction: row; justify-content: center; }
   /* Headings on the left, what they say on the right. */
