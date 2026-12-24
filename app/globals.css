@@ -61,7 +61,7 @@ button { cursor: pointer; }
 
 /* 2. The workbench. The panel hangs out by its own padding, so what is in it lines up with the rest of the page. */
 .bench { position: relative; scroll-margin-top: 16px; margin-top: -72px; padding-inline: 8px; }
-.panel { display: grid; gap: var(--in); padding: 24px 12px; border-radius: 14px; background: linear-gradient(#fffdf9, #fdf1e1); box-shadow: 0 2px 4px #3a1a081f, 0 30px 60px -20px #3a1a0866; }
+.panel { display: grid; gap: var(--in); padding: 24px 8px; border-radius: 14px; background: linear-gradient(#fffdf9, #fdf1e1); box-shadow: 0 2px 4px #3a1a081f, 0 30px 60px -20px #3a1a0866; }
 .panel h2 { font-size: var(--t3); line-height: 1.05; letter-spacing: 0; }
 .panel > *, .list > * { min-width: 0; }
 .result { position: relative; }
@@ -127,7 +127,7 @@ select { appearance: none; padding-right: 40px; font-weight: 700; background: #f
 .tick input { appearance: none; margin: 0; width: 26px; height: 26px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; }
 .tick input:checked { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4.5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E") center / 18px no-repeat; }
 
-.list { display: grid; gap: var(--in); margin: 0 -12px -24px; padding: 28px 12px; background: #17324a12; border-radius: 0 0 14px 14px; }
+.list { display: grid; gap: var(--in); margin: 0 -8px -24px; padding: 28px 8px; background: #17324a12; border-radius: 0 0 14px 14px; }
 .cuts { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .cuts th, .cuts td { text-align: left; padding: 8px 8px 8px 0; vertical-align: top; }
 .cuts thead th { font-weight: 600; font-size: var(--t1); }
@@ -174,12 +174,14 @@ select { appearance: none; padding-right: 40px; font-weight: 700; background: #f
 .checked .wrap { display: grid; gap: var(--in); }
 .agree p + p { margin-top: 16px; }
 .forces { display: block; width: 100%; height: auto; }
+.forces.wide { display: none; }
 figcaption { font-size: var(--t1); margin-top: 10px; }
 figcaption span { font-weight: 700; margin-right: 12px; }
 figcaption span::before { content: ""; display: inline-block; width: 22px; height: 12px; margin-right: 7px; border-radius: 2px; background: #c2330c; }
 figcaption [data-c="pull"]::before { background: #4f7fa6; }
 .not ul { list-style: none; display: grid; gap: 14px; margin-top: 16px; }
-.not svg { display: block; width: 180px; max-width: 100%; height: auto; margin-bottom: 12px; }
+.not li { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+.not svg { display: block; width: 100%; height: auto; }
 .not b { display: block; }
 
 /* 6. Why it matters: dusk, one small house for each building. */
@@ -275,8 +277,8 @@ figcaption [data-c="pull"]::before { background: #4f7fa6; }
   h1 { font-size: clamp(96px, min(14vw, 24vh), 240px); }
   .hero h1 { font-size: clamp(72px, min(14vw, 20vh), 220px); }
   .what { font-size: 23px; max-width: none; }
-  .ready .wide, .chart.wide { display: block; }
-  .chart.small, .ready .small { display: none; }
+  .ready .wide, .chart.wide, .forces.wide { display: block; }
+  .chart.small, .forces.small, .ready .small { display: none; }
   .hero .go { width: auto; font-size: 22px; padding: 14px 30px; }
   /* Everything below starts on the same two lines: the first column, or the middle. */
   .panel, .list, .proof .wrap, .checked .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
@@ -313,6 +315,8 @@ figcaption [data-c="pull"]::before { background: #4f7fa6; }
   .why p { margin: 6px 0 0; }
   .street { grid-column: 1 / -1; }
   .not ul { grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 28px; }
+  .not li { display: block; }
+  .not svg { width: 180px; margin-bottom: 12px; }
   .checked h2 { padding-right: 24px; }
   .now div { padding: 0 40px; }
   .foot nav { flex-direction: row; justify-content: center; }

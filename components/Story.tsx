@@ -88,7 +88,7 @@ export function Proof() {
         </div>
         <Seen className="ways">
           <ul>{WAYS.map((w) => (
-            <li key={w.key} data-way={w.key}><span>{w.name}</span><i style={{ width: `${(BOUGHT_10.ways[w.key].bought_ft / most) * 100}%` }} /><b>{ft1(BOUGHT_10.ways[w.key].bought_ft)} ft</b></li>
+            <li key={w.key} data-way={w.key}><span>{w.name}</span><i style={{ width: `${(BOUGHT_10.ways[w.key].bought_ft / most) * 100}%` }} /><p><b>{ft1(BOUGHT_10.ways[w.key].bought_ft)} ft</b></li>
           ))}</ul>
         </Seen>
         <p className="more"><Link href="/results/">See every kind of pile I tried</Link></p>
@@ -97,17 +97,19 @@ export function Proof() {
   );
 }
 
-/** The example's truss with the force in every board. */
-const WIDE = 1200;
-function Forces({ roof }: { roof: Roof }) {
-  const pieces = piecesOf(roof), { height, poses, joints, thick } = layout(roof.shape, pieces, WIDE);
+/** The example's truss with the force in every board. On a phone the "lb" moves to the words under it. */
+function Forces({ roof, wide }: { roof: Roof; wide?: boolean }) {
+  const W = wide ? 1200 : 343, size = wide ? 23 : 15, tall = wide ? 32 : 20;
+  const pieces = piecesOf(roof), { height, poses, joints, thick } = layout(roof.shape, pieces, W);
   return (
-    <svg className="forces" viewBox={`0 0 ${WIDE} ${(height + 26).toFixed(0)}`} role="img" aria-label="The example truss with the force in each board, in pounds.">
-      <g transform="translate(0 16)">
+    <svg className={wide ? "forces wide" : "forces small"} viewBox={`0 0 ${W} ${(height + tall / 2).toFixed(0)}`} role="img" aria-label="The example truss with the force in each board, in pounds.">
+      <g>
         {poses.map((p, i) => <rect key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.turn.toFixed(2)})`} x={-p.len / 2} y={-thick / 2} width={p.len} height={thick} rx={2} fill={pieces[i]!.check.forceLb > 1 ? "#4f7fa6" : pieces[i]!.check.forceLb < -1 ? "#c2330c" : "#8b98a3"} />)}
-        {joints.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r={7} fill="#17324a" />)}
-        {poses.map((p, i) => { const t = `${Math.round(Math.abs(pieces[i]!.check.forceLb)).toLocaleString("en-US")} lb`, w = t.length * 11.5 + 18;
-          return <g key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}><rect x={-w / 2} y={-16} width={w} height={32} rx={4} fill="#fff" /><text textAnchor="middle" y={8} fontSize={23} fontWeight={700} fill="#17324a">{t}</text></g>; })}
+        {joints.map((j, i) => <circle key={i} cx={j.x} cy={j.y} r={thick * 0.32} fill="#17324a" />)}
+        {poses.map((p, i) => {
+          const t = `${Math.round(Math.abs(pieces[i]!.check.forceLb)).toLocaleString("en-US")}${wide ? " lb" : ""}`, w = t.length * size * 0.5 + size * 0.7;
+          return <g key={i} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}><rect x={-w / 2} y={-tall / 2} width={w} height={tall} rx={4} fill="#fff" /><text textAnchor="middle" y={size * 0.35} fontSize={size} fontWeight={700} fill="#17324a">{t}</text></g>;
+        })}
       </g>
     </svg>
   );
@@ -133,14 +135,14 @@ export function Checked({ roof }: { roof: Roof }) {
         <p>I ran all {roof.tried} shapes through <a href="https://github.com/JWock82/Pynite">PyNite</a> and <a href="https://github.com/ritchie46/anaStruct">anaStruct</a>, which other people wrote. Every force matched mine to within a thousandth of a pound.</p>
         <p>That is not an engineer’s review. You can <Link href="/maths/">redo one truss by hand</Link>.</p>
       </div>
-      <figure><Forces roof={roof} /><figcaption><span data-c="push">Pushed</span> <span data-c="pull">Pulled</span> The example truss.</figcaption></figure>
+      <figure><Forces roof={roof} wide /><Forces roof={roof} /><figcaption><span data-c="push">Pushed</span> <span data-c="pull">Pulled</span> The example truss, in pounds.</figcaption></figure>
       <div className="not">
         <h3>What it doesn’t check</h3>
         <ul>
-          <li><Limit of="joint" /><b>The joints.</b> They do a lot of the work, and I don’t design them.</li>
-          <li><Limit of="wind" /><b>Wind and drift.</b> No wind, uplift, or snow on one side only.</li>
-          <li><Limit of="wood" /><b>The wood itself.</b> No rot, old nail holes or sag.</li>
-          <li><Limit of="pile" /><b>Real piles.</b> My test piles are computer-made.</li>
+          <li><Limit of="joint" /><p><b>The joints.</b> They do a lot of the work, and I don’t design them.</p></li>
+          <li><Limit of="wind" /><p><b>Wind and drift.</b> No wind, uplift, or snow on one side only.</p></li>
+          <li><Limit of="wood" /><p><b>The wood itself.</b> No rot, old nail holes or sag.</p></li>
+          <li><Limit of="pile" /><p><b>Real piles.</b> My test piles are computer-made.</p></li>
         </ul>
       </div>
     </div></section>
