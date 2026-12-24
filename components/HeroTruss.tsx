@@ -1,11 +1,11 @@
 import type { Shape } from "@/lib/types";
 import { feetInches, type Piece } from "@/lib/words";
-import { layout } from "./Truss";
+import { layout } from "./layout";
 import { grain, woodColor } from "./wood";
 
 export interface Example { shape: Shape; pieces: Piece[] }
 
-const SMALL = 343, WIDE = 1360;
+const SMALL = 343, WIDE = 1200;
 
 /** The example's finished truss, for the first screen. Same shape, pieces and colours as after the tap. */
 export function HeroTruss({ shape, pieces }: Example) {
@@ -29,24 +29,24 @@ function Drawing({ shape, pieces, width }: Example & { width: number }) {
       {pieces.map((p, i) => {
         const { x, y, len, turn } = poses[i]!, half = len / 2;
         return (
-          <g key={p.barId} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(2)})`}>
+          <g key={p.barId} className="settle" style={{ "--n": i } as React.CSSProperties}><g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(2)})`}>
             <rect x={(-half).toFixed(1)} y={(-thick / 2).toFixed(1)} width={len.toFixed(1)} height={thick.toFixed(1)} rx={1.5}
               fill={p.boardId ? woodColor(p.check.use) : "#fff"} stroke={p.boardId ? "#5b2a10" : "#17324a"}
               strokeWidth={p.boardId ? 1.2 : 2} strokeDasharray={p.boardId ? undefined : "6 4"} />
-            {wide && p.boardId && <path d={grain(len, thick)} stroke="#5b2a10" strokeOpacity={0.28} />}
-          </g>
+            {p.boardId && <image href={grain(i)} x={(-half).toFixed(1)} y={(-thick / 2).toFixed(1)} width={len.toFixed(1)} height={thick.toFixed(1)} preserveAspectRatio="xMidYMid slice" />}
+          </g></g>
         );
       })}
-      {joints.map((j, i) => <circle key={i} cx={j.x.toFixed(1)} cy={j.y.toFixed(1)} r={Math.max(3, thick * 0.2).toFixed(1)} fill="#17324a" />)}
+      <g className="last">{joints.map((j, i) => <circle key={i} cx={j.x.toFixed(1)} cy={j.y.toFixed(1)} r={Math.max(3, thick * 0.2).toFixed(1)} fill="#17324a" />)}
       {pieces.map((p, i) => {
-        const { x, y, w, text } = tags[i]!, long = wide ? `${text}: ${feetInches(p.cutIn)}` : text, box = wide ? long.length * 8.4 + 14 : w, tall = wide ? 26 : 18;
+        const { x, y, w, text } = tags[i]!, long = wide ? `${text}: ${feetInches(p.cutIn)}` : text, box = wide ? long.length * 8.4 + 14 : w, tall = wide ? 26 : 20;
         return (
           <g key={p.barId} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
             <rect x={(-box / 2).toFixed(1)} y={-tall / 2} width={box.toFixed(1)} height={tall} rx={3} fill="#17324a" />
-            <text textAnchor="middle" y={wide ? 5.5 : 4.5} fill="#fff" fontSize={wide ? 16 : 13} fontWeight={700}>{long}</text>
+            <text textAnchor="middle" y={wide ? 5.5 : 4.5} fill="#fff" fontSize={wide ? 16 : 15} fontWeight={700}>{long}</text>
           </g>
         );
-      })}
+      })}</g>
     </svg>
   );
 }

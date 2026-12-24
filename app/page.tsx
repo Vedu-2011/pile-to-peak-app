@@ -1,10 +1,11 @@
 import { App } from "@/components/App";
+import { Checked, Proof, Steps, Why } from "@/components/Story";
 import { design } from "@/lib/design";
-import { EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards, piecesOf } from "@/lib/words";
+import { EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards } from "@/lib/words";
 
-/** The first screen shows the example's own answer, worked out by the engine when the page is built. */
+/** The page opens on the example's own answer, worked out by the engine when the page is built. */
 export default function Page() {
   const roof = design({ boards: addBoards([], EXAMPLE_IN), spanIn: EXAMPLE_SPAN_IN });
   if (roof.kind !== "roof") throw new Error("The example pile no longer makes a roof.");
-  return <App example={{ shape: roof.shape, pieces: piecesOf(roof) }} />;
+  return <App example={roof}><Steps roof={roof} /><Proof /><Checked roof={roof} /><Why /></App>;
 }

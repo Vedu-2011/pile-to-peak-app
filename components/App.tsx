@@ -1,25 +1,25 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_TRIM_IN, MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import { search, warmUp } from "@/lib/search";
 import { shopping } from "@/lib/shopping";
-import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, PORTLAND_TEN_YEARS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, aSlope, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, roofSlope, whyNot, type Piece } from "@/lib/words";
+import type { Board, Cant, DesignInput, DesignResult, Roof } from "@/lib/types";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, aSlope, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, roofSlope, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
 import { Foot } from "./Foot";
 import { Now } from "./Now";
-import { HeroTruss, type Example } from "./HeroTruss";
+import { HeroTruss } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
 import { Shop, shopLine } from "./Shop";
-import { IMPACT } from "@/lib/impact";
-import { Truss, type Pose } from "./Truss";
-import { woodColor } from "./wood";
+import type { Pose } from "./layout";
+import { Truss } from "./Truss";
+import { grain, woodColor } from "./wood";
 
 /** A missing board this long, 10 ft, fills the width. */
 const MISSING_FULL_IN = 120;
 
 const EXAMPLE = addBoards([], EXAMPLE_IN);
+const EXAMPLE_INPUT: DesignInput = { boards: EXAMPLE, spanIn: EXAMPLE_SPAN_IN };
 const write = (pile: Board[]) => pile.map((b) => b.id + b.lengthIn).join("_");
 
 function fromAddress(): { pile: Board[]; span: number; oldOnly: boolean } | null {
@@ -35,32 +35,37 @@ function fromAddress(): { pile: Board[]; span: number; oldOnly: boolean } | null
   return { pile, span, oldOnly: q.get("old") === "1" };
 }
 
-export function App({ example }: { example: Example }) {
+/** `example` is the example pile's own answer, worked out by the engine when the page is built. */
+export function App({ example, children }: { example: Roof; children: React.ReactNode }) {
+  const known = useMemo(() => ({ input: EXAMPLE_INPUT, result: example as DesignResult }), [example]);
   const [pile, setPile] = useState<Board[]>(EXAMPLE);
   const [span, setSpan] = useState(EXAMPLE_SPAN_IN);
   const [oldOnly, setOldOnly] = useState(false);
-  const [built, setBuilt] = useState(false);
+  const [play, setPlay] = useState(0);
   const [gone, setGone] = useState<{ board: Board; at: number } | null>(null);
   const [typed, setTyped] = useState("");
-  const [answer, setAnswer] = useState<{ input: DesignInput; result: DesignResult } | null>(null);
+  const [last, setLast] = useState<{ input: DesignInput; result: DesignResult } | null>(known);
   const [note, setNote] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
-  // The first answer is read out once the roof is standing. Later changes show theirs at once.
-  const [up, setUp] = useState(false);
+  // While the boards fly out of the pile, the answer waits until the roof is standing.
+  const [up, setUp] = useState(true);
   const onUp = useCallback(() => setUp(true), []);
   const top = useRef<HTMLElement>(null);
   const bars = useRef(new Map<string, HTMLElement>());
   const used = useRef(new Set<string>());
   const focusNext = useRef<string | null>(null);
-  const mine = write(pile) !== write(EXAMPLE);
+  const mine = write(pile) !== write(EXAMPLE), plain = !mine && span === EXAMPLE_SPAN_IN && !oldOnly;
 
-  const build = () => { (window as { earlyTap?: boolean }).earlyTap = false; setBuilt(true); scrollTo({ top: 0 }); };
+  const build = () => { (window as { earlyTap?: boolean }).earlyTap = false; setUp(false); setPlay((n) => n + 1);
+    document.getElementById("bench")!.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    top.current?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     const saved = fromAddress();
     // The page is built ahead of time, so the address can only be read once it is open.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (saved) { setPile(saved.pile); setSpan(saved.span); setOldOnly(saved.oldOnly); }
+    if (saved) { setPile(saved.pile); setSpan(saved.span); setOldOnly(saved.oldOnly); setLast(null); }
     setLoaded(true);
     warmUp();
     if ((window as { earlyTap?: boolean }).earlyTap) build();
@@ -68,9 +73,8 @@ export function App({ example }: { example: Example }) {
 
   useEffect(() => {
     if (!loaded) return;
-    const plain = !mine && span === EXAMPLE_SPAN_IN && !oldOnly;
     history.replaceState(null, "", plain ? location.pathname : `?span=${span / 12}&b=${write(pile)}${oldOnly ? "&old=1" : ""}`);
-  }, [loaded, mine, pile, span, oldOnly]);
+  }, [loaded, plain, pile, span, oldOnly]);
 
   // The button that was pressed is gone after some changes, so move the keyboard to the next useful place.
   useEffect(() => {
@@ -78,21 +82,21 @@ export function App({ example }: { example: Example }) {
     focusNext.current = null;
   }, [pile]);
 
-  const input = useMemo<DesignInput | null>(
-    () => (built ? { boards: pile, spanIn: span, maxNewIn: oldOnly ? 0 : undefined } : null),
-    [built, pile, span, oldOnly],
-  );
-  useEffect(() => (input ? search(input, (result) => setAnswer({ input, result })) : undefined), [input]);
+  const input = useMemo<DesignInput>(() => (plain ? EXAMPLE_INPUT : { boards: pile, spanIn: span, maxNewIn: oldOnly ? 0 : undefined }), [plain, pile, span, oldOnly]);
+  useEffect(() => {
+    if (!loaded) return;
+    if (input !== EXAMPLE_INPUT) return search(input, (result) => setLast({ input, result }));
+    const t = setTimeout(() => setLast(known));
+    return () => clearTimeout(t);
+  }, [loaded, input, known]);
+  const answer = plain ? known : last;
   // While a new search runs, the last answer stays up, together with the pile and width it was worked out for.
-  const result = answer?.result ?? null, busy = !!input && answer?.input !== input;
+  const result = answer?.result ?? null, busy = answer?.input !== input;
   const solvedPile = answer?.input.boards ?? pile, solvedSpan = answer?.input.spanIn ?? span;
-  const answered = !!result;
-  // The pressed button is gone once the first answer is in. Move the keyboard there, unless it has already moved on.
-  useEffect(() => { if (answered && document.activeElement === document.body) top.current?.focus({ preventScroll: true }); }, [answered]);
-
   const pieces = useMemo(() => (result?.kind === "roof" ? piecesOf(result) : []), [result]);
   const shop = useMemo(() => (answer?.result.kind === "roof" ? shopping(answer.result, answer.input.boards) : null), [answer]);
   const oldIn = pieces.reduce((sum, p) => sum + (p.boardId ? p.cutIn : 0), 0);
+  const heroPieces = useMemo(() => piecesOf(example), [example]);
   const heard = useMemo(() => readLengths(typed).inches, [typed]);
   const longest = Math.max(120, ...pile.map((b) => b.lengthIn));
 
@@ -126,130 +130,130 @@ export function App({ example }: { example: Example }) {
     ]);
   };
 
+  const fresh = !mine && span === EXAMPLE_SPAN_IN;
   return (
     <>
-      <div className="screen page" data-built={!!result}>
-        <Bar onName={(e) => { e.preventDefault(); scrollTo({ top: 0 }); }} />
-        <main>
-          <div className="hero">
-            <h1>Old boards pick the roof.</h1>
-            {!result && <p className="what">Got old 2x4s? Type their lengths and get a roof truss that needs the least new wood.</p>}
-            {!result && <button className="go" onClick={build} aria-disabled={busy}>{busy ? "Trying the shapes…" : pile.length ? `Build a roof from ${pile.length} old ${pile.length === 1 ? "board" : "boards"}` : "Build a roof"}</button>}
-            {/* A tap that lands before the page's code has loaded is remembered, not lost. */}
-            {!result && <script dangerouslySetInnerHTML={{ __html: "document.currentScript.previousElementSibling.addEventListener('click',function(){window.earlyTap=true},{once:true})" }} />}
-            {/* Only the example's own answer is known before the tap, so another pile or width shows no picture. */}
-            {!result && !mine && span === EXAMPLE_SPAN_IN && !oldOnly && <HeroTruss {...example} />}
-          </div>
-
-          {result && (
-            <section className="result" id="result" aria-busy={busy} data-up={up || result.kind === "cant"} ref={top} tabIndex={-1} aria-label="Result">
-              <div aria-live="polite">
-                {result.kind === "roof" ? (
-                  <p className={result.match.newIn < 1e-6 ? "need none" : "need"} data-testid="need">
-                    {result.match.newIn < 1e-6 ? <><b>No new wood</b> <span>needed. The pile makes the whole {solvedSpan / 12}{"\u00a0"}ft truss.</span></>
-                      : <><b>{feet(result.match.newIn)} ft</b> <span>of new wood still needed for {aFt(solvedSpan / 12)} truss.{" "}
-                        {oldIn ? <strong>Old boards make the other {feet(oldIn)} ft.</strong> : "None of these boards fit it."}{shop && <> {shopLine(shop)}</>}</span></>}
-                  </p>
-                ) : <CantWords result={result} span={solvedSpan} empty={!solvedPile.length} />}
-              </div>
-              {result.kind === "roof" && (
-                <>
-                  {/* While the boards fly, the shapes it chose between. The answer takes this spot when the last one lands. */}
-                  {!up && <p className="trying" aria-hidden="true"><b>{result.tried}</b> <span>roof shapes tried. This one needs the least new wood.</span></p>}
-                  <Truss shape={result.shape} pieces={pieces} from={from} onUp={onUp} />
-                  <div className="under">
-                  <p className="limits" data-testid="limits">{LIMITS}</p>
-                  <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button>
-                    <button className="plain quiet own" onClick={() => document.getElementById("len")?.focus()}>Use my own boards</button></div>
-                  <p className="key"><span className="scale">Idle <span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} /> At its limit</span>
-                    Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
-                  </div>
-                </>
-              )}
-              {result.kind === "cant" && result.missing.length > 0 && pile.length + result.missing.length <= MAX_BOARDS && (
-                <div className="acts"><button className="go" disabled={busy} onClick={() => { change(addBoards(pile, result.missing.map((m) => Math.ceil(m.cutIn - 1e-6)), used.current)); focusNext.current = "result"; }}>
-                  {result.missing.length === 1 ? "I found one, add it" : "I found them, add them"}</button></div>
-              )}
-              {result.kind === "cant" && <p className="limits">{LIMITS}</p>}
-            </section>
-          )}
-
-          <div className="side">
-          {result && <Now result={result} pieces={pieces} busy={busy} />}
-          <section className="pile" aria-label="The pile">
-            <h2>{mine ? "Your pile" : "An example pile"}{result?.kind === "roof" && <small>{!mine && span === EXAMPLE_SPAN_IN ? EXAMPLE_HINT : "Take a board out and I’ll pick again."}</small>}</h2>
-            {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
-            {!pile.length && <p>The pile is empty. Type in your boards to start.</p>}
-            <ul>
-              {pile.map((b) => {
-                // A new pile can reuse the letters, so only mark boards the answer was worked out for.
-                const known = solvedPile.includes(b), cuts = known ? pieces.filter((p) => p.boardId === b.id) : [];
-                return (
-                  <li key={b.id} data-idle={result?.kind === "roof" && known && !cuts.length}>
-                    <span className="letter">{b.id}</span>
-                    <span className="lane">
-                      <span className="board" ref={(n) => { if (n) bars.current.set(b.id, n); else bars.current.delete(b.id); }} style={{ width: `${(b.lengthIn / longest) * 100}%` }}>
-                        {cuts.map((p) => <span key={p.barId} className="piece" style={{ left: `${(p.startIn / b.lengthIn) * 100}%`, width: `${(p.cutIn / b.lengthIn) * 100}%`, background: woodColor(p.check.use) }}>{cuts.length > 1 && <i>{p.tag}</i>}</span>)}
-                        <span className="len">{feetInches(b.lengthIn)}</span>
-                        {result?.kind === "roof" && known && !cuts.length && <span className="spare">spare</span>}
-                      </span>
-                    </span>
-                    <button className="out" id={`out-${b.id}`} onClick={() => remove(b)} aria-label={`Take out board ${b.id}, ${feetInches(b.lengthIn)}`}>
-                      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2.4" /></svg>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section className="yours" aria-label="Change the pile">
-            <h2>Make it your pile</h2>
-            <form onSubmit={add}>
-              <label htmlFor="len">Lengths of your old 2x4s, with a comma between boards</label>
-              <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
-              <div className="row">
-                <textarea id="len" rows={2} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
-                  aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => { setTyped(e.target.value); setNote([]); }}
-                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />
-                <button className="plain" type="submit">Add</button>
-              </div>
-              <p id="read">{heard.length > 0 && `I read ${heard.length} ${heard.length === 1 ? "board" : "boards"}: ${heard.map(feetInches).join(", ")}.`}</p>
-              <div id="note" role="status">{note.map((line, i) => <p key={i}>{line}</p>)}</div>
-            </form>
-            <div className="row">
-              <button className="plain quiet" onClick={() => startOver([])}>Empty the pile</button>
-              <button className="plain quiet" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
+      <div className="screen">
+        <div className="sky">
+          <div className="wrap">
+            <Bar onName={(e) => { e.preventDefault(); scrollTo({ top: 0 }); }} />
+            <div className="hero">
+              <h1>Old boards pick the roof.</h1>
+              <p className="what">Got old 2x4s? Type their lengths and get a roof truss that needs the least new wood.</p>
+              <button className="go" onClick={build}>{pile.length ? `Build a roof from ${pile.length} old ${pile.length === 1 ? "board" : "boards"}` : "Build a roof"}</button>
+              {/* A tap that lands before the page's code has loaded is remembered, not lost. */}
+              <script dangerouslySetInnerHTML={{ __html: "document.currentScript.previousElementSibling.addEventListener('click',function(){window.earlyTap=true},{once:true})" }} />
+              <HeroTruss shape={example.shape} pieces={heroPieces} />
             </div>
-            <label className="pick">Truss width
-              <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>
-                {Array.from({ length: (MAX_SPAN_IN - MIN_SPAN_IN) / 12 + 1 }, (_, i) => MIN_SPAN_IN + i * 12).map((s) => <option key={s} value={s}>{s / 12} ft</option>)}
-              </select>
-            </label>
-            <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
-            {!result && <button className="go again" onClick={build} aria-disabled={busy}>Show me the roof</button>}
-          </section>
           </div>
+        </div>
+        <main>
+          <div className="wrap bench" id="bench">
+            <div className="panel">
+              <section className="result" id="result" aria-busy={busy} data-up={up || result?.kind === "cant"} ref={top} tabIndex={-1} aria-label="Result">
+                <h2>{result?.kind === "cant" ? "No roof yet" : "The roof it picks"}</h2>
+                <div className="answer" aria-live="polite">
+                  {!result && <p>Trying the shapes…</p>}
+                  {result?.kind === "roof" && (
+                    <p className={result.match.newIn < 1e-6 ? "need none" : "need"} data-testid="need">
+                      {result.match.newIn < 1e-6 ? <><b>No new wood</b> <span>needed. The pile makes the whole {solvedSpan / 12}{"\u00a0"}ft truss.</span></>
+                        : <><b>{feet(result.match.newIn)} ft</b> <span>of new wood still needed for {aFt(solvedSpan / 12)} truss.{" "}
+                          {oldIn ? <strong>Old boards make the other {feet(oldIn)} ft.</strong> : "None of these boards fit it."}{shop && <> {shopLine(shop)}</>}</span></>}
+                    </p>
+                  )}
+                  {result?.kind === "cant" && <CantWords result={result} span={solvedSpan} empty={!solvedPile.length} />}
+                  {/* While the boards fly, the shapes it chose between. The answer takes this spot when the last one lands. */}
+                  {result?.kind === "roof" && !up && <p className="trying" aria-hidden="true"><b>{result.tried}</b> <span>roof shapes tried. This one needs the least new wood.</span></p>}
+                </div>
+                {result?.kind === "roof" && (
+                  <>
+                    <Truss shape={result.shape} pieces={pieces} from={from} play={play} onUp={onUp} />
+                    <p className="limits" data-testid="limits">{LIMITS}</p>
+                    <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button>
+                      <button className="plain quiet" onClick={() => document.getElementById("len")?.focus()}>Use my own boards</button></div>
+                    <p className="key"><span className="scale">Idle <span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} /> At its limit</span>
+                      Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}%. This is a {FAMILY_NAME[result.shape.family]} shape at <span className="slope">{aSlope(result.shape)}</span> roof slope ({roofSlope(result.shape).degrees}), <b>picked from {result.tried} I tried.</b></p>
+                  </>
+                )}
+                {result?.kind === "cant" && result.missing.length > 0 && pile.length + result.missing.length <= MAX_BOARDS && (
+                  <div className="acts"><button className="go" disabled={busy} onClick={() => { change(addBoards(pile, result.missing.map((m) => Math.ceil(m.cutIn - 1e-6)), used.current)); focusNext.current = "result"; }}>
+                    {result.missing.length === 1 ? "I found one, add it" : "I found them, add them"}</button></div>
+                )}
+                {result?.kind === "cant" && <p className="limits">{LIMITS}</p>}
+              </section>
 
-          {result?.kind === "roof" && (
-            <section className="list" aria-label="Cut list">
-              <h2>Cut list for {aSlope(result.shape)} roof ({roofSlope(result.shape).degrees})</h2>
-              <CutTable roof={result} pieces={pieces} boards={solvedPile} />
-              <p className="trim">Every length has {DEFAULT_TRIM_IN} in added, so you can trim the ends to fit.</p>
-              {shop && <Shop shop={shop} pieces={pieces} />}
-            </section>
-          )}
+              <div className="side">
+                {result && <Now result={result} pieces={pieces} busy={busy} />}
+                <section className="pile" aria-label="The pile">
+                  <h2>{mine ? "Your pile" : "An example pile"}</h2>
+                  {!pile.length ? <p>The pile is empty. Type in your boards to start.</p> : <p className="hint">Tap a board to take it out. {fresh && <span>{EXAMPLE_HINT}</span>}</p>}
+                  <ul>
+                    {pile.map((b, n) => {
+                      // A new pile can reuse the letters, so only mark boards the answer was worked out for.
+                      const solved = solvedPile.includes(b), cuts = solved ? pieces.filter((p) => p.boardId === b.id) : [], spare = result?.kind === "roof" && solved && !cuts.length;
+                      return (
+                        <li key={b.id}>
+                          <button className="out" id={`out-${b.id}`} onClick={() => remove(b)} aria-label={`Take out board ${b.id}, ${feetInches(b.lengthIn)}`}>
+                            <span className="lane" style={{ marginLeft: [0, 9, 3, 12, 5, 0, 8][n % 7] }}>
+                              <span className="board" data-spare={spare || undefined} ref={(el) => { if (el) bars.current.set(b.id, el); else bars.current.delete(b.id); }} style={{ width: `${(b.lengthIn / longest) * 100}%`, "--grain": `url(${grain(n)})` } as React.CSSProperties}>
+                                {cuts.map((p) => <span key={p.barId} className="piece" style={{ left: `${(p.startIn / b.lengthIn) * 100}%`, width: `${(p.cutIn / b.lengthIn) * 100}%`, background: woodColor(p.check.use) }}><i>{p.tag}</i></span>)}
+                                {!cuts.length && <i>{b.id}</i>}
+                              </span>
+                            </span>
+                            <span className="len">{feetInches(b.lengthIn)}</span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {gone && <p className="undo" role="status">Took out board {gone.board.id}. <button id="put-back" onClick={putBack}>Put it back</button></p>}
+                </section>
 
-          <section className="why" aria-label="What it saves">
-            <p><b>{IMPACT.longest} ft or {IMPACT.app} ft</b> <span>of new 2x4 to buy for one 16 ft truss, starting from ten old boards. The first is the usual truss, cut longest boards first. The second is this app. In between, taking the closest fit each time gets to {IMPACT.closest} ft, and one good fixed shape gets to {IMPACT.fixed} ft. These are averages over 1,000 computer-made piles. <Link href="/results/">From 20 boards up, it saves almost nothing.</Link></span></p>
-          </section>
+                <section className="yours" aria-label="Change the pile">
+                  <h3>Make it your pile</h3>
+                  <form onSubmit={add}>
+                    <label htmlFor="len">Lengths of your old 2x4s, with a comma between boards</label>
+                    <div className="row">
+                      <textarea id="len" rows={1} value={typed} placeholder="8, 6.5, 3 ft 4 in" autoComplete="off" spellCheck={false}
+                        aria-describedby="how read" aria-invalid={note.length > 0 && !!typed.trim()} onChange={(e) => { setTyped(e.target.value); setNote([]); }}
+                        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form!.requestSubmit(); } }} />
+                      <button className="plain" type="submit">Add</button>
+                    </div>
+                    <p id="how">8 or 8 ft means feet. For inches write 40 in, or 3 ft 4 in.</p>
+                    <p id="read">{heard.length > 0 && `I read ${heard.length} ${heard.length === 1 ? "board" : "boards"}: ${heard.map(feetInches).join(", ")}.`}</p>
+                    <div id="note" role="status">{note.map((line, i) => <p key={i}>{line}</p>)}</div>
+                  </form>
+                  <div className="row">
+                    <label className="pick">Truss width
+                      <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>
+                        {Array.from({ length: (MAX_SPAN_IN - MIN_SPAN_IN) / 12 + 1 }, (_, i) => MIN_SPAN_IN + i * 12).map((s) => <option key={s} value={s}>{s / 12} ft</option>)}
+                      </select>
+                    </label>
+                    <label className="tick"><input type="checkbox" checked={oldOnly} onChange={(e) => setOldOnly(e.target.checked)} /> Old wood only, nothing new</label>
+                  </div>
+                  <div className="row">
+                    <button className="plain quiet" onClick={() => startOver([])}>Empty the pile</button>
+                    <button className="plain quiet" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
+                  </div>
+                </section>
+              </div>
 
-          <section className="why" aria-label="Where old boards come from">
-            <p><b>765 old buildings</b> <span>taken apart piece by piece in Portland, Oregon, and more than 4.8 million pounds of lumber kept for reuse. (<a href={PORTLAND_TEN_YEARS}>City of Portland, October 2026</a>) Those boards come in odd lengths. This app is for the small, awkward piles.</span></p>
-          </section>
+              {result?.kind === "roof" && (
+                <section className="list" aria-label="Cut list" aria-busy={busy}>
+                  <div>
+                    <h2>Cut list for {aSlope(result.shape)} roof ({roofSlope(result.shape).degrees})</h2>
+                    <CutTable roof={result} pieces={pieces} boards={solvedPile} />
+                    <p className="trim">Every length has {DEFAULT_TRIM_IN} in added, so you can trim the ends to fit.</p>
+                  </div>
+                  {shop && <Shop shop={shop} pieces={pieces} />}
+                </section>
+              )}
+            </div>
+          </div>
+          {children}
         </main>
       </div>
-      <Foot links={[["/results/", "How 1,000 piles did"], ["/maths/", "One truss by hand"]]} />
+      <Foot build links={[["/results/", "How 1,000 piles did"], ["/maths/", "One truss by hand"]]} />
       {result?.kind === "roof" && <PrintKit roof={result} pieces={pieces} boards={solvedPile} shop={shop} />}
     </>
   );

@@ -4,7 +4,5 @@ export function woodColor(use: number): string {
   return `rgb(${a.map((v, i) => Math.round(v + (b[i]! - v) * t)).join(" ")})`;
 }
 
-/** Three lines of wood grain along a piece. */
-export function grain(len: number, thick: number): string {
-  return [0.22, 0.45, 0.74].map((k, n) => `M${(-len / 2 + 6 + n * 17).toFixed(1)} ${((k - 0.5) * thick).toFixed(1)}H${(len / 2 - 9 - n * 11).toFixed(1)}`).join("");
-}
+/** One of four see-through pictures of grain, knots and nail holes, laid over the wood colour. */
+export const grain = (n: number) => `/grain-${(n % 4) + 1}.webp`;
