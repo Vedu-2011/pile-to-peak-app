@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { design } from "../lib/design";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards, atLeast, feetInches, piecesOf, readLengths, whyNot } from "../lib/words";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, addBoards, atLeast, feetInches, limitInWords, piecesOf, readLengths, whyNot } from "../lib/words";
 
 describe("words", () => {
   it("lengths", () => {
@@ -17,6 +17,19 @@ describe("words", () => {
     expect(readLengths("").inches).toEqual([]);
     expect(readLengths(`8., 8 ft 3 1/4 in, 6 1/2, 3'-4", 8' 1/2", 10.5 in, 5 ft. 2 in.`)).toEqual({ inches: [96, 99.25, 78, 40, 96.5, 10.5, 62], bad: [] });
     expect(readLengths("3-4, 1/0, ft, 6 in 6 in").bad).toEqual(["3-4", "1/0", "ft", "6 in 6 in"]);
+  });
+  it("reads the fraction signs phones put in, and never runs them into the next digit", () => {
+    expect(readLengths(`8½, 8 ½ in, 7 ft 6¾ in, 7' 6¼", 6⅛ in, 6⅜in, 6⅝", 6⅞ in, ½ ft, 3'-4½"`))
+      .toEqual({ inches: [102, 8.5, 90.75, 90.25, 6.125, 6.375, 6.625, 6.875, 6, 40.5], bad: [] });
+    expect(readLengths("5½8, 8½½, -½, 8⅓, ½/2").bad).toEqual(["5½8", "8½½", "-½", "8⅓", "½/2"]);
+    expect(whyNot("96½")).toBe("“96½” means 96½ feet here. For inches, write 96½ in.");
+  });
+  it("a piece that carries nothing is close to no limit", () => {
+    const c = { barId: "x", lengthIn: 60, forceLb: 0, momentInLb: 0, use: 0, ok: true, governs: "pull" } as const;
+    expect(limitInWords(c)).toBe("none");
+    expect(limitInWords({ ...c, forceLb: -0.9, governs: "push" })).toBe("none");
+    expect(limitInWords({ ...c, forceLb: 40 })).toBe("pulling");
+    expect(limitInWords({ ...c, momentInLb: 500, governs: "bend" })).toBe("bending");
   });
   it("says what is wrong, and how to write it", () => {
     expect(readLengths("5 ft 14 in, 96, 0.4, 8 6 5, plank").inches).toEqual([]);
