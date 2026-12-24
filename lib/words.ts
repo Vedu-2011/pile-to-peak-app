@@ -2,6 +2,9 @@ import type { BarCheck, Board, Family, Roof, Shape } from "./types";
 
 export const LIMITS = "A design sketch, not a permit. Joints, wind, uplift and snow drift are not checked. Take it to your plan reviewer or an engineer.";
 
+/** Portland's own page: 765 buildings, more than 4.8 million pounds of lumber kept. */
+export const PORTLAND_TEN_YEARS = "https://www.portland.gov/bps/garbage-recycling/decon/news/2026/10/15/10-years-deconstruction-how-portland-turned-old";
+
 export const FAMILY_NAME: Record<Family, string> = {
   king: "king post", "king-struts": "king post with struts", queen: "queen post", fink: "Fink",
 };

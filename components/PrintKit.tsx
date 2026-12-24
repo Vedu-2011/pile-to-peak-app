@@ -1,26 +1,39 @@
 import { DF_L_NO2_2X4 as W, DEFAULT_LOAD, DEFAULT_TRIM_IN } from "@/lib/lumber";
-import type { Board, Roof } from "@/lib/types";
+import type { Board, Roof, Shape } from "@/lib/types";
 import { FAMILY_NAME, LIMITS, ROLE_NAME, atLeast, feet, feetInches, jobInWords, limitInWords, percent, roofSlope, type Piece } from "@/lib/words";
-import { Truss } from "./Truss";
+import { Truss, woodColor } from "./Truss";
 
-export function CutTable({ roof, pieces, boards }: { roof: Roof; pieces: Piece[]; boards: Board[] }) {
+export function CutTable({ roof, pieces, boards, tick }: { roof: Roof; pieces: Piece[]; boards: Board[]; tick?: boolean }) {
   const long = new Map(boards.map((b) => [b.id, b.lengthIn]));
   const order = [...pieces].sort((a, b) => Number(!a.boardId) - Number(!b.boardId) || a.tag.localeCompare(b.tag, "en", { numeric: true }));
   return (
-    <table className="cuts">
-      <thead><tr><th scope="col">Write on it</th><th scope="col">Cut from</th><th scope="col">Cut to</th><th scope="col">Goes</th><th scope="col">Working at</th></tr></thead>
+    <table className="cuts saw">
+      <thead><tr><th scope="col">Write on it</th><th scope="col">Cut to</th><th scope="col">Cut from</th><th scope="col">Goes</th><th scope="col">Working at</th>{tick && <th scope="col">Done</th>}</tr></thead>
       <tbody>
         {order.map((p) => (
-          <tr key={p.barId}>
+          <tr key={p.barId} data-new={!p.boardId || undefined}>
             <th scope="row">{p.tag}</th>
-            <td>{p.boardId ? `Board ${p.boardId}, ${feetInches(long.get(p.boardId)!)}` : "New 2x4"}</td>
             <td>{feetInches(p.cutIn)}</td>
+            <td>{p.boardId ? `Board ${p.boardId}, ${feetInches(long.get(p.boardId)!)}` : "New 2x4"}</td>
             <td>{ROLE_NAME[roof.shape.bars.find((b) => b.id === p.barId)!.role]}, {p.tilt === 0 ? "level" : p.tilt === 90 ? "upright" : `${p.tilt}° from level`}</td>
-            <td>{percent(p.check.use)}</td>
+            <td><span className="use"><i style={{ width: percent(p.check.use), background: woodColor(p.check.use) }} /></span>{percent(p.check.use)}</td>
+            {tick && <td><span className="box" /></td>}
           </tr>
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** The whole truss in thin lines, with one piece filled in: this is where the board goes. */
+function Spot({ shape, barId }: { shape: Shape; barId: string }) {
+  const k = 200 / shape.spanIn, h = shape.riseIn * k;
+  const line = (b: Shape["bars"][number]) => { const p = shape.joints[b.a]!, q = shape.joints[b.b]!; return `M${p.x * k} ${h - p.y * k}L${q.x * k} ${h - q.y * k}`; };
+  return (
+    <svg className="spot" viewBox={`-6 -6 212 ${h + 12}`} aria-hidden="true" fill="none" stroke="#000" strokeLinecap="round">
+      <path d={shape.bars.map(line).join("")} strokeWidth={1.2} />
+      <path d={line(shape.bars.find((b) => b.id === barId)!)} strokeWidth={8} />
+    </svg>
   );
 }
 
@@ -35,14 +48,14 @@ export function PrintKit({ roof, pieces, boards }: { roof: Roof; pieces: Piece[]
         <p className="limits">{LIMITS}</p>
         <Truss shape={roof.shape} pieces={pieces} print />
         <p>Shape: {FAMILY_NAME[roof.shape.family]}, {feetInches(roof.shape.riseIn)} tall. Roof slope: {slope.rise}, so it rises {roof.shape.pitch} in for every 12 in across, {slope.degrees} from level. {fresh.length ? `Dashed pieces are new wood: ${feet(roof.match.newIn)} ft in all (${fresh.map((p) => atLeast(p.cutIn)).join(", ")}).` : "No new wood needed."}</p>
-        <CutTable roof={roof} pieces={pieces} boards={boards} />
+        <CutTable roof={roof} pieces={pieces} boards={boards} tick />
         <p>Every length has {DEFAULT_TRIM_IN} in added to the line between its joints, so the ends can be trimmed to fit.</p>
       </section>
       <section className="newpage">
         <h2>Board labels</h2>
-        <p>Cut these out, or write the same words on the wood in ink that won’t wash off.</p>
+        <p>Cut these out, or write the same words on the wood in ink that won’t wash off. The thick line shows where each board goes.</p>
         <div className="labels">
-          {old.map((p) => <div key={p.barId} className="label"><strong>{p.tag}</strong><span>SALVAGED</span><span>Cut to {feetInches(p.cutIn)}</span></div>)}
+          {old.map((p) => <div key={p.barId} className="label"><strong>{p.tag}</strong><span>SALVAGED<br />Cut to {feetInches(p.cutIn)}</span><Spot shape={roof.shape} barId={p.barId} /></div>)}
         </div>
       </section>
       <section className="newpage">

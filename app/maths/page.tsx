@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bar } from "@/components/Bar";
+import { Foot } from "@/components/Foot";
 import { checkShape } from "@/lib/check";
 import { DEFAULT_CUT, DEFAULT_LOAD, DEFAULT_TRIM_IN, DF_L_NO2_2X4 as W, MAX_SPAN_IN, MIN_SPAN_IN, SOURCES } from "@/lib/lumber";
 import { HAND } from "@/lib/hand";
@@ -52,6 +53,7 @@ export default function Maths() {
     ["Push and bending together", "formula 3.9-3", rules("3.9.2")],
   ];
   return (
+    <>
     <div className="page">
       <Bar here="/maths/" />
       <main className="prose">
@@ -137,5 +139,7 @@ export default function Maths() {
         <p>No AI model decides anything here. The same pile always gives the same truss.</p>
       </main>
     </div>
+    <Foot links={[["/", "Try your own boards"], ["/results/", "How 1,000 piles did"]]} />
+    </>
   );
 }

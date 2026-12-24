@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bar } from "@/components/Bar";
+import { Foot } from "@/components/Foot";
 import { MAIN, METHODS, TWO_PILES, TYPES, ft2, gainWords, pileLink, range } from "@/lib/results";
-import { LIMITS } from "@/lib/words";
+import { LIMITS, PORTLAND_TEN_YEARS } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Results: Pile to Peak" };
-
-const PORTLAND_TEN_YEARS = "https://www.portland.gov/bps/garbage-recycling/decon/news/2026/10/15/10-years-deconstruction-how-portland-turned-old";
 
 const longest = Math.max(...TYPES.flatMap((t) => METHODS.map((m) => t[m.key])));
 const wide = (ft: number, most: number) => ({ width: `${(ft / most) * 100}%` });
@@ -20,6 +19,7 @@ export default function Results() {
   ] as const;
   const uncut = MAIN.side.no_cutting;
   return (
+    <>
     <div className="page">
       <Bar here="/results/" />
       <main className="results">
@@ -110,5 +110,7 @@ export default function Results() {
         </section>
       </main>
     </div>
+    <Foot links={[["/", "Try your own boards"], ["/maths/", "One truss by hand"]]} />
+    </>
   );
 }

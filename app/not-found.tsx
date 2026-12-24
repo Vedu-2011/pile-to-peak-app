@@ -1,4 +1,15 @@
 import Link from "next/link";
+import { Bar } from "@/components/Bar";
+
 export default function NotFound() {
-  return <main className="page prose"><h1>No page here</h1><p><Link href="/">Go to the pile</Link></p></main>;
+  return (
+    <div className="page">
+      <Bar />
+      <main className="lost">
+        <h1>No board here.</h1>
+        <p className="what">This page doesn’t exist. The pile does.</p>
+        <Link className="go" href="/">Go to the pile</Link>
+      </main>
+    </div>
+  );
 }

@@ -3,11 +3,15 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import { search, warmUp } from "@/lib/search";
 import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, aSlope, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, roofSlope, whyNot, type Piece } from "@/lib/words";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, PORTLAND_TEN_YEARS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, aSlope, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, roofSlope, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
+import { Foot } from "./Foot";
 import { HeroTruss, type Example } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
 import { Truss, woodColor, type Pose } from "./Truss";
+
+/** A missing board this long, 10 ft, fills the width. */
+const MISSING_FULL_IN = 120;
 
 const EXAMPLE = addBoards([], EXAMPLE_IN);
 const write = (pile: Board[]) => pile.map((b) => b.id + b.lengthIn).join("_");
@@ -78,6 +82,7 @@ export function App({ example }: { example: Example }) {
   useEffect(() => { if (answered && document.activeElement === document.body) top.current?.focus({ preventScroll: true }); }, [answered]);
 
   const pieces = useMemo(() => (result?.kind === "roof" ? piecesOf(result) : []), [result]);
+  const oldIn = pieces.reduce((sum, p) => sum + (p.boardId ? p.cutIn : 0), 0);
   const heard = useMemo(() => readLengths(typed).inches, [typed]);
   const longest = Math.max(120, ...pile.map((b) => b.lengthIn));
 
@@ -113,7 +118,7 @@ export function App({ example }: { example: Example }) {
 
   return (
     <>
-      <div className="screen page" data-built={built}>
+      <div className="screen page" data-built={!!result}>
         <Bar onName={(e) => { e.preventDefault(); scrollTo({ top: 0 }); }} />
         <main>
           <div className="hero">
@@ -131,18 +136,21 @@ export function App({ example }: { example: Example }) {
               <div aria-live="polite">
                 {result.kind === "roof" ? (
                   <p className="need" data-testid="need">
-                    {result.match.newIn < 1e-6 ? <><b>No new wood</b> needed. The pile makes the whole {solvedSpan / 12} ft truss.</>
-                      : <><b>{feet(result.match.newIn)} ft</b> of new wood still needed for {aFt(solvedSpan / 12)} truss</>}
+                    {result.match.newIn < 1e-6 ? <><b>No new wood</b> <span>needed. The pile makes the whole {solvedSpan / 12} ft truss.</span></>
+                      : <><b>{feet(result.match.newIn)} ft</b> <span>of new wood still needed for {aFt(solvedSpan / 12)} truss.{" "}
+                        {oldIn ? <strong>Old boards make the other {feet(oldIn)} ft.</strong> : "None of these boards fit it."}</span></>}
                   </p>
                 ) : <CantWords result={result} span={solvedSpan} empty={!solvedPile.length} />}
               </div>
               {result.kind === "roof" && (
                 <>
                   <Truss shape={result.shape} pieces={pieces} from={from} />
+                  <div className="under">
                   <p className="limits" data-testid="limits">{LIMITS}</p>
                   <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button></div>
                   <p className="key"><span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} />
                     Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}% of its limit. This is a {FAMILY_NAME[result.shape.family]} shape at {aSlope(result.shape)} roof slope ({roofSlope(result.shape).degrees}), picked from {result.tried} I tried.</p>
+                  </div>
                 </>
               )}
               {result.kind === "cant" && result.missing.length > 0 && pile.length + result.missing.length <= MAX_BOARDS && (
@@ -167,8 +175,9 @@ export function App({ example }: { example: Example }) {
                     <span className="letter">{b.id}</span>
                     <span className="lane">
                       <span className="board" ref={(n) => { if (n) bars.current.set(b.id, n); else bars.current.delete(b.id); }} style={{ width: `${(b.lengthIn / longest) * 100}%` }}>
-                        {cuts.map((p) => <span key={p.barId} className="piece" style={{ left: `${(p.startIn / b.lengthIn) * 100}%`, width: `${(p.cutIn / b.lengthIn) * 100}%`, background: woodColor(p.check.use) }} />)}
+                        {cuts.map((p) => <span key={p.barId} className="piece" style={{ left: `${(p.startIn / b.lengthIn) * 100}%`, width: `${(p.cutIn / b.lengthIn) * 100}%`, background: woodColor(p.check.use) }}>{cuts.length > 1 && <i>{p.tag}</i>}</span>)}
                         <span className="len">{feetInches(b.lengthIn)}</span>
+                        {result?.kind === "roof" && known && !cuts.length && <span className="spare">spare</span>}
                       </span>
                     </span>
                     <button className="out" id={`out-${b.id}`} onClick={() => remove(b)} aria-label={`Take out board ${b.id}, ${feetInches(b.lengthIn)}`}>
@@ -195,8 +204,8 @@ export function App({ example }: { example: Example }) {
               <div id="note" role="status">{note.map((line, i) => <p key={i}>{line}</p>)}</div>
             </form>
             <div className="row">
-              <button className="plain" onClick={() => startOver([])}>Empty the pile</button>
-              <button className="plain" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
+              <button className="plain quiet" onClick={() => startOver([])}>Empty the pile</button>
+              <button className="plain quiet" onClick={() => { startOver(EXAMPLE); setSpan(EXAMPLE_SPAN_IN); setOldOnly(false); }}>Example pile</button>
             </div>
             <label className="pick">Truss width
               <select value={span} onChange={(e) => setSpan(Number(e.target.value))}>
@@ -214,8 +223,13 @@ export function App({ example }: { example: Example }) {
               <CutTable roof={result} pieces={pieces} boards={solvedPile} />
             </section>
           )}
+
+          <section className="why" aria-label="Where old boards come from">
+            <p><b>765 old buildings</b> <span>taken apart piece by piece in Portland, Oregon, and more than 4.8 million pounds of lumber kept for reuse. (<a href={PORTLAND_TEN_YEARS}>City of Portland, October 2026</a>) Those boards come in odd lengths. This app is for the small, awkward piles.</span></p>
+          </section>
         </main>
       </div>
+      <Foot links={[["/results/", "How 1,000 piles did"], ["/maths/", "One truss by hand"]]} />
       {result?.kind === "roof" && <PrintKit roof={result} pieces={pieces} boards={solvedPile} />}
     </>
   );
@@ -226,8 +240,9 @@ function CantWords({ result, span, empty }: { result: Cant; span: number; empty:
   return (
     <div className="need" data-testid="cant">
       <p><b>This pile can’t make {aFt(span / 12)} truss.</b></p>
-      {first ? <p>{empty ? "There are no boards in it yet. " : result.reason === "pile-too-short" ? "The roof that needs the least wood would use none of these boards. " : ""}
-        {rest.length ? "Missing boards" : "Missing board"}: {result.missing.map((m) => atLeast(m.cutIn)).join(", ")}{rest.length ? ", or longer each." : ", or longer."}</p>
+      {first ? <><p>{empty ? "There are no boards in it yet. " : result.reason === "pile-too-short" ? "The roof that needs the least wood would use none of these boards. " : ""}
+        {rest.length ? "Find these, or longer. Missing boards: " : "Find this one, or longer. Missing board: "}</p>
+        <ul className="missing">{result.missing.map((m) => <li key={m.barId} style={{ width: `${Math.min(100, (m.cutIn / MISSING_FULL_IN) * 100)}%` }}>{atLeast(m.cutIn)}</li>)}</ul></>
         : <p>None of the {result.tried} shapes I tried holds up in 2x4s at this width.</p>}
     </div>
   );

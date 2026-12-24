@@ -1,6 +1,6 @@
 import type { Shape } from "@/lib/types";
 import { feetInches, type Piece } from "@/lib/words";
-import { layout, woodColor } from "./Truss";
+import { grain, layout, woodColor } from "./Truss";
 
 export interface Example { shape: Shape; pieces: Piece[] }
 
@@ -23,7 +23,6 @@ export function HeroTruss({ shape, pieces }: Example) {
 
 function Drawing({ shape, pieces, width }: Example & { width: number }) {
   const { height, poses, joints, thick, tags } = layout(shape, pieces, width), wide = width === WIDE;
-  const grain = [0.22, 0.45, 0.74].map((k) => (k - 0.5) * thick);
   return (
     <svg className={wide ? "wide" : "small"} viewBox={`0 0 ${width} ${height.toFixed(1)}`} aria-hidden="true">
       {pieces.map((p, i) => {
@@ -33,7 +32,7 @@ function Drawing({ shape, pieces, width }: Example & { width: number }) {
             <rect x={(-half).toFixed(1)} y={(-thick / 2).toFixed(1)} width={len.toFixed(1)} height={thick.toFixed(1)} rx={1.5}
               fill={p.boardId ? woodColor(p.check.use) : "#fff"} stroke={p.boardId ? "#5b2a10" : "#17324a"}
               strokeWidth={p.boardId ? 1.2 : 2} strokeDasharray={p.boardId ? undefined : "6 4"} />
-            {wide && p.boardId && <path d={grain.map((g, n) => `M${(-half + 6 + n * 17).toFixed(1)} ${g.toFixed(1)}H${(half - 9 - n * 11).toFixed(1)}`).join("")} stroke="#5b2a10" strokeOpacity={0.28} />}
+            {wide && p.boardId && <path d={grain(len, thick)} stroke="#5b2a10" strokeOpacity={0.28} />}
           </g>
         );
       })}
