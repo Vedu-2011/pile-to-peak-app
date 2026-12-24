@@ -18,7 +18,7 @@ Open [the app](https://pile-to-peak.vercel.app) and tap **Build a roof from 10 o
 Everything runs in your browser. The search runs in a web worker, so the page stays quick while it works. No account, no server, no AI model.
 
 ## Does it help?
-**For ten old boards and one 16 ft truss, you buy 1.6 ft of new 2x4 on average, not 11.2 ft.** The 11.2 ft is the usual truss, cut longest boards first. One good fixed shape gets to 2.4 ft. From 20 boards up, it saves almost nothing. The plan was written before the run: [`open-data/impact/`](open-data/impact/README.md).
+**For ten old boards and one 16 ft truss, you buy 1.6 ft of new 2x4 on average, not 11.2 ft.** The 11.2 ft is the usual truss, cut longest boards first. Taking the closest fit each time gets to 8.1 ft, and one good fixed shape to 2.4 ft. From 20 boards up, it saves almost nothing. The plan was written before the run: [`open-data/impact/`](open-data/impact/README.md).
 
 That counts whole boards from the shop. Counted by the piece:
 

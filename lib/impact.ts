@@ -15,5 +15,5 @@ export const BOUGHT = ORDER.map((key) => ({ key, ...impact.types[key] }));
 export const BOUGHT_10 = impact.types.n10;
 export const CARBON = impact.carbon;
 export const ft1 = (n: number) => n.toFixed(1);
-/** The three averages the first page quotes: feet of new 2x4 bought, ten old boards, one 16 ft truss. */
-export const IMPACT = { longest: ft1(BOUGHT_10.ways.longest.bought_ft), fixed: ft1(BOUGHT_10.ways.fixed.bought_ft), app: ft1(BOUGHT_10.ways.app.bought_ft) };
+/** The averages the first page quotes: feet of new 2x4 bought, ten old boards, one 16 ft truss. */
+export const IMPACT = { longest: ft1(BOUGHT_10.ways.longest.bought_ft), closest: ft1(BOUGHT_10.ways.closest.bought_ft), fixed: ft1(BOUGHT_10.ways.fixed.bought_ft), app: ft1(BOUGHT_10.ways.app.bought_ft) };

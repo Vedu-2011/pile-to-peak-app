@@ -280,7 +280,7 @@ test("tags never cover each other", async ({ page }) => {
 test("the result names the shop boards to buy, and the usual truss next to them", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByLabel("What it saves")).toContainText("11.2 ft or 1.6 ft");
-  await expect(page.getByLabel("What it saves")).toContainText("gets to 2.4 ft");
+  await expect(page.getByLabel("What it saves")).toContainText("closest fit each time gets to 8.1 ft, and one good fixed shape gets to 2.4 ft");
   await go(page).click();
   await expect(page.getByTestId("need")).toContainText(/At the shop, that is one \d+ ft 2x4\./);
   const shop = page.getByTestId("shop"), tags = await page.locator(".list tr[data-new] th").allInnerTexts();

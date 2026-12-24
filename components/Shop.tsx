@@ -4,15 +4,17 @@ import type { Piece } from "@/lib/words";
 
 export const shopLine = (s: Shopping) => (s.buy.length ? `At the shop, that is ${shopWords(s.buy)}.` : "");
 
+export const YARD = `That is if your yard sells 2x4s in ${SHOP_FT.slice(0, -1).join(", ")} and ${SHOP_FT.at(-1)} ft.`;
+
 /** What to buy, which new pieces each shop board gives, and what the usual truss would take from the same pile. */
 export function Shop({ shop, pieces }: { shop: Shopping; pieces: Piece[] }) {
-  const { buy, buyFt, usualFt } = shop, usual = "The usual truss from this pile, cut longest boards first, would take";
+  const { buy, buyFt, usualFt } = shop, usual = "The usual truss from this pile, cut longest boards first, would";
   return (
     <div className="shop" data-testid="shop">
       <h2>{buy.length ? `Buy ${shopWords(buy)}` : "Nothing to buy"}</h2>
       {buy.length > 0 && <ShopCuts shop={shop} pieces={pieces} />}
-      {usualFt !== null && <p>{usualFt === buyFt ? `${usual} the same.` : `${usual} ${usualFt} ft of new boards. This one takes ${buyFt || "none"}${buyFt ? " ft" : ""}.`}</p>}
-      {buy.length > 0 && <p>That is if your yard sells 2x4s in {SHOP_FT.slice(0, -1).join(", ")} and {SHOP_FT.at(-1)} ft.</p>}
+      {usualFt !== null && <p>{usualFt === buyFt ? `${usual} ${buyFt ? "take the same" : "need no new boards either"}.` : `${usual} take ${usualFt} ft of new boards. This one takes ${buyFt || "none"}${buyFt ? " ft" : ""}.`}</p>}
+      {buy.length > 0 && <p>{YARD}</p>}
     </div>
   );
 }

@@ -241,7 +241,7 @@ export function App({ example }: { example: Example }) {
           )}
 
           <section className="why" aria-label="What it saves">
-            <p><b>{IMPACT.longest} ft or {IMPACT.app} ft</b> <span>of new 2x4 to buy for one 16 ft truss, starting from ten old boards. The first is the usual truss, cut longest boards first. The second is this app. One good fixed shape, matched well, gets to {IMPACT.fixed} ft. These are averages over 1,000 computer-made piles. <Link href="/results/">From 20 boards up, it saves almost nothing.</Link></span></p>
+            <p><b>{IMPACT.longest} ft or {IMPACT.app} ft</b> <span>of new 2x4 to buy for one 16 ft truss, starting from ten old boards. The first is the usual truss, cut longest boards first. The second is this app. In between, taking the closest fit each time gets to {IMPACT.closest} ft, and one good fixed shape gets to {IMPACT.fixed} ft. These are averages over 1,000 computer-made piles. <Link href="/results/">From 20 boards up, it saves almost nothing.</Link></span></p>
           </section>
 
           <section className="why" aria-label="Where old boards come from">

@@ -1,5 +1,5 @@
 # How much new wood do you have to buy?
-**For ten old boards and one 16 ft truss: 11.2 ft cutting the usual truss longest boards first, 2.4 ft with the best fixed shape, 1.6 ft with the app.** Averages over 1,000 computer-made piles. The app buys 86% less than longest first (95% interval 84% to 87%). The target, written down before the run, was at least half less. It was met.
+**For ten old boards and one 16 ft truss: 11.2 ft cutting the usual truss longest boards first, 8.1 ft taking the closest fit each time, 2.4 ft with the best fixed shape, 1.6 ft with the app.** Averages over 1,000 computer-made piles. The app buys 86% less than longest first (95% interval 84% to 87%). The target, written down before the run, was at least half less. It was met.
 
 Most of that is not the pile picking its shape. It is a better shape and better matching: one good fixed shape gets from 11.2 to 2.4 ft by itself. Letting each pile pick saves another 0.8 ft (0.6 to 0.9), and on 860 of the 1,000 piles it saves nothing.
 
