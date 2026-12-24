@@ -1,4 +1,4 @@
-import type { BarCheck, Board, Family, Roof } from "./types";
+import type { BarCheck, Board, Family, Roof, Shape } from "./types";
 
 export const LIMITS = "A design sketch, not a permit. Joints, wind, uplift and snow drift are not checked. Take it to your plan reviewer or an engineer.";
 
@@ -23,6 +23,11 @@ export const feet = (inches: number) => (inches / 12).toFixed(1);
 
 /** "a 16 ft", but "an 8 ft". Good for every width up to 20 ft. */
 export const aFt = (ft: number) => `${[8, 11, 18].includes(ft) ? "an" : "a"} ${ft} ft`;
+
+/** The roof slope of a finished drawing: inches up for every 12 across, and whole degrees from level, as in the cut list. */
+export function roofSlope(s: Shape): { rise: string; degrees: string } {
+  return { rise: `${s.pitch}-in-12`, degrees: `${Math.round((Math.atan2(s.riseIn, s.spanIn / 2) * 180) / Math.PI)}°` };
+}
 
 export const MIN_BOARD_IN = 6;
 export const MAX_BOARD_IN = 240;

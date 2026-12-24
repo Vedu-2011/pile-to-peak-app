@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MAX_SPAN_IN, MIN_SPAN_IN } from "@/lib/lumber";
 import { search, warmUp } from "@/lib/search";
 import type { Board, Cant, DesignInput, DesignResult } from "@/lib/types";
-import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, whyNot, type Piece } from "@/lib/words";
+import { EXAMPLE_HINT, EXAMPLE_IN, EXAMPLE_SPAN_IN, FAMILY_NAME, LIMITS, MAX_BOARDS, MAX_BOARD_IN, MIN_BOARD_IN, aFt, addBoards, atLeast, feet, feetInches, piecesOf, readLengths, roofSlope, whyNot, type Piece } from "@/lib/words";
 import { Bar } from "./Bar";
 import { HeroTruss, type Example } from "./HeroTruss";
 import { CutTable, PrintKit } from "./PrintKit";
@@ -142,7 +142,7 @@ export function App({ example }: { example: Example }) {
                   <p className="limits" data-testid="limits">{LIMITS}</p>
                   <div className="acts"><button className="go" disabled={busy} onClick={() => print()}>Print the cut list</button></div>
                   <p className="key"><span className="ramp" style={{ background: `linear-gradient(90deg, ${woodColor(0)}, ${woodColor(1)})` }} />
-                    Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}% of its limit. This is a {FAMILY_NAME[result.shape.family]} shape, picked from {result.tried} I tried.</p>
+                    Darker boards work harder. The hardest is at {Math.round(result.check.maxUse * 100)}% of its limit. This is a {FAMILY_NAME[result.shape.family]} shape at a {roofSlope(result.shape).rise} roof slope ({roofSlope(result.shape).degrees}), picked from {result.tried} I tried.</p>
                 </>
               )}
               {result.kind === "cant" && result.missing.length > 0 && pile.length + result.missing.length <= MAX_BOARDS && (
@@ -210,7 +210,7 @@ export function App({ example }: { example: Example }) {
 
           {result?.kind === "roof" && (
             <section className="list" aria-label="Cut list">
-              <h2>Cut list</h2>
+              <h2>Cut list for a {roofSlope(result.shape).rise} roof ({roofSlope(result.shape).degrees})</h2>
               <CutTable roof={result} pieces={pieces} boards={solvedPile} />
             </section>
           )}

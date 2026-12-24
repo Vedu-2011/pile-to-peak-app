@@ -114,6 +114,21 @@ test("taking a board out changes the roof, and it can go back", async ({ page })
   await expect(truss(page)).toHaveAttribute("data-shape", first!);
 });
 
+test("the roof slope is named with the answer, on the cut list and on the printed sheet", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText(/-in-12/)).toHaveCount(0);
+  await go(page).click();
+  await expect(page.locator(".key")).toContainText("This is a king post with struts shape at a 4-in-12 roof slope (18°), picked from 288 I tried.");
+  await expect(page.getByRole("heading", { name: "Cut list for a 4-in-12 roof (18°)", exact: true })).toBeVisible();
+  // Another pile and width, another slope: 4 ft 8 in tall over half of 16 ft is 7 in 12.
+  await page.goto("/?span=16&b=A107_B88_C27_D114_E70_F129_G60_H89_I78");
+  await go(page).click();
+  await expect(page.locator(".key")).toContainText("at a 7-in-12 roof slope (30°)");
+  await expect(page.getByRole("region", { name: "Cut list" }).getByRole("cell", { name: "roof edge, 30° from level" }).first()).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("kit")).toContainText("4 ft 8 in tall. Roof slope: 7-in-12, so it rises 7 in for every 12 in across, 30° from level.");
+});
+
 test("a pile that can't: says so, names the board, draws nothing", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Empty the pile" }).click();
