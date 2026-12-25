@@ -10,6 +10,7 @@ export default function NotFound() {
         <span className="board" aria-hidden="true"><span className="len">not in the pile</span></span>
         <p className="what">This page doesn’t exist. The pile does.</p>
         <Link className="go" href="/">Go to the pile</Link>
+        <p className="privacy"><Link href="/privacy/">Privacy</Link></p>
       </main>
     </div>
   );

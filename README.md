@@ -35,7 +35,7 @@ The fair saving is the last step, 0.67 ft, and it is nothing on 77% of those pil
 ## What is where
 | Folder | What it holds |
 |---|---|
-| `app/`, `components/` | The three pages: builder, results, maths |
+| `app/`, `components/` | The pages: builder, results, maths, privacy |
 | `lib/` | The engine, described in [`docs/ENGINE.md`](docs/ENGINE.md) |
 | `tests/` | Maths tests and browser tests |
 | `open-data/` | The benchmark: piles, results, plan, second checker |

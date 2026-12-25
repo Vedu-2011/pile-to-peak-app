@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3170",
-    "build": "next build",
-    "start": "serve out -l 3170",
+    "build": "next build && node scripts/lock-scripts.mjs",
+    "start": "node scripts/start.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
@@ -29,7 +29,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
     "playwright-core": "^1.62.1",
-    "serve": "^14.2.8",
+    "serve-handler": "^6.1.7",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"

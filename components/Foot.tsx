@@ -6,6 +6,7 @@ export function Foot({ links, build }: { links: [href: string, name: string][]; 
     <footer className="foot">
       {build && <a className="go" href="#bench">Build a roof</a>}
       <nav aria-label="Next">{links.map(([href, name]) => <Link key={href} href={href}>{name}</Link>)}</nav>
+      <p className="privacy"><Link href="/privacy/">Privacy</Link></p>
     </footer>
   );
 }

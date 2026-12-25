@@ -32,7 +32,8 @@ const write = (pile: Board[]) => pile.map((b) => b.id + b.lengthIn).join("_");
 function fromAddress(): { pile: Board[]; span: number; oldOnly: boolean } | null {
   const q = new URLSearchParams(location.search);
   if (!q.has("b")) return null;
-  const pile = (q.get("b") ?? "").split("_").flatMap((t): Board[] => {
+  // 26 boards need far less than 2,000 characters. A made-up link can hold much more, and reading it all would stall the page.
+  const pile = (q.get("b") ?? "").slice(0, 2000).split("_").flatMap((t): Board[] => {
     const m = /^([A-Z])(\d+(?:\.\d+)?)$/.exec(t);
     const lengthIn = Number(m?.[2]);
     return m && lengthIn >= MIN_BOARD_IN && lengthIn <= MAX_BOARD_IN ? [{ id: m[1]!, lengthIn }] : [];

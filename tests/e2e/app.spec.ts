@@ -368,7 +368,7 @@ test("results: three methods together, no-gain piles in plain sight, and a test 
   await expect(page.getByTestId("need")).toContainText("No new wood");
 });
 
-for (const path of ["/", "/maths/", "/results/"]) test(`${path} is readable, has no side scroll and no axe problems`, async ({ page }) => {
+for (const path of ["/", "/maths/", "/results/", "/privacy/"]) test(`${path} is readable, has no side scroll and no axe problems`, async ({ page }) => {
   const errors: string[] = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
