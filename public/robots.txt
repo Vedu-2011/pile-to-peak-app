@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pile-to-peak.vercel.app/sitemap.xml

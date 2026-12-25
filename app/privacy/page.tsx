@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Bar } from "@/components/Bar";
 import { Foot } from "@/components/Foot";
 
-export const metadata: Metadata = { title: "Privacy: Pile to Peak" };
+export const metadata: Metadata = { title: "Privacy: Pile to Peak", alternates: { canonical: "/privacy/" } };
 
 export default function Privacy() {
   return (

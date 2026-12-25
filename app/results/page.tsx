@@ -6,7 +6,7 @@ import { MAIN, METHODS, TWO_PILES, TYPES, ft2, gainWords, pileLink, range } from
 import { BOUGHT, BOUGHT_10, CARBON, IMPACT, WAYS, ft1 } from "@/lib/impact";
 import { LIMITS, PORTLAND_TEN_YEARS } from "@/lib/words";
 
-export const metadata: Metadata = { title: "Results: Pile to Peak" };
+export const metadata: Metadata = { title: "Results: Pile to Peak", alternates: { canonical: "/results/" } };
 
 const longest = Math.max(...TYPES.flatMap((t) => METHODS.map((m) => t[m.key])));
 const wide = (ft: number, most: number) => ({ width: `${(ft / most) * 100}%` });

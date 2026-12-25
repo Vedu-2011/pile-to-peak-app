@@ -9,7 +9,7 @@ import { allShapes, kingPost } from "@/lib/shapes";
 import { SSLL11_BARS, SSLL11_SOURCE, solveSsll11 } from "@/lib/ssll11";
 import { LIMITS } from "@/lib/words";
 
-export const metadata: Metadata = { title: "Check my maths: Pile to Peak" };
+export const metadata: Metadata = { title: "Check my maths: Pile to Peak", alternates: { canonical: "/maths/" } };
 
 const n = (v: number) => v.toLocaleString("en-US");
 const say = (v: number) => (Math.abs(v) < 0.05 ? "0 lb" : `${Math.abs(v).toFixed(1)} lb ${v > 0 ? "pulled" : "pushed"}`);
