@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/big-shoulders/wght.css";
-import "@fontsource-variable/familjen-grotesk/wght.css";
+import "./fonts.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
